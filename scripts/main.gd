@@ -1,0 +1,158 @@
+extends Node
+## Prólogo: Yosef ben Yaakov en Natzrat. Se entera de lo que Miriam le tiene que contar
+## y esa noche Gavriel se le aparece en sueños. Los textos son una versión propia (no una cita)
+## de lo que cuentan los relatos de Matityahu (Mateo) y Lucas.
+
+var ui: Interfaz
+var mando: Mando
+var capa_mando: CanvasLayer
+var mundo: Natzrat
+var jugador: Jugador
+var baliza: Node3D
+
+
+func _ready() -> void:
+	ui = Interfaz.new()
+	add_child(ui)
+	capa_mando = CanvasLayer.new()
+	capa_mando.layer = 5
+	add_child(capa_mando)
+	mando = Mando.new()
+	capa_mando.add_child(mando)
+	await get_tree().process_frame
+	_bucle()
+
+
+func _bucle() -> void:
+	while true:
+		var op: int = await ui.preguntar("Yahushua HaMashiaj",
+			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.",
+			["Comenzar el prólogo", "Cómo se juega"], false)
+		if op == 1:
+			await ui.preguntar("Cómo se juega",
+				"Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer saltando de uno a otro.",
+				["Volver"], false)
+			continue
+		await _prologo()
+
+
+func _prologo() -> void:
+	await ui.preguntar("Natzrat, HaGalil",
+		"Edom, el imperio, gobierna la tierra con sus soldados. Pero el pueblo de Yisrael recuerda la promesa que HaElohim le hizo a Avraham y a David, y espera al Mashíaj.\n\nTú eres Yosef ben Yaakov, najar (carpintero) de Natzrat, de la casa de David. Estás comprometido con Miriam.",
+		["Continuar"], false)
+	await ui.preguntar("Esta mañana",
+		"Miriam te mandó avisar que quiere hablar contigo, a solas, en la casa de su familia. Está al otro lado de la aldea.\n\nPuedes ir por las calles o por las azoteas.",
+		["Salir a buscarla"], false)
+
+	_crear_mundo(false)
+	ui.set_objetivo("Llega a la casa de Miriam")
+	await ui.fundir(0.0, 0.01)
+	jugador.control = true
+	mando.activo = true
+	mando.queue_redraw()
+	var llego := false
+	var t := 0.0
+	while not llego:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		var d: float = Vector2(jugador.global_position.x - mundo.puerta_miriam.x, jugador.global_position.z - mundo.puerta_miriam.z).length()
+		ui.set_objetivo("Llega a la casa de Miriam · %d m" % int(d))
+		if baliza != null:
+			baliza.visible = true
+		if d < 3.2:
+			llego = true
+	jugador.control = false
+	mando.activo = false
+	mando.soltar()
+	jugador.move_input = Vector2.ZERO
+	ui.set_objetivo("")
+	await _conversacion()
+	await ui.fundir(1.0, 0.8)
+	_limpiar_mundo()
+	await _sueno()
+	await ui.fundir(0.0, 0.01)
+
+
+func _crear_mundo(noche: bool) -> void:
+	mundo = Natzrat.new()
+	add_child(mundo)
+	mundo.construir(noche)
+	jugador = Jugador.new()
+	jugador.rol = "Yosef"
+	mundo.add_child(jugador)
+	jugador.global_position = mundo.spawn
+	jugador.yaw = 0.0
+	mando.jugador = jugador
+	# Baliza de luz sobre la casa de Miriam
+	baliza = Node3D.new()
+	mundo.add_child(baliza)
+	baliza.position = mundo.puerta_miriam
+	var pil := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.6
+	cm.bottom_radius = 0.6
+	cm.height = 40.0
+	pil.mesh = cm
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(1.0, 0.85, 0.3, 0.28)
+	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pil.material_override = pm
+	pil.position = Vector3(0, 20.0, 0)
+	baliza.add_child(pil)
+	var etiqueta := Label3D.new()
+	etiqueta.text = "Miriam"
+	etiqueta.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	etiqueta.font_size = 56
+	etiqueta.pixel_size = 0.01
+	etiqueta.outline_size = 14
+	etiqueta.modulate = Color(1.0, 0.85, 0.4)
+	etiqueta.no_depth_test = true
+	etiqueta.position = Vector3(0, 3.6, 0)
+	baliza.add_child(etiqueta)
+	# Miriam espera en la puerta, y unos aldeanos en la plaza
+	mundo.persona("Miriam", mundo.puerta_miriam + Vector3(0.6, 0.0, 0.0), 5, ["Idle", "Idle_Loop"], jugador.global_position)
+	mundo.persona("Aldeano", Vector3(3.5, 0.0, 2.0), 11, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(2.0, 0.0, 0.0))
+	mundo.persona("Aldeana", Vector3(2.0, 0.0, 2.2), 12, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(3.5, 0.0, 2.0))
+	mundo.persona("Aldeano", Vector3(-4.5, 0.0, -3.0), 14, ["Walk", "Walk_Loop", "Idle"], Vector3(-4.5, 0.0, 3.0))
+
+
+func _limpiar_mundo() -> void:
+	if mundo != null:
+		mundo.queue_free()
+	mundo = null
+	jugador = null
+	baliza = null
+	mando.jugador = null
+
+
+func _conversacion() -> void:
+	await ui.preguntar("Miriam",
+		"Shalom, Yosef. Gracias por venir. Tengo que contarte algo y no sé cómo decírtelo.\n\nHace unos días, Gavriel, el mensajero de HaElohim, se me apareció. Me dijo que HaElohim me concedió su favor, que tendré un hijo y que su nombre será Yahushua.",
+		["Escuchar"], true)
+	var r: int = await ui.preguntar("Yosef",
+		"(Miriam te mira con calma. No parece asustada, y tampoco parece estar inventando nada. Pero tú sabes lo que esto significa en Natzrat.)\n\n¿Qué le dices?",
+		["Te creo, Miriam.", "Necesito pensar.", "Eso no puede ser."], true)
+	var resp := ""
+	match r:
+		0:
+			resp = "Yosef: Te creo, Miriam. No sé cómo será, pero te creo."
+		1:
+			resp = "Yosef: Dame tiempo. Necesito pensar y orar."
+		_:
+			resp = "Yosef: Miriam... no sé qué decir. Esto no puede ser."
+	await ui.preguntar("Miriam",
+		"%s\n\nMiriam: Lo único que te pido es que hables con HaElohim antes de decidir. Él sabe la verdad.\n\nTe vas a casa con el corazón dividido. Esa noche, tomas la decisión más difícil de tu vida: dejarla en secreto, para no exponerla. Y te duermes cansado." % resp,
+		["Continuar"], true)
+
+
+func _sueno() -> void:
+	await ui.preguntar("Esa noche",
+		"Te duermes pensando en Miriam, en el pueblo, y en lo que dirán.\n\nEn el sueño, una luz llena el cuarto.",
+		["..."], false)
+	await ui.preguntar("Gavriel",
+		"Yosef ben David. No temas recibir a Miriam como tu esposa. Lo que se está formando en ella viene del Ruaj HaKodesh, el Espíritu de HaElohim.\n\nDará a luz un hijo, y le pondrás por nombre Yahushua, porque él salvará a su pueblo.",
+		["Despertar"], false)
+	await ui.preguntar("Al amanecer",
+		"Te despiertas. Ya no tienes duda. Te levantas, te lavas las manos, y sales a buscar a Miriam para decirle que te quedas a su lado.\n\nFin del prólogo.\n\nSiguiente: Beit Lejem.",
+		["Volver al menú"], false)

@@ -1,0 +1,230 @@
+class_name Modelos
+extends RefCounted
+## Personajes de la época: Quaternius (CC0) con ropa, panos de cabeza y barba hechos con código.
+## Los modelos miran hacia -Z.
+
+const PERSONAJES := "res://assets/humanos/"
+const MANIQUI := "res://assets/personajes/mannequin.glb"
+static var _biblio: AnimationLibrary
+static var _biblio_ruta := ""
+
+
+static func cargar(ruta: String) -> Node3D:
+	if not ResourceLoader.exists(ruta):
+		return null
+	var ps := load(ruta) as PackedScene
+	if ps == null:
+		return null
+	return ps.instantiate() as Node3D
+
+
+## Reproduce la primera animación que exista de la lista (los nombres cambian según la importación).
+static func anim(raiz: Node, nombres: Array, mezcla: float = 0.2) -> void:
+	if raiz == null or not raiz.has_meta("anim"):
+		return
+	var ap := raiz.get_meta("anim") as AnimationPlayer
+	if ap == null:
+		return
+	for n in nombres:
+		var nombre: String = str(n)
+		if not ap.has_animation(nombre):
+			continue
+		raiz.set_meta("pedida", nombre)
+		if not ap.is_inside_tree():
+			return
+		if str(raiz.get_meta("activa", "")) != nombre or not ap.is_playing():
+			ap.play(nombre, mezcla)
+			raiz.set_meta("activa", nombre)
+		return
+
+
+static func _al_entrar(raiz: Node, ap: AnimationPlayer) -> void:
+	if not is_instance_valid(raiz) or not is_instance_valid(ap):
+		return
+	var n: String = str(raiz.get_meta("pedida", ""))
+	if n != "" and ap.has_animation(n):
+		ap.play(n, 0.0)
+		raiz.set_meta("activa", n)
+
+
+static func _adjuntar(skel: Skeleton3D, hueso: String, nodo: Node3D, deseado: Transform3D) -> void:
+	var idx: int = skel.find_bone(hueso)
+	if idx < 0:
+		nodo.queue_free()
+		return
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = hueso
+	skel.add_child(ba)
+	ba.add_child(nodo)
+	nodo.transform = skel.get_bone_global_rest(idx).affine_inverse() * deseado
+
+
+static func _pieza(mesh: Mesh, c: Color, em: float = 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	m.roughness = 0.9
+	if em > 0.0:
+		m.emission_enabled = true
+		m.emission = c
+		m.emission_energy_multiplier = em
+	mi.material_override = m
+	return mi
+
+
+## Copia las animaciones del maniquí al esqueleto del personaje (mismos huesos), ajustando las rutas.
+static func _biblioteca(ruta: String) -> AnimationLibrary:
+	if _biblio != null and _biblio_ruta == ruta:
+		return _biblio
+	var man: Node3D = cargar(MANIQUI)
+	if man == null:
+		return null
+	var ap_m := man.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	var sk_m := man.find_child("Skeleton3D", true, false) as Skeleton3D
+	if ap_m == null or sk_m == null:
+		man.free()
+		return null
+	var pref: String = str(ap_m.get_node(ap_m.root_node).get_path_to(sk_m))
+	var lib := AnimationLibrary.new()
+	for nombre in ap_m.get_animation_list():
+		var a: Animation = ap_m.get_animation(nombre).duplicate()
+		for t in a.get_track_count():
+			var tp: String = str(a.track_get_path(t))
+			if tp.begins_with(pref):
+				a.track_set_path(t, NodePath(ruta + tp.substr(pref.length())))
+		lib.add_animation(nombre, a)
+	man.free()
+	_biblio = lib
+	_biblio_ruta = ruta
+	return lib
+
+
+static func _animar(esc: Node3D, skel: Skeleton3D) -> AnimationPlayer:
+	var lib: AnimationLibrary = _biblioteca(str(esc.get_path_to(skel)))
+	if lib == null:
+		return null
+	var ap := AnimationPlayer.new()
+	esc.add_child(ap)
+	ap.add_animation_library("", lib)
+	return ap
+
+
+## Personaje vestido a la usanza de Galilea. Roles: Yosef, Miriam, Aldeano, Aldeana, Gavriel.
+static func persona(rol: String, semilla: int = 0) -> Node3D:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = semilla + 17
+	var mujer: bool = rol == "Miriam" or rol == "Aldeana"
+	var esc: Node3D = cargar(PERSONAJES + ("Superhero_Female_FullBody.gltf" if mujer else "Superhero_Male_FullBody.gltf"))
+	var nuevo: bool = esc != null
+	if esc == null:
+		mujer = false
+		esc = cargar(MANIQUI)
+	if esc == null:
+		return null
+	var skel := esc.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		esc.queue_free()
+		return null
+	var raiz := Node3D.new()
+	esc.rotation.y = PI
+	raiz.add_child(esc)
+
+	# Telas teñidas con tintes naturales
+	var tunicas: Array = [Color(0.82, 0.76, 0.62), Color(0.5, 0.37, 0.24), Color(0.68, 0.5, 0.24), Color(0.55, 0.53, 0.48), Color(0.72, 0.64, 0.5)]
+	var fajas: Array = [Color(0.35, 0.18, 0.1), Color(0.18, 0.25, 0.42), Color(0.5, 0.15, 0.12), Color(0.25, 0.22, 0.18)]
+	var tunica: Color = tunicas[rng.randi() % tunicas.size()]
+	var faja: Color = fajas[rng.randi() % fajas.size()]
+	var manto := Color(0, 0, 0, 0)
+	var largo := 0.4
+	var manga := 0.62
+	var brillo := 0.0
+	var pano: Color = [Color(0.9, 0.88, 0.8), Color(0.75, 0.7, 0.6), Color(0.6, 0.45, 0.3)][rng.randi() % 3]
+	if rol == "Yosef":
+		tunica = Color(0.66, 0.5, 0.3)
+		faja = Color(0.35, 0.18, 0.1)
+		manto = Color(0.4, 0.3, 0.2, 1.0)
+		pano = Color(0.9, 0.88, 0.8)
+	elif rol == "Miriam":
+		tunica = Color(0.82, 0.78, 0.68)
+		faja = Color(0.55, 0.3, 0.2)
+		manto = Color(0.16, 0.24, 0.45, 1.0)
+		largo = 0.1
+	elif rol == "Aldeana":
+		largo = 0.1
+		manto = Color(0.5, 0.35, 0.25, 1.0)
+	elif rol == "Gavriel":
+		tunica = Color(0.97, 0.97, 0.94)
+		faja = Color(0.95, 0.85, 0.5)
+		manto = Color(1.0, 1.0, 1.0, 1.0)
+		largo = 0.1
+		brillo = 0.9
+		pano = Color(1, 1, 1)
+	var textura: Texture2D = null
+	var piel_c: Color = Color(0.72, 0.52, 0.4)
+	if nuevo:
+		var piel := "Piel_%s_%s.png" % ["Mujer" if mujer else "Hombre", "Oscura" if rng.randi() % 3 > 0 else "Clara"]
+		if ResourceLoader.exists(PERSONAJES + piel):
+			textura = load(PERSONAJES + piel) as Texture2D
+	var ropa: ShaderMaterial = Sombreadores.ropa(tunica, faja, manto, piel_c, manga, largo, textura, brillo)
+	for mi in esc.find_children("*", "MeshInstance3D", true, false):
+		var nm: String = str(mi.name)
+		if nuevo and (nm.begins_with("Eyes") or nm.begins_with("Eyebrows")):
+			continue
+		(mi as MeshInstance3D).material_override = ropa
+
+	var ap: AnimationPlayer
+	if nuevo:
+		ap = _animar(esc, skel)
+	else:
+		ap = esc.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap != null:
+		ap.active = true
+		raiz.set_meta("anim", ap)
+		ap.tree_entered.connect(func(): _al_entrar(raiz, ap))
+
+	var cabeza := Vector3.ZERO
+	var ih: int = skel.find_bone("Head")
+	if ih >= 0:
+		cabeza = skel.get_bone_global_rest(ih).origin
+	# Paño en la cabeza: los hombres llevan un lienzo con cordón; las mujeres, un velo largo.
+	var cubre := MeshInstance3D.new()
+	if mujer:
+		var vm := SphereMesh.new()
+		vm.radius = 0.17
+		vm.height = 0.3
+		cubre = _pieza(vm, manto if manto.a > 0.5 else pano)
+		_adjuntar(skel, "Head", cubre, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.1, -0.02)))
+		var cola := BoxMesh.new()
+		cola.size = Vector3(0.3, 0.55, 0.05)
+		var caida: MeshInstance3D = _pieza(cola, manto if manto.a > 0.5 else pano)
+		_adjuntar(skel, "Head", caida, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, -0.12, -0.16)))
+	else:
+		var hm := SphereMesh.new()
+		hm.radius = 0.165
+		hm.height = 0.26
+		cubre = _pieza(hm, pano, 0.4 if brillo > 0.0 else 0.0)
+		_adjuntar(skel, "Head", cubre, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.11, -0.01)))
+		var cordon := CylinderMesh.new()
+		cordon.top_radius = 0.168
+		cordon.bottom_radius = 0.168
+		cordon.height = 0.035
+		var banda: MeshInstance3D = _pieza(cordon, Color(0.12, 0.09, 0.07))
+		_adjuntar(skel, "Head", banda, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.1, 0.0)))
+		# Barba
+		if nuevo:
+			var b: Node3D = cargar(PERSONAJES + "Hair_Beard.gltf")
+			if b != null:
+				for m in b.find_children("*", "MeshInstance3D", true, false):
+					var mi2 := MeshInstance3D.new()
+					mi2.mesh = (m as MeshInstance3D).mesh
+					_adjuntar(skel, "Head", mi2, Transform3D.IDENTITY)
+				b.free()
+	if rol == "Gavriel":
+		var luz := OmniLight3D.new()
+		luz.light_color = Color(1.0, 0.95, 0.8)
+		luz.light_energy = 2.5
+		luz.omni_range = 9.0
+		raiz.add_child(luz)
+		luz.position = Vector3(0, 1.4, 0.3)
+	return raiz
