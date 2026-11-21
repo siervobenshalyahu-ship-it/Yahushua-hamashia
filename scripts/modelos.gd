@@ -207,6 +207,14 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 				mi0.mesh = (m0 as MeshInstance3D).mesh
 				_adjuntar(skel, "Head", mi0, Transform3D.IDENTITY)
 			pelo.free()
+	elif rol == "Gavriel":
+		var pelo2: Node3D = cargar(PERSONAJES + "Hair_SimpleParted.gltf")
+		if pelo2 != null:
+			for m1 in pelo2.find_children("*", "MeshInstance3D", true, false):
+				var mi1 := MeshInstance3D.new()
+				mi1.mesh = (m1 as MeshInstance3D).mesh
+				_adjuntar(skel, "Head", mi1, Transform3D.IDENTITY)
+			pelo2.free()
 	elif mujer:
 		var vm := SphereMesh.new()
 		vm.radius = 0.17
@@ -258,26 +266,35 @@ static func _alas_y_aureola(skel: Skeleton3D, cabeza: Vector3) -> void:
 	var base := Vector3(0, 1.3, 0)
 	if ie >= 0:
 		base = skel.get_bone_global_rest(ie).origin
+	var pluma := StandardMaterial3D.new()
+	pluma.albedo_color = Color(0.99, 0.98, 0.94)
+	pluma.emission_enabled = true
+	pluma.emission = Color(1.0, 0.97, 0.88)
+	pluma.emission_energy_multiplier = 0.55
 	for lado in [-1.0, 1.0]:
 		var ala := Node3D.new()
-		for i in 6:
-			var largo: float = 0.55 + 0.17 * float(i)
-			var ang: float = float(lado) * deg_to_rad(18.0 + float(i) * 13.0)
-			var f := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.13, largo, 0.025)
-			f.mesh = bm
-			var m := StandardMaterial3D.new()
-			m.albedo_color = Color(0.98, 0.97, 0.92)
-			m.emission_enabled = true
-			m.emission = Color(1.0, 0.97, 0.85)
-			m.emission_energy_multiplier = 0.6
-			f.material_override = m
-			f.position = Basis(Vector3(0, 0, 1), -ang) * Vector3(0, largo * 0.5, 0)
-			f.rotation.z = -ang
-			ala.add_child(f)
-		ala.rotation.x = deg_to_rad(-18.0)
-		_adjuntar(skel, "spine_03", ala, Transform3D(Basis.IDENTITY, base + Vector3(float(lado) * 0.1, 0.12, -0.2)))
+		# Fila de plumas largas y fila de cobertoras más cortas, abiertas en abanico
+		for fila in 2:
+			var n: int = 8 if fila == 0 else 7
+			for i2 in n:
+				var t: float = float(i2) / float(n - 1)
+				var largo: float = (0.7 + 0.55 * sin(t * PI * 0.9 + 0.3)) * (1.0 if fila == 0 else 0.62)
+				var ang: float = float(lado) * deg_to_rad(8.0 + t * 100.0)
+				var f := MeshInstance3D.new()
+				var sm := SphereMesh.new()
+				sm.radius = 0.5
+				sm.height = 1.0
+				sm.radial_segments = 10
+				sm.rings = 6
+				f.mesh = sm
+				f.scale = Vector3(0.2, largo, 0.045)
+				f.material_override = pluma
+				f.position = Basis(Vector3(0, 0, 1), -ang) * Vector3(0, largo * 0.5 + 0.04, 0.012 * float(fila))
+				f.rotation.z = -ang
+				ala.add_child(f)
+		ala.rotation.x = deg_to_rad(-16.0)
+		ala.rotation.y = float(lado) * deg_to_rad(-12.0)
+		_adjuntar(skel, "spine_03", ala, Transform3D(Basis.IDENTITY, base + Vector3(float(lado) * 0.1, 0.1, -0.2)))
 	var halo := MeshInstance3D.new()
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.17
@@ -290,3 +307,29 @@ static func _alas_y_aureola(skel: Skeleton3D, cabeza: Vector3) -> void:
 	hm.emission_energy_multiplier = 2.5
 	halo.material_override = hm
 	_adjuntar(skel, "Head", halo, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.36, 0)))
+
+
+## Pone un martillo de carpintero en la mano derecha.
+static func martillo(raiz: Node3D) -> void:
+	if raiz == null:
+		return
+	var skel := raiz.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		return
+	var idx: int = skel.find_bone("hand_r")
+	if idx < 0:
+		return
+	var m := Node3D.new()
+	var mango := _pieza(CylinderMesh.new(), Color(0.45, 0.3, 0.15))
+	(mango.mesh as CylinderMesh).top_radius = 0.018
+	(mango.mesh as CylinderMesh).bottom_radius = 0.018
+	(mango.mesh as CylinderMesh).height = 0.3
+	mango.position = Vector3(0, 0.1, 0)
+	m.add_child(mango)
+	var cab := BoxMesh.new()
+	cab.size = Vector3(0.05, 0.05, 0.14)
+	var cabeza := _pieza(cab, Color(0.35, 0.35, 0.38))
+	cabeza.position = Vector3(0, 0.25, 0)
+	m.add_child(cabeza)
+	var o: Vector3 = skel.get_bone_global_rest(idx).origin
+	_adjuntar(skel, "hand_r", m, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(90.0)), o))
