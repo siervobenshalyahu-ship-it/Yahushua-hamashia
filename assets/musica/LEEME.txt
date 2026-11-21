@@ -1,0 +1,1 @@
+Pon aquí la música de fondo como tema.ogg (o tema.mp3). Suena en bucle durante todo el juego y baja de volumen cuando alguien habla.

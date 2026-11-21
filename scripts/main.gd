@@ -31,6 +31,7 @@ func _ready() -> void:
 	mando = Mando.new()
 	capa_mando.add_child(mando)
 	await get_tree().process_frame
+	Musica.iniciar(self)
 	_bucle()
 
 

@@ -18,6 +18,7 @@ static func _buscar_audio(id: String) -> AudioStream:
 ## Habla la línea y devuelve cuántos segundos más o menos dura.
 static func hablar(host: Node, id: String, hebreo: String, quien: String, largo_lat: int) -> float:
 	parar()
+	Musica.bajar(true)
 	var estimado: float = maxf(2.6, 0.075 * float(largo_lat))
 	var audio: AudioStream = _buscar_audio(id)
 	if audio != null:
@@ -47,6 +48,7 @@ static func hablar(host: Node, id: String, hebreo: String, quien: String, largo_
 
 
 static func parar() -> void:
+	Musica.bajar(false)
 	if reproductor != null and is_instance_valid(reproductor):
 		reproductor.stop()
 	if DisplayServer.tts_is_speaking():
