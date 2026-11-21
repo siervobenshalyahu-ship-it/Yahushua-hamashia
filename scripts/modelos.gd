@@ -126,8 +126,11 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	if skel == null:
 		esc.queue_free()
 		return null
+	var nino: bool = rol == "Nino"
 	var raiz := Node3D.new()
 	esc.rotation.y = PI
+	if nino:
+		raiz.scale = Vector3(0.62, 0.62, 0.62)
 	raiz.add_child(esc)
 
 	# Telas teñidas con tintes naturales
@@ -153,15 +156,22 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	elif rol == "Aldeana":
 		largo = 0.1
 		manto = Color(0.5, 0.35, 0.25, 1.0)
+	elif rol == "Nino":
+		tunica = Color(0.72, 0.62, 0.45)
+		faja = Color(0.35, 0.2, 0.1)
+		largo = 0.55
 	elif rol == "Gavriel":
+		# Como el hombre de lino de Daniel: lino blanco, cinto de oro, brazos de bronce bruñido, rostro resplandeciente
 		tunica = Color(0.97, 0.97, 0.94)
-		faja = Color(0.95, 0.85, 0.5)
+		faja = Color(0.95, 0.78, 0.25)
 		manto = Color(1.0, 1.0, 1.0, 1.0)
 		largo = 0.1
 		brillo = 0.9
 		pano = Color(1, 1, 1)
 	var textura: Texture2D = null
 	var piel_c: Color = Color(0.72, 0.52, 0.4)
+	if rol == "Gavriel":
+		piel_c = Color(0.85, 0.62, 0.32)
 	if nuevo:
 		var piel := "Piel_%s_%s.png" % ["Mujer" if mujer else "Hombre", "Oscura" if rng.randi() % 3 > 0 else "Clara"]
 		if ResourceLoader.exists(PERSONAJES + piel):
@@ -189,7 +199,15 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		cabeza = skel.get_bone_global_rest(ih).origin
 	# Paño en la cabeza: los hombres llevan un lienzo con cordón; las mujeres, un velo largo.
 	var cubre := MeshInstance3D.new()
-	if mujer:
+	if nino:
+		var pelo: Node3D = cargar(PERSONAJES + "Hair_Buzzed.gltf")
+		if pelo != null:
+			for m0 in pelo.find_children("*", "MeshInstance3D", true, false):
+				var mi0 := MeshInstance3D.new()
+				mi0.mesh = (m0 as MeshInstance3D).mesh
+				_adjuntar(skel, "Head", mi0, Transform3D.IDENTITY)
+			pelo.free()
+	elif mujer:
 		var vm := SphereMesh.new()
 		vm.radius = 0.17
 		vm.height = 0.3
@@ -221,6 +239,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 					_adjuntar(skel, "Head", mi2, Transform3D.IDENTITY)
 				b.free()
 	if rol == "Gavriel":
+		_alas_y_aureola(skel, cabeza)
 		var luz := OmniLight3D.new()
 		luz.light_color = Color(1.0, 0.95, 0.8)
 		luz.light_energy = 2.5
@@ -228,3 +247,46 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		raiz.add_child(luz)
 		luz.position = Vector3(0, 1.4, 0.3)
 	return raiz
+
+
+## Alas blancas (en Daniel 9:21 Gavriel llega "en vuelo veloz") y un halo de luz sobre la cabeza.
+## Es un ángel de aspecto humano, no un serafín (los serafines de Yeshayahu 6 tienen seis alas).
+static func _alas_y_aureola(skel: Skeleton3D, cabeza: Vector3) -> void:
+	var ie: int = skel.find_bone("spine_03")
+	if ie < 0:
+		ie = skel.find_bone("Spine")
+	var base := Vector3(0, 1.3, 0)
+	if ie >= 0:
+		base = skel.get_bone_global_rest(ie).origin
+	for lado in [-1.0, 1.0]:
+		var ala := Node3D.new()
+		for i in 6:
+			var largo: float = 0.55 + 0.17 * float(i)
+			var ang: float = float(lado) * deg_to_rad(18.0 + float(i) * 13.0)
+			var f := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.13, largo, 0.025)
+			f.mesh = bm
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.98, 0.97, 0.92)
+			m.emission_enabled = true
+			m.emission = Color(1.0, 0.97, 0.85)
+			m.emission_energy_multiplier = 0.6
+			f.material_override = m
+			f.position = Basis(Vector3(0, 0, 1), -ang) * Vector3(0, largo * 0.5, 0)
+			f.rotation.z = -ang
+			ala.add_child(f)
+		ala.rotation.x = deg_to_rad(-18.0)
+		_adjuntar(skel, "spine_03", ala, Transform3D(Basis.IDENTITY, base + Vector3(float(lado) * 0.1, 0.12, -0.2)))
+	var halo := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.17
+	tm.outer_radius = 0.2
+	halo.mesh = tm
+	var hm := StandardMaterial3D.new()
+	hm.albedo_color = Color(1.0, 0.9, 0.5)
+	hm.emission_enabled = true
+	hm.emission = Color(1.0, 0.88, 0.45)
+	hm.emission_energy_multiplier = 2.5
+	halo.material_override = hm
+	_adjuntar(skel, "Head", halo, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.36, 0)))

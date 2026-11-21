@@ -51,15 +51,12 @@ func _bucle() -> void:
 
 
 func _prologo() -> void:
-	await ui.preguntar("Natzrat, HaGalil",
-		"Edom, el imperio, gobierna la tierra con sus soldados. Pero el pueblo de Yisrael recuerda la promesa que HaElohim le hizo a Avraham y a David, y espera al Mashíaj.\n\nTú eres Yosef ben Yaakov, najar (carpintero) de Natzrat, de la casa de David. Estás comprometido con Miriam.",
-		["Continuar"], false)
-	await ui.preguntar("Esta mañana",
-		"Miriam te mandó avisar que quiere hablar contigo, a solas, en la casa de su familia. Está al otro lado de la aldea.\n\nPuedes ir por las calles o por las azoteas.",
-		["Salir a buscarla"], false)
+	await Dialogos.cuento(self, ui, "narr_1", "Natzrat, HaGalil")
+	await Dialogos.cuento(self, ui, "narr_2", "Yosef ben Yaakov")
+	await _taller()
 
 	_crear_mundo(false)
-	ui.set_objetivo("Llega a la casa de Miriam")
+	ui.set_objetivo("Azol l'bet Miriam · Ve a la casa de Miriam")
 	await ui.fundir(0.0, 0.01)
 	jugador.control = true
 	mando.activo = true
@@ -70,7 +67,7 @@ func _prologo() -> void:
 		await get_tree().process_frame
 		t += get_process_delta_time()
 		var d: float = Vector2(jugador.global_position.x - mundo.puerta_miriam.x, jugador.global_position.z - mundo.puerta_miriam.z).length()
-		ui.set_objetivo("Llega a la casa de Miriam · %d m" % int(d))
+		ui.set_objetivo("Azol l'bet Miriam · Ve a la casa de Miriam · %d m" % int(d))
 		if baliza != null:
 			baliza.visible = true
 		if d < 3.2:
@@ -132,7 +129,7 @@ func _crear_mundo(noche: bool) -> void:
 	mundo.persona("Aldeano", Vector3(-4.5, 0.0, -3.0), 14, ["Idle"], Vector3(-4.5, 0.0, 3.0))
 	mapa.jugador = jugador
 	mapa.mundo = mundo
-	mapa.leyenda = "★ Casa de Miriam"
+	mapa.leyenda = "★ Bet Miriam (casa de Miriam)"
 	mapa.marcas = [
 		{"pos": mundo.puerta_miriam, "color": Color(1.0, 0.85, 0.2), "estrella": true, "nombre": "Miriam"},
 		{"pos": Vector3(3.5, 0.0, 2.0), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeano"},
@@ -165,9 +162,18 @@ func _conversacion() -> void:
 			await Dialogos.decir(self, subs, "yosef_tiempo")
 		_:
 			await Dialogos.decir(self, subs, "yosef_duda")
-	await ui.preguntar("Natzrat",
-		"Miriam te pide que hables con HaElohim antes de decidir. Te vas a tu casa con el corazón dividido. Esa noche piensas dejarla en secreto, para no exponerla.",
-		["Ir a casa"], true)
+	await Dialogos.cuento(self, ui, "narr_casa", "Natzrat", "Ir a casa")
+
+
+## Escena del taller: un niño le avisa a Yosef que Miriam quiere hablar con él.
+func _taller() -> void:
+	var escena := TallerYosef.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
 
 
 ## Escena animada en la casa de Yosef: oración, comida, sueño y la visita de Gavriel.
@@ -182,7 +188,5 @@ func _casa() -> void:
 
 
 func _final() -> void:
-	await ui.preguntar("Al amanecer",
-		"Te despiertas. Ya no tienes duda. Te levantas, te lavas las manos, y sales a buscar a Miriam para decirle que te quedas a su lado.\n\nFin del prólogo.\n\nSiguiente: Beit Lejem.",
-		["Ver los créditos"], false)
+	await Dialogos.cuento(self, ui, "narr_fin", "Al amanecer", "Ver los créditos")
 	await ui.creditos()

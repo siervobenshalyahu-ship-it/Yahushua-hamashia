@@ -5,6 +5,13 @@ extends RefCounted
 ## Pendiente: que una persona que conozca el arameo revise estas frases y grabe las voces.
 
 const LINEAS := {
+	"narr_1": {"q": "Narrador", "idioma": "Arameo", "he": "ארעא דישראל משתעבדא לאדום, ועמא מצפי למשיחא.", "lat": "Ar'a d'Yisrael meshta'badda l'Edom, ve'ama metsapei l'Meshija.", "es": "La tierra de Yisrael está sometida a Edom, y el pueblo espera al Mashíaj."},
+	"narr_2": {"q": "Yosef", "idioma": "Arameo", "he": "אנא יוסף בר יעקב, נגרא, מן בית דוד. ארוס אנא למרים.", "lat": "Ana Yosef bar Yaakov, nagara, min bet David. Arís ana l'Miriam.", "es": "Yo soy Yosef, hijo de Yaakov, carpintero, de la casa de David. Estoy comprometido con Miriam."},
+	"narr_casa": {"q": "Narrador", "idioma": "Arameo", "he": "אזל יוסף לביתיה, ולבביה פליג.", "lat": "Azal Yosef l'beteh, v'libbeh paleg.", "es": "Yosef se fue a su casa, y su corazón estaba dividido."},
+	"narr_fin": {"q": "Narrador", "idioma": "Arameo", "he": "יוסף קם משנתיה ועבד היך דפקדיה מלאכא.", "lat": "Yosef qam mishnateh v'abad heij d'faqdeh malaja.", "es": "Yosef se levantó de su sueño e hizo como el mensajero le mandó."},
+	"nino_1": {"q": "Niño", "idioma": "Arameo", "he": "יוסף! יוסף!", "lat": "¡Yosef! ¡Yosef!", "es": "¡Yosef! ¡Yosef!"},
+	"nino_2": {"q": "Niño", "idioma": "Arameo", "he": "מרים בעיא למללא עמך. מצפיא לך בבית אבוהא.", "lat": "Miriam be'ya l'malala imakh. Metsapya lakh b'bet avuha.", "es": "Miriam quiere hablar contigo. Te espera en la casa de su padre."},
+	"yosef_nino": {"q": "Yosef", "idioma": "Arameo", "he": "יאות, ברי. אזיל אנא לותה.", "lat": "Ya'ut, bri. Azil ana lutah.", "es": "Está bien, hijo mío. Voy donde ella."},
 	"miriam_1": {"q": "Miriam", "idioma": "Arameo", "he": "שלמא עלך, יוסף. אית לי מלתא למימר לך.", "lat": "Shlama alakh, Yosef. Ait li milta lemimar lakh.", "es": "La paz sea contigo, Yosef. Tengo algo que decirte."},
 	"miriam_2": {"q": "Miriam", "idioma": "Arameo", "he": "אתא לותי גבריאל, מלאכא דאלהא.", "lat": "Ata luti Gavriel, malaja d'Elaha.", "es": "Gavriel, el mensajero de Elohim, vino a mí."},
 	"miriam_3": {"q": "Miriam", "idioma": "Arameo", "he": "אמר לי: תלדין ברא, ותקרין שמיה יהושוע.", "lat": "Amar li: tiladin bra, vetikrin shmeh Yahushua.", "es": "Me dijo: darás a luz un hijo y lo llamarás Yahushua."},
@@ -25,4 +32,13 @@ static func decir(host: Node, subs: Subtitulos, id: String) -> void:
 	var lat: String = str(l["lat"])
 	var secs: float = Voz.hablar(host, id, str(l["he"]), str(l["q"]), lat.length())
 	await subs.linea(str(l["q"]), str(l["idioma"]), lat, str(l["es"]), secs + 0.9)
+	Voz.parar()
+
+
+## Pantalla de narración: voz en arameo, y en pantalla la línea transcrita y su traducción.
+static func cuento(host: Node, ui: Interfaz, id: String, titulo: String, boton: String = "Continuar") -> void:
+	var l: Dictionary = LINEAS[id]
+	var lat: String = str(l["lat"])
+	Voz.hablar(host, id, str(l["he"]), str(l["q"]), lat.length())
+	await ui.preguntar(titulo, "%s\n\n%s" % [lat, str(l["es"])], [boton], false)
 	Voz.parar()

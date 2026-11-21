@@ -153,7 +153,7 @@ func _esperar(secs: float) -> void:
 func reproducir() -> void:
 	construir()
 	await ui.fundir(0.0, 0.8)
-	ui.aviso("La casa de Yosef")
+	ui.aviso("Beta d'Yosef · La casa de Yosef")
 	# 1. Entra a su casa y ora
 	_camara_a(Vector3(2.6, 1.7, 2.0), Vector3(0.0, 1.1, 0.8), 0.1)
 	await _mover(Vector3(0.0, 0.0, 0.6), 2.6, ["Walk", "Walk_Loop"])
@@ -175,7 +175,7 @@ func reproducir() -> void:
 	await _esperar(1.4)
 	Modelos.anim(yosef, ["Sitting_Idle", "Sitting_Idle_Loop"], 0.2)
 	await Dialogos.decir(host, subs, "yosef_pan")
-	ui.aviso("Yosef come pan y bebe un poco de vino")
+	ui.aviso("Yosef ajal lajma · Yosef come pan y bebe vino")
 	Modelos.anim(yosef, ["PickUp_Table"], 0.2)
 	await _esperar(2.6)
 	Modelos.anim(yosef, ["Sitting_Idle", "Sitting_Idle_Loop"], 0.2)
@@ -195,10 +195,10 @@ func reproducir() -> void:
 		(llama as Node3D).visible = false
 	_camara_a(Vector3(-0.7, 2.3, 1.4), Vector3(-2.3, 0.6, -0.7), 0.1)
 	await ui.fundir(0.0, 0.9)
-	ui.aviso("Yosef duerme...")
+	ui.aviso("Yosef damej · Yosef duerme...")
 	await _esperar(3.0)
 	# 4. Madrugada: la luz de la ventana cambia y llega Gavriel
-	ui.aviso("Madrugada")
+	ui.aviso("Tsafra · Madrugada")
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(luna, "light_energy", 0.5, 3.0)
 	tw.tween_property(entorno, "ambient_light_energy", 0.8, 3.0)
