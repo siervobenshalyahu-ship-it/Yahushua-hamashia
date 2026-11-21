@@ -9,11 +9,22 @@ var capa_mando: CanvasLayer
 var mundo: Natzrat
 var jugador: Jugador
 var baliza: Node3D
+var subs: Subtitulos
+var mapa: Minimapa
+var capa_mapa: CanvasLayer
+var gente: Array = []
 
 
 func _ready() -> void:
 	ui = Interfaz.new()
 	add_child(ui)
+	subs = Subtitulos.new()
+	add_child(subs)
+	capa_mapa = CanvasLayer.new()
+	capa_mapa.layer = 6
+	add_child(capa_mapa)
+	mapa = Minimapa.new()
+	capa_mapa.add_child(mapa)
 	capa_mando = CanvasLayer.new()
 	capa_mando.layer = 5
 	add_child(capa_mando)
@@ -72,7 +83,8 @@ func _prologo() -> void:
 	await _conversacion()
 	await ui.fundir(1.0, 0.8)
 	_limpiar_mundo()
-	await _sueno()
+	await _casa()
+	await _final()
 	await ui.fundir(0.0, 0.01)
 
 
@@ -117,7 +129,15 @@ func _crear_mundo(noche: bool) -> void:
 	mundo.persona("Miriam", mundo.puerta_miriam + Vector3(0.6, 0.0, 0.0), 5, ["Idle", "Idle_Loop"], jugador.global_position)
 	mundo.persona("Aldeano", Vector3(3.5, 0.0, 2.0), 11, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(2.0, 0.0, 0.0))
 	mundo.persona("Aldeana", Vector3(2.0, 0.0, 2.2), 12, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(3.5, 0.0, 2.0))
-	mundo.persona("Aldeano", Vector3(-4.5, 0.0, -3.0), 14, ["Walk", "Walk_Loop", "Idle"], Vector3(-4.5, 0.0, 3.0))
+	mundo.persona("Aldeano", Vector3(-4.5, 0.0, -3.0), 14, ["Idle"], Vector3(-4.5, 0.0, 3.0))
+	mapa.jugador = jugador
+	mapa.mundo = mundo
+	mapa.leyenda = "★ Casa de Miriam"
+	mapa.marcas = [
+		{"pos": mundo.puerta_miriam, "color": Color(1.0, 0.85, 0.2), "estrella": true, "nombre": "Miriam"},
+		{"pos": Vector3(3.5, 0.0, 2.0), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeano"},
+		{"pos": Vector3(2.0, 0.0, 2.2), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeana"},
+		{"pos": Vector3(-4.5, 0.0, -3.0), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeano"}]
 
 
 func _limpiar_mundo() -> void:
@@ -127,35 +147,41 @@ func _limpiar_mundo() -> void:
 	jugador = null
 	baliza = null
 	mando.jugador = null
+	mapa.jugador = null
+	mapa.mundo = null
 
 
 func _conversacion() -> void:
-	await ui.preguntar("Miriam",
-		"Shalom, Yosef. Gracias por venir. Tengo que contarte algo y no sé cómo decírtelo.\n\nHace unos días, Gavriel, el mensajero de HaElohim, se me apareció. Me dijo que HaElohim me concedió su favor, que tendré un hijo y que su nombre será Yahushua.",
-		["Escuchar"], true)
+	await Dialogos.decir(self, subs, "miriam_1")
+	await Dialogos.decir(self, subs, "miriam_2")
+	await Dialogos.decir(self, subs, "miriam_3")
 	var r: int = await ui.preguntar("Yosef",
-		"(Miriam te mira con calma. No parece asustada, y tampoco parece estar inventando nada. Pero tú sabes lo que esto significa en Natzrat.)\n\n¿Qué le dices?",
-		["Te creo, Miriam.", "Necesito pensar.", "Eso no puede ser."], true)
-	var resp := ""
+		"Miriam te mira con calma. No parece asustada, y tampoco parece estar inventando nada. Pero tú sabes lo que esto significa en Natzrat.\n\n¿Qué le dices?",
+		["Confío en ti, Miriam.", "Dame tiempo.", "No sé qué decir."], true)
 	match r:
 		0:
-			resp = "Yosef: Te creo, Miriam. No sé cómo será, pero te creo."
+			await Dialogos.decir(self, subs, "yosef_cree")
 		1:
-			resp = "Yosef: Dame tiempo. Necesito pensar y orar."
+			await Dialogos.decir(self, subs, "yosef_tiempo")
 		_:
-			resp = "Yosef: Miriam... no sé qué decir. Esto no puede ser."
-	await ui.preguntar("Miriam",
-		"%s\n\nMiriam: Lo único que te pido es que hables con HaElohim antes de decidir. Él sabe la verdad.\n\nTe vas a casa con el corazón dividido. Esa noche, tomas la decisión más difícil de tu vida: dejarla en secreto, para no exponerla. Y te duermes cansado." % resp,
-		["Continuar"], true)
+			await Dialogos.decir(self, subs, "yosef_duda")
+	await ui.preguntar("Natzrat",
+		"Miriam te pide que hables con HaElohim antes de decidir. Te vas a tu casa con el corazón dividido. Esa noche piensas dejarla en secreto, para no exponerla.",
+		["Ir a casa"], true)
 
 
-func _sueno() -> void:
-	await ui.preguntar("Esa noche",
-		"Te duermes pensando en Miriam, en el pueblo, y en lo que dirán.\n\nEn el sueño, una luz llena el cuarto.",
-		["..."], false)
-	await ui.preguntar("Gavriel",
-		"Yosef ben David. No temas recibir a Miriam como tu esposa. Lo que se está formando en ella viene del Ruaj HaKodesh, el Espíritu de HaElohim.\n\nDará a luz un hijo, y le pondrás por nombre Yahushua, porque él salvará a su pueblo.",
-		["Despertar"], false)
+## Escena animada en la casa de Yosef: oración, comida, sueño y la visita de Gavriel.
+func _casa() -> void:
+	var escena := CasaYosef.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+
+
+func _final() -> void:
 	await ui.preguntar("Al amanecer",
 		"Te despiertas. Ya no tienes duda. Te levantas, te lavas las manos, y sales a buscar a Miriam para decirle que te quedas a su lado.\n\nFin del prólogo.\n\nSiguiente: Beit Lejem.",
 		["Ver los créditos"], false)

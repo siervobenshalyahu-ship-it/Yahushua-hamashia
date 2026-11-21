@@ -11,6 +11,7 @@ var puerta_miriam := Vector3.ZERO
 var spawn := Vector3(0.0, 0.3, 6.0)
 var noche := false
 var luces: Array = []
+var huellas: Array = []
 
 
 func construir(es_noche: bool) -> void:
@@ -159,6 +160,7 @@ func _casa(c: Vector3, miriam: bool, madera: Material) -> void:
 	var h: float = rng.randf_range(3.8, 6.0)
 	var pied: Material = piedras[rng.randi() % piedras.size()]
 	_caja(Vector3(w, h, d), c + Vector3(0, h * 0.5, 0), pied)
+	huellas.append(Rect2(c.x - w * 0.5, c.z - d * 0.5, w, d))
 	# Reborde de la azotea
 	_caja(Vector3(w + 0.3, 0.25, d + 0.3), c + Vector3(0, h + 0.12, 0), pied, false)
 	# Puerta mirando a la plaza
@@ -223,6 +225,7 @@ func _casa(c: Vector3, miriam: bool, madera: Material) -> void:
 
 
 func _huerto(c: Vector3) -> void:
+	huellas.append(Rect2(c.x - 5.5, c.z - 6.0, 11.0, 12.0))
 	_caja(Vector3(11.0, 0.9, 0.5), c + Vector3(0, 0.45, -6.0), piedras[0])
 	_caja(Vector3(11.0, 0.9, 0.5), c + Vector3(0, 0.45, 6.0), piedras[0])
 	for k in 3:
