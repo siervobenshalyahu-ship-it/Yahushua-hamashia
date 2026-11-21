@@ -4,6 +4,8 @@ extends CasaYosef
 ## a decirle que Miriam quiere hablar con él.
 
 var nino: Node3D
+var martillo: Node3D
+var ik: SkeletonIK3D
 
 
 func construir() -> void:
@@ -19,17 +21,17 @@ func construir() -> void:
 		var v: MeshInstance3D = _cilindro(0.1, 8.0, Vector3(0, 3.1, -2.6 + float(k) * 0.7), madera)
 		v.rotation_degrees.z = 90.0
 	# Banco de trabajo con una tabla, y caballetes
-	_caja(Vector3(2.4, 0.12, 0.9), Vector3(0.0, 0.92, -1.0), madera)
+	_caja(Vector3(2.4, 0.12, 0.9), Vector3(0.0, 0.92, -1.05), madera)
 	for sx in [-1.0, 1.0]:
-		_caja(Vector3(0.12, 0.9, 0.7), Vector3(sx, 0.45, -1.0), madera)
+		_caja(Vector3(0.12, 0.9, 0.7), Vector3(sx, 0.45, -1.05), madera)
 	_caja(Vector3(1.6, 0.07, 0.35), Vector3(0.0, 1.0, -0.95), madera_clara)
 	# Clavos clavados en la tabla
 	for k4 in 6:
 		_caja(Vector3(0.02, 0.05, 0.02), Vector3(-0.6 + float(k4) * 0.24, 1.06, -0.95), _mat(Color(0.5, 0.5, 0.55)))
 	# Banco de madera donde se sienta Yosef
-	_caja(Vector3(1.3, 0.1, 0.42), Vector3(0.0, 0.45, -0.1), madera)
+	_caja(Vector3(1.3, 0.1, 0.42), Vector3(0.0, 0.41, -0.2), madera)
 	for sx3 in [-0.5, 0.5]:
-		_caja(Vector3(0.1, 0.42, 0.36), Vector3(sx3, 0.21, -0.1), madera)
+		_caja(Vector3(0.1, 0.36, 0.36), Vector3(sx3, 0.18, -0.2), madera)
 	for sx2 in [-2.7, 2.6]:
 		_caja(Vector3(0.1, 0.8, 0.9), Vector3(sx2, 0.4, -1.8), madera)
 	_caja(Vector3(2.2, 0.08, 0.3), Vector3(-2.7, 0.84, -1.8), madera_clara)
@@ -70,23 +72,42 @@ func construir() -> void:
 	foco = Vector3(0.5, 1.1, 0.2)
 	pivote_yosef = Node3D.new()
 	add_child(pivote_yosef)
-	pivote_yosef.position = Vector3(0.0, 0.0, 0.3)
+	pivote_yosef.position = Vector3(0.0, 0.0, -0.445)
 	yosef = Modelos.persona("Yosef", 1)
 	if yosef != null:
 		pivote_yosef.add_child(yosef)
-	Modelos.martillo(yosef)
+	martillo = Modelos.hacer_martillo()
+	add_child(martillo)
+	_pose_martillo(false)
 	Modelos.anim(yosef, ["Sitting_Idle", "Sitting_Idle_Loop"], 0.0)
 
 
-## Yosef martilla los clavos sobre la mesa durante unos segundos.
+## Posiciones del martillo: arriba (listo para golpear) o abajo (con la cabeza sobre el clavo).
+func _pose_martillo(arriba: bool) -> void:
+	if arriba:
+		martillo.position = Vector3(0.36, 1.5, -0.62)
+		martillo.rotation = Vector3(deg_to_rad(-72.0), 0.0, 0.0)
+	else:
+		martillo.position = Vector3(0.36, 1.25, -0.734)
+		martillo.rotation = Vector3(deg_to_rad(-127.0), 0.0, 0.0)
+
+
+## Yosef clava clavos: el brazo sigue al martillo que sube y baja sobre la tabla.
 func _martillar(secs: float) -> void:
+	if ik == null and yosef != null:
+		ik = Modelos.brazo_sigue(yosef, martillo)
 	var t := 0.0
 	while t < secs:
-		Modelos.anim(yosef, ["PickUp_Table"], 0.1)
-		await _esperar(1.3)
-		Modelos.anim(yosef, ["Sitting_Idle", "Sitting_Idle_Loop"], 0.1)
-		await _esperar(0.35)
-		t += 1.65
+		var arriba := create_tween().set_parallel(true)
+		arriba.tween_property(martillo, "position", Vector3(0.36, 1.5, -0.62), 0.42).set_trans(Tween.TRANS_SINE)
+		arriba.tween_property(martillo, "rotation:x", deg_to_rad(-72.0), 0.42).set_trans(Tween.TRANS_SINE)
+		await arriba.finished
+		var golpe := create_tween().set_parallel(true)
+		golpe.tween_property(martillo, "position", Vector3(0.36, 1.25, -0.734), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		golpe.tween_property(martillo, "rotation:x", deg_to_rad(-127.0), 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await golpe.finished
+		await _esperar(0.18)
+		t += 0.73
 
 
 func reproducir() -> void:
@@ -111,7 +132,13 @@ func reproducir() -> void:
 		Modelos.anim(nino, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.1)
 	_camara_a(Vector3(2.8, 1.5, 3.6), Vector3(0.6, 1.0, 0.8), 1.0)
 	await Dialogos.decir(host, subs, "nino_1")
-	# Yosef deja el martillo, se levanta del banco y se vuelve hacia el niño
+	# Yosef deja el martillo sobre la tabla, se levanta del banco y se vuelve hacia el niño
+	var deja := create_tween().set_parallel(true)
+	deja.tween_property(martillo, "position", Vector3(0.6, 1.07, -1.0), 0.6)
+	deja.tween_property(martillo, "rotation", Vector3(deg_to_rad(-90.0), 0.0, deg_to_rad(90.0)), 0.6)
+	await deja.finished
+	if ik != null:
+		ik.stop()
 	Modelos.anim(yosef, ["Sitting_Exit", "Idle"], 0.1)
 	await _esperar(1.2)
 	Modelos.anim(yosef, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.2)

@@ -169,7 +169,7 @@ func reproducir() -> void:
 	await _esperar(1.0)
 	# 2. Se sienta a la mesa, bendice el pan, come y bebe
 	_camara_a(Vector3(0.6, 1.6, 1.8), Vector3(1.5, 0.9, -0.8), 2.0)
-	await _mover(Vector3(1.6, 0.0, -0.1), 2.0, ["Walk", "Walk_Loop"])
+	await _mover(Vector3(1.6, 0.0, -0.745), 2.0, ["Walk", "Walk_Loop"])
 	pivote_yosef.rotation.y = 0.0
 	Modelos.anim(yosef, ["Sitting_Enter"], 0.1)
 	await _esperar(1.4)

@@ -59,6 +59,13 @@ static func _adjuntar(skel: Skeleton3D, hueso: String, nodo: Node3D, deseado: Tr
 	nodo.transform = skel.get_bone_global_rest(idx).affine_inverse() * deseado
 
 
+static func _mat_pelo() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.04, 0.03, 0.03)
+	m.roughness = 0.8
+	return m
+
+
 static func _pieza(mesh: Mesh, c: Color, em: float = 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -130,7 +137,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	var raiz := Node3D.new()
 	esc.rotation.y = PI
 	if nino:
-		raiz.scale = Vector3(0.62, 0.62, 0.62)
+		raiz.scale = Vector3(0.5, 0.58, 0.5)
 	raiz.add_child(esc)
 
 	# Telas teñidas con tintes naturales
@@ -205,6 +212,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 			for m0 in pelo.find_children("*", "MeshInstance3D", true, false):
 				var mi0 := MeshInstance3D.new()
 				mi0.mesh = (m0 as MeshInstance3D).mesh
+				mi0.material_override = _mat_pelo()
 				_adjuntar(skel, "Head", mi0, Transform3D.IDENTITY)
 			pelo.free()
 	elif rol == "Gavriel":
@@ -309,27 +317,38 @@ static func _alas_y_aureola(skel: Skeleton3D, cabeza: Vector3) -> void:
 	_adjuntar(skel, "Head", halo, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.36, 0)))
 
 
-## Pone un martillo de carpintero en la mano derecha.
-static func martillo(raiz: Node3D) -> void:
-	if raiz == null:
-		return
-	var skel := raiz.find_child("Skeleton3D", true, false) as Skeleton3D
-	if skel == null:
-		return
-	var idx: int = skel.find_bone("hand_r")
-	if idx < 0:
-		return
+## Martillo suelto: el agarre está en el origen y el mango sube por +Y (0,27 m hasta la cabeza).
+static func hacer_martillo() -> Node3D:
 	var m := Node3D.new()
-	var mango := _pieza(CylinderMesh.new(), Color(0.45, 0.3, 0.15))
-	(mango.mesh as CylinderMesh).top_radius = 0.018
-	(mango.mesh as CylinderMesh).bottom_radius = 0.018
-	(mango.mesh as CylinderMesh).height = 0.3
-	mango.position = Vector3(0, 0.1, 0)
+	var cil := CylinderMesh.new()
+	cil.top_radius = 0.02
+	cil.bottom_radius = 0.02
+	cil.height = 0.3
+	var mango := _pieza(cil, Color(0.45, 0.3, 0.15))
+	mango.position = Vector3(0, 0.12, 0)
 	m.add_child(mango)
 	var cab := BoxMesh.new()
-	cab.size = Vector3(0.05, 0.05, 0.14)
+	cab.size = Vector3(0.045, 0.05, 0.15)
 	var cabeza := _pieza(cab, Color(0.35, 0.35, 0.38))
-	cabeza.position = Vector3(0, 0.25, 0)
+	cabeza.position = Vector3(0, 0.27, 0)
 	m.add_child(cabeza)
-	var o: Vector3 = skel.get_bone_global_rest(idx).origin
-	_adjuntar(skel, "hand_r", m, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(90.0)), o))
+	return m
+
+
+## El brazo derecho sigue a un objeto (cinemática inversa), así la mano va donde está el martillo.
+static func brazo_sigue(raiz: Node3D, objetivo: Node3D) -> SkeletonIK3D:
+	if raiz == null:
+		return null
+	var skel := raiz.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null or skel.find_bone("hand_r") < 0 or skel.find_bone("upperarm_r") < 0:
+		return null
+	var ik := SkeletonIK3D.new()
+	skel.add_child(ik)
+	ik.root_bone = "upperarm_r"
+	ik.tip_bone = "hand_r"
+	ik.override_tip_basis = false
+	ik.interpolation = 1.0
+	ik.max_iterations = 12
+	ik.target_node = ik.get_path_to(objetivo)
+	ik.start()
+	return ik
