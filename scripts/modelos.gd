@@ -255,7 +255,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 					_adjuntar(skel, "Head", mi2, Transform3D.IDENTITY)
 				b.free()
 	if rol == "Gavriel":
-		_alas_y_aureola(skel, cabeza)
+		_alas_y_aureola(skel, cabeza, raiz)
 		var luz := OmniLight3D.new()
 		luz.light_color = Color(1.0, 0.95, 0.8)
 		luz.light_energy = 2.5
@@ -265,9 +265,10 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	return raiz
 
 
-## Alas blancas (en Daniel 9:21 Gavriel llega "en vuelo veloz") y un halo de luz sobre la cabeza.
-## Es un ángel de aspecto humano, no un serafín (los serafines de Yeshayahu 6 tienen seis alas).
-static func _alas_y_aureola(skel: Skeleton3D, cabeza: Vector3) -> void:
+## Seis alas, como los serafines de Yeshayahu 6:2: con dos se cubre el rostro, con dos los pies y con dos vuela.
+## (Los textos describen así a los serafines; que Gavriel tenga esta forma es una decisión del juego.)
+## Más un halo de luz sobre la cabeza.
+static func _alas_y_aureola(skel: Skeleton3D, cabeza: Vector3, raiz: Node3D) -> void:
 	var ie: int = skel.find_bone("spine_03")
 	if ie < 0:
 		ie = skel.find_bone("Spine")
@@ -279,30 +280,20 @@ static func _alas_y_aureola(skel: Skeleton3D, cabeza: Vector3) -> void:
 	pluma.emission_enabled = true
 	pluma.emission = Color(1.0, 0.97, 0.88)
 	pluma.emission_energy_multiplier = 0.55
+	var cara: Array = []
 	for lado in [-1.0, 1.0]:
-		var ala := Node3D.new()
-		# Fila de plumas largas y fila de cobertoras más cortas, abiertas en abanico
-		for fila in 2:
-			var n: int = 8 if fila == 0 else 7
-			for i2 in n:
-				var t: float = float(i2) / float(n - 1)
-				var largo: float = (0.7 + 0.55 * sin(t * PI * 0.9 + 0.3)) * (1.0 if fila == 0 else 0.62)
-				var ang: float = float(lado) * deg_to_rad(8.0 + t * 100.0)
-				var f := MeshInstance3D.new()
-				var sm := SphereMesh.new()
-				sm.radius = 0.5
-				sm.height = 1.0
-				sm.radial_segments = 10
-				sm.rings = 6
-				f.mesh = sm
-				f.scale = Vector3(0.2, largo, 0.045)
-				f.material_override = pluma
-				f.position = Basis(Vector3(0, 0, 1), -ang) * Vector3(0, largo * 0.5 + 0.04, 0.012 * float(fila))
-				f.rotation.z = -ang
-				ala.add_child(f)
-		ala.rotation.x = deg_to_rad(-16.0)
-		ala.rotation.y = float(lado) * deg_to_rad(-12.0)
-		_adjuntar(skel, "spine_03", ala, Transform3D(Basis.IDENTITY, base + Vector3(float(lado) * 0.1, 0.1, -0.2)))
+		var sx: float = float(lado)
+		# Par de arriba: se abre a los lados de la cabeza o se cierra delante del rostro
+		var sup := _ala(pluma, 1.1, 55.0)
+		_poner_ala(skel, "spine_03", sup, base + Vector3(sx * 0.1, 0.12, -0.18), Vector3(sx * 0.35, 0.9, -0.3))
+		cara.append(sup)
+		# Par del medio: abiertas hacia los lados, para volar
+		var med := _ala(pluma, 1.55, 95.0)
+		_poner_ala(skel, "spine_03", med, base + Vector3(sx * 0.1, 0.0, -0.2), Vector3(sx * 0.9, 0.45, -0.45))
+		# Par de abajo: cruzadas delante de los pies
+		var inf := _ala(pluma, 1.15, 40.0)
+		_poner_ala(skel, "spine_03", inf, base + Vector3(sx * 0.08, -0.25, -0.16), Vector3(-sx * 0.1, -0.85, 0.5))
+	raiz.set_meta("alas_cara", cara)
 	var halo := MeshInstance3D.new()
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.17
@@ -315,6 +306,68 @@ static func _alas_y_aureola(skel: Skeleton3D, cabeza: Vector3) -> void:
 	hm.emission_energy_multiplier = 2.5
 	halo.material_override = hm
 	_adjuntar(skel, "Head", halo, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.36, 0)))
+
+
+## Pone un ala en el hueso: pos y la dirección (hacia donde apunta el ala) están en el espacio del esqueleto en reposo.
+static func _poner_ala(skel: Skeleton3D, hueso: String, ala: Node3D, pos: Vector3, dir: Vector3) -> void:
+	var idx: int = skel.find_bone(hueso)
+	if idx < 0:
+		ala.queue_free()
+		return
+	var rest: Transform3D = skel.get_bone_global_rest(idx)
+	var inv_b: Basis = rest.basis.inverse()
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = hueso
+	skel.add_child(ba)
+	ba.add_child(ala)
+	ala.set_meta("rest_inv", inv_b)
+	ala.transform = Transform3D(inv_b * Basis(Quaternion(Vector3.UP, dir.normalized())), rest.affine_inverse() * pos)
+
+
+## Un ala: plumas redondeadas en dos filas, abiertas en abanico a lo largo de +Y.
+static func _ala(mat: Material, largo_max: float, abanico: float) -> Node3D:
+	var ala := Node3D.new()
+	for fila in 2:
+		var n: int = 7 if fila == 0 else 6
+		for i2 in n:
+			var t: float = float(i2) / float(n - 1)
+			var largo: float = largo_max * (0.62 + 0.38 * sin(t * PI * 0.9 + 0.3)) * (1.0 if fila == 0 else 0.62)
+			var ang: float = deg_to_rad(-abanico * 0.5 + t * abanico)
+			var f := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.5
+			sm.height = 1.0
+			sm.radial_segments = 10
+			sm.rings = 6
+			f.mesh = sm
+			f.scale = Vector3(0.18, largo, 0.04)
+			f.material_override = mat
+			f.position = Basis(Vector3(0, 0, 1), ang) * Vector3(0, largo * 0.5 + 0.04, 0.012 * float(fila))
+			f.rotation.z = ang
+			ala.add_child(f)
+	return ala
+
+
+## Abre o cierra el par de alas de arriba: cerrado, Gavriel se cubre el rostro con ellas.
+static func alas_cara(raiz: Node3D, cubrir: bool, secs: float) -> void:
+	if raiz == null or not raiz.has_meta("alas_cara"):
+		return
+	var alas: Array = raiz.get_meta("alas_cara")
+	for k in alas.size():
+		var a: Node3D = alas[k]
+		if not is_instance_valid(a):
+			continue
+		var sx: float = -1.0 if k == 0 else 1.0
+		var d := Vector3(sx * 0.35, 0.9, -0.3)
+		if cubrir:
+			d = Vector3(-sx * 0.3, 0.5, 0.75)
+		var inv_b: Basis = a.get_meta("rest_inv", Basis.IDENTITY)
+		var q: Quaternion = (inv_b * Basis(Quaternion(Vector3.UP, d.normalized()))).get_rotation_quaternion()
+		if secs <= 0.0:
+			a.quaternion = q
+		else:
+			var tw: Tween = a.create_tween()
+			tw.tween_property(a, "quaternion", q, secs).set_trans(Tween.TRANS_SINE)
 
 
 ## Martillo suelto: el agarre está en el origen y el mango sube por +Y (0,27 m hasta la cabeza).
