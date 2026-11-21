@@ -57,7 +57,10 @@ func _draw() -> void:
 	var centro := Vector2(LADO * 0.5, LADO * 0.5)
 	for m in marcas:
 		var d: Dictionary = m
-		var p: Vector2 = _a_pantalla(d["pos"] as Vector3)
+		var pos3: Vector3 = d["pos"] as Vector3
+		if d.has("nodo") and is_instance_valid(d["nodo"]):
+			pos3 = (d["nodo"] as Node3D).global_position
+		var p: Vector2 = _a_pantalla(pos3)
 		var col: Color = d["color"]
 		var fuera: bool = p.x < 8.0 or p.y < 8.0 or p.x > LADO - 8.0 or p.y > LADO - 8.0
 		if fuera:

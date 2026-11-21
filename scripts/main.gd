@@ -130,12 +130,13 @@ func _crear_mundo(noche: bool) -> void:
 	mundo.persona("Aldeano", Vector3(-4.5, 0.0, -3.0), 14, ["Idle"], Vector3(-4.5, 0.0, 3.0))
 	mapa.jugador = jugador
 	mapa.mundo = mundo
-	mapa.leyenda = "★ Bet Miriam (casa de Miriam)"
+	mapa.leyenda = "★ Bet Miriam · violeta: fariseos · rojo: Roma · naranja: Edom"
 	mapa.marcas = [
 		{"pos": mundo.puerta_miriam, "color": Color(1.0, 0.85, 0.2), "estrella": true, "nombre": "Miriam"},
 		{"pos": Vector3(3.5, 0.0, 2.0), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeano"},
 		{"pos": Vector3(2.0, 0.0, 2.2), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeana"},
 		{"pos": Vector3(-4.5, 0.0, -3.0), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeano"}]
+	mapa.marcas.append_array(mundo.marcas_gente)
 
 
 func _limpiar_mundo() -> void:

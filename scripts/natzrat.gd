@@ -12,6 +12,8 @@ var spawn := Vector3(0.0, 0.3, 6.0)
 var noche := false
 var luces: Array = []
 var huellas: Array = []
+var caminantes: Array = []      # {nodo, ruta, i, vel}
+var marcas_gente: Array = []    # marcas para el minimapa (siguen al nodo)
 
 
 func construir(es_noche: bool) -> void:
@@ -23,6 +25,8 @@ func construir(es_noche: bool) -> void:
 	_suelo()
 	_aldea()
 	_plaza()
+	_mercado()
+	_gente()
 	_colinas()
 
 
@@ -265,18 +269,6 @@ func _plaza() -> void:
 	for sx in [-1.0, 1.0]:
 		_caja(Vector3(0.2, 2.4, 0.2), Vector3(sx * 1.1, 1.2, 0), _mat(Color(0.32, 0.2, 0.1)))
 	_caja(Vector3(2.8, 0.18, 0.4), Vector3(0, 2.4, 0), _mat(Color(0.32, 0.2, 0.1)), false)
-	# Puestos del mercado con toldos de colores
-	var toldos: Array = [Color(0.6, 0.2, 0.15), Color(0.2, 0.3, 0.5), Color(0.75, 0.6, 0.25), Color(0.4, 0.45, 0.3)]
-	for k in 4:
-		var ang: float = TAU * float(k) / 4.0 + 0.7
-		var p := Vector3(cos(ang) * 6.5, 0.0, sin(ang) * 6.5)
-		for dx in [-1.2, 1.2]:
-			for dz in [-0.9, 0.9]:
-				_cilindro(0.07, 2.2, p + Vector3(dx, 1.1, dz), _mat(Color(0.32, 0.2, 0.1)), false)
-		_caja(Vector3(3.0, 0.1, 2.4), p + Vector3(0, 2.25, 0), _mat(toldos[k]), false)
-		_caja(Vector3(2.2, 0.9, 0.8), p + Vector3(0, 0.45, 0.0), _mat(Color(0.4, 0.28, 0.16)))
-		for q in 3:
-			_cilindro(0.25, 0.35, p + Vector3(-0.7 + float(q) * 0.7, 1.08, 0.0), _mat(Color(0.8, 0.5, 0.2)), false)
 
 
 func _colinas() -> void:
@@ -307,3 +299,186 @@ func persona(rol: String, pos: Vector3, semilla: int, anim: Array, mirar_a: Vect
 		p.look_at(Vector3(mirar_a.x, pos.y, mirar_a.z), Vector3.UP)
 	Modelos.anim(p, anim, 0.0)
 	return p
+
+
+
+# ------------------------------------------------------------------ mercado
+const PUESTOS := [
+	["Tzon", "Ovejas y cabras", "animal_oveja"],
+	["Chamorim", "Burros", "animal_burro"],
+	["Yonim", "Palomas y gallinas", "animal_ave"],
+	["Bdim", "Telas de lino y lana", "telas"],
+	["Lechem", "Pan de cebada e higos", "pan"],
+	["Dagim", "Pescado del Kineret", "pescado"],
+	["Shemen v'Yayin", "Aceite y vino", "jarras"],
+	["Kelei Jeres", "Vasijas de barro", "barro"]]
+
+
+func _mercado() -> void:
+	var madera := _mat(Color(0.32, 0.2, 0.1))
+	var toldos: Array = [Color(0.6, 0.2, 0.15), Color(0.2, 0.3, 0.5), Color(0.75, 0.6, 0.25), Color(0.4, 0.45, 0.3)]
+	for k in PUESTOS.size():
+		var ang: float = TAU * float(k) / float(PUESTOS.size()) + 0.2
+		var dir := Vector3(cos(ang), 0.0, sin(ang))
+		var p: Vector3 = dir * 7.2
+		var yaw: float = atan2(dir.x, dir.z)   # el frente del puesto mira al centro
+		var pu := Node3D.new()
+		add_child(pu)
+		pu.position = p
+		pu.rotation.y = yaw + PI
+		var tipo: String = PUESTOS[k][2]
+		for dx in [-1.3, 1.3]:
+			for dz in [-0.9, 0.9]:
+				_en(pu, _cilindro(0.07, 2.3, Vector3(dx, 1.15, dz), madera, false))
+		_en(pu, _caja(Vector3(3.2, 0.1, 2.5), Vector3(0, 2.3, 0), _mat(toldos[k % 4]), false))
+		var animal: bool = tipo.begins_with("animal")
+		if not animal:
+			_en(pu, _caja(Vector3(2.4, 0.9, 0.8), Vector3(0, 0.45, 0.0), _mat(Color(0.4, 0.28, 0.16))))
+			_mercancia(pu, tipo)
+		else:
+			_corral(pu, tipo)
+		var et := Label3D.new()
+		et.text = "%s\n%s" % [PUESTOS[k][0], PUESTOS[k][1]]
+		et.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		et.font_size = 40
+		et.pixel_size = 0.01
+		et.outline_size = 10
+		et.modulate = Color(1.0, 0.92, 0.65)
+		et.position = Vector3(0, 2.9, 0)
+		pu.add_child(et)
+		# Vendedor detrás del puesto (lado exterior), mirando al centro
+		var pv: Vector3 = dir * 8.6
+		var rol: String = "Aldeana" if k % 3 == 1 else "Aldeano"
+		persona(rol, pv, 40 + k, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], Vector3(0.0, 0.0, 0.01))
+
+
+## Mueve un nodo recién creado dentro del puesto (conserva su posición local).
+func _en(pu: Node3D, n: Node3D) -> void:
+	if n == null:
+		return
+	var loc: Vector3 = n.position
+	n.get_parent().remove_child(n)
+	pu.add_child(n)
+	n.position = loc
+
+
+func _mercancia(pu: Node3D, tipo: String) -> void:
+	match tipo:
+		"telas":
+			var cols: Array = [Color(0.85, 0.82, 0.74), Color(0.2, 0.28, 0.55), Color(0.6, 0.15, 0.2), Color(0.75, 0.6, 0.2), Color(0.3, 0.4, 0.25)]
+			for q in 5:
+				var rollo := _cilindro(0.16, 0.9, Vector3(-1.0 + float(q) * 0.5, 1.1, 0.0), _mat(cols[q]), false)
+				rollo.rotation.z = PI * 0.5
+				_en(pu, rollo)
+				rollo.position = Vector3(-1.0 + float(q) * 0.5, 1.12, 0.0)
+				rollo.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+		"pan":
+			for q in 6:
+				_en(pu, _cilindro(0.2, 0.07, Vector3(-1.0 + float(q % 3) * 0.7, 0.95 + 0.07 * float(q / 3), 0.0), _mat(Color(0.7, 0.5, 0.25)), false))
+			for q in 4:
+				var h := _cilindro(0.09, 0.1, Vector3(0.9 + float(q) * 0.13 - 0.2, 0.96, 0.15), _mat(Color(0.4, 0.2, 0.3)), false)
+				_en(pu, h)
+		"pescado":
+			for q in 5:
+				var pz := _caja(Vector3(0.45, 0.06, 0.14), Vector3(-0.9 + float(q) * 0.45, 0.96, float(q % 2) * 0.2 - 0.1), _mat(Color(0.6, 0.62, 0.65)), false)
+				pz.rotation.y = 0.3 * float(q)
+				_en(pu, pz)
+		"jarras":
+			for q in 5:
+				var c0: Color = Color(0.55, 0.3, 0.15) if q % 2 == 0 else Color(0.45, 0.2, 0.2)
+				_en(pu, _cilindro(0.22, 0.5, Vector3(-1.0 + float(q) * 0.5, 1.15, 0.0), _mat(c0), false))
+				_en(pu, _cilindro(0.1, 0.15, Vector3(-1.0 + float(q) * 0.5, 1.45, 0.0), _mat(c0), false))
+		_:
+			for q in 7:
+				var c1: Color = Color(0.7, 0.45, 0.25) if q % 2 == 0 else Color(0.6, 0.38, 0.22)
+				_en(pu, _cilindro(0.2 - 0.02 * float(q % 3), 0.28 + 0.06 * float(q % 3), Vector3(-1.05 + float(q) * 0.35, 1.07, 0.0), _mat(c1), false))
+
+
+## Corral pequeño con animales de bulto (formas simples).
+func _corral(pu: Node3D, tipo: String) -> void:
+	for sx in [-1.5, 1.5]:
+		_en(pu, _caja(Vector3(0.08, 0.8, 2.2), Vector3(sx, 0.4, 0.0), _mat(Color(0.35, 0.22, 0.12)), false))
+	_en(pu, _caja(Vector3(3.0, 0.08, 0.08), Vector3(0, 0.8, 0.95), _mat(Color(0.35, 0.22, 0.12)), false))
+	_en(pu, _caja(Vector3(3.0, 0.08, 0.08), Vector3(0, 0.8, -0.95), _mat(Color(0.35, 0.22, 0.12)), false))
+	_en(pu, _caja(Vector3(3.0, 0.02, 2.0), Vector3(0, 0.02, 0.0), _mat(Color(0.55, 0.45, 0.2)), false))
+	match tipo:
+		"animal_oveja":
+			for q in 4:
+				var lana: Color = Color(0.9, 0.88, 0.8) if q % 3 != 2 else Color(0.35, 0.25, 0.18)
+				_bicho(pu, Vector3(-0.9 + float(q % 2) * 1.6, 0.0, -0.5 + float(q / 2) * 1.0), 0.6 * float(q), Vector3(0.45, 0.4, 0.7), lana, 0.3)
+		"animal_burro":
+			_bicho(pu, Vector3(-0.6, 0.0, 0.0), 0.5, Vector3(0.55, 0.6, 1.2), Color(0.5, 0.45, 0.4), 0.6)
+			_bicho(pu, Vector3(0.8, 0.0, 0.2), 2.4, Vector3(0.5, 0.55, 1.05), Color(0.35, 0.3, 0.26), 0.55)
+		_:
+			for q in 6:
+				var col: Color = Color(0.93, 0.93, 0.9) if q % 2 == 0 else Color(0.6, 0.4, 0.25)
+				_bicho(pu, Vector3(-1.0 + float(q % 3) * 1.0, 0.0, -0.5 + float(q / 3) * 1.0), 0.9 * float(q), Vector3(0.18, 0.18, 0.28), col, 0.12)
+
+
+func _bicho(pu: Node3D, pos: Vector3, yaw: float, cuerpo: Vector3, col: Color, patas: float) -> void:
+	var b := Node3D.new()
+	pu.add_child(b)
+	b.position = pos
+	b.rotation.y = yaw
+	var m := _mat(col)
+	var tr := _caja(cuerpo, Vector3(0, patas + cuerpo.y * 0.5, 0), m, false)
+	_en(b, tr)
+	for sx in [-0.3, 0.3]:
+		for sz in [-0.35, 0.35]:
+			var l := _cilindro(0.04 + cuerpo.x * 0.03, patas, Vector3(sx * cuerpo.x * 1.4, patas * 0.5, sz * cuerpo.z), _mat(col.darkened(0.35)), false)
+			_en(b, l)
+	var cab := _caja(Vector3(cuerpo.x * 0.55, cuerpo.y * 0.6, cuerpo.z * 0.35), Vector3(0, patas + cuerpo.y * 0.9, cuerpo.z * 0.55), _mat(col.darkened(0.15)), false)
+	_en(b, cab)
+
+
+# ------------------------------------------------------------------ gente que camina y vigila
+func _gente() -> void:
+	# Dos fariseos (perushim) dan vueltas a la plaza, en sentidos contrarios
+	_caminante("Perush", 61, 4.6, 0.0, 1.0, Color(0.7, 0.45, 0.9), "Perush (fariseo)")
+	_caminante("Perush", 62, 5.2, PI, -1.0, Color(0.7, 0.45, 0.9), "Perush (fariseo)")
+	# Un romano patrulla el borde de la plaza; otro vigila quieto en la entrada
+	_caminante("Soldado", 63, 9.6, 1.0, 1.0, Color(0.9, 0.2, 0.2), "Soldado romano")
+	var ro: Vector3 = Vector3(-3.0, 0.0, 10.5)
+	_fijo("Soldado", ro, 64, Color(0.9, 0.2, 0.2), "Soldado romano")
+	# Dos edomitas de Herodes: uno quieto vigilando, otro patrullando
+	_fijo("Edomita", Vector3(3.5, 0.0, -3.4), 65, Color(0.95, 0.6, 0.15), "Soldado edomita (de Herodes)")
+	_caminante("Edomita", 66, 10.2, 3.6, -1.0, Color(0.95, 0.6, 0.15), "Soldado edomita (de Herodes)")
+
+
+func _fijo(rol: String, pos: Vector3, semilla: int, col: Color, nombre: String) -> void:
+	var n: Node3D = persona(rol, pos, semilla, ["Idle", "Idle_Loop"], Vector3(0.0, 0.0, 0.01))
+	if n != null:
+		marcas_gente.append({"pos": pos, "nodo": n, "color": col, "estrella": false, "nombre": nombre})
+
+
+func _caminante(rol: String, semilla: int, radio: float, ang0: float, sentido: float, col: Color, nombre: String) -> void:
+	var ruta: Array = []
+	var n_pts := 16
+	for q in n_pts:
+		var a: float = ang0 + sentido * TAU * float(q) / float(n_pts)
+		ruta.append(Vector3(cos(a) * radio, 0.0, sin(a) * radio))
+	var n: Node3D = persona(rol, ruta[0], semilla, ["Walk", "Walk_Loop"], ruta[1])
+	if n == null:
+		return
+	caminantes.append({"nodo": n, "ruta": ruta, "i": 1, "vel": 1.1})
+	marcas_gente.append({"pos": ruta[0], "nodo": n, "color": col, "estrella": false, "nombre": nombre})
+
+
+func _process(delta: float) -> void:
+	for c in caminantes:
+		var d: Dictionary = c
+		var n: Node3D = d["nodo"]
+		if not is_instance_valid(n):
+			continue
+		var ruta: Array = d["ruta"]
+		var meta: Vector3 = ruta[int(d["i"])]
+		var falta: Vector3 = meta - n.position
+		falta.y = 0.0
+		var paso: float = float(d["vel"]) * delta
+		if falta.length() <= paso:
+			n.position = meta
+			d["i"] = (int(d["i"]) + 1) % ruta.size()
+		else:
+			n.position += falta.normalized() * paso
+			var mira: Vector3 = n.position + falta.normalized()
+			n.look_at(Vector3(mira.x, n.position.y, mira.z), Vector3.UP)
