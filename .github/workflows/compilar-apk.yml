@@ -44,14 +44,25 @@ jobs:
             godot --headless --check-only --script res://$f 2>&1 | grep -i "error" | sed "s|^|CHECK $f: |" | head -5
           done || true
 
+      - name: Clave de firma propia (si están los secretos)
+        run: |
+          if [ -n "${{ secrets.YAHUSHUA_KEYSTORE_B64 }}" ]; then
+            echo "${{ secrets.YAHUSHUA_KEYSTORE_B64 }}" | base64 -d > "$GITHUB_WORKSPACE/clave-tienda.keystore"
+            echo "RELEASE_KS=$GITHUB_WORKSPACE/clave-tienda.keystore" >> "$GITHUB_ENV"
+            echo "RELEASE_USER=yahushua" >> "$GITHUB_ENV"
+            echo "RELEASE_PASS=${{ secrets.YAHUSHUA_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Sin secretos de firma propia: se usa la clave antigua del repositorio."
+          fi
+
       - name: Exportar el APK
         env:
           GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ github.workspace }}/debug.keystore
           GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
           GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
-          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ github.workspace }}/tools/yahushua.keystore
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER: golpe
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: golpe-chamos-2026
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ env.RELEASE_KS || format('{0}/tools/yahushua.keystore', github.workspace) }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ env.RELEASE_USER || 'golpe' }}
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ env.RELEASE_PASS || 'golpe-chamos-2026' }}
         run: |
           godot --headless --verbose --export-release "Android" build/yahushua.apk
           ls -la build
