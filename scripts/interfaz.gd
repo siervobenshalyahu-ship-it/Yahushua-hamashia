@@ -127,3 +127,116 @@ func fundir(a: float, t: float) -> void:
 	var tw := create_tween()
 	tw.tween_property(negro, "color:a", a, t)
 	await tw.finished
+
+
+const CREDITOS := [
+	["t", "YAHUSHUA HAMASHIA"],
+	["s", ""],
+	["m", "Prólogo · Natzrat, HaGalil"],
+	["s", ""],
+	["m", "Un juego de"],
+	["img", ""],
+	["g", "BENSHALYAHU"],
+	["m", "el hebreo de Venezuela"],
+	["s", ""],
+	["h", "IDEA, GUION Y DIRECCIÓN"],
+	["n", "Benshalyahu, el hebreo de Venezuela"],
+	["s", ""],
+	["h", "REPARTO"],
+	["n", "Yosef ben Yaakov"],
+	["n", "Miriam"],
+	["n", "Gavriel"],
+	["n", "Los vecinos de Natzrat"],
+	["s", ""],
+	["h", "PARKOUR EN LOS TECHOS"],
+	["n", "Todas las azoteas de la aldea"],
+	["s", ""],
+	["h", "AGRADECIMIENTOS ESPECIALES"],
+	["n", "A quienes jugaron hasta el final"],
+	["n", "A quienes lo jugaron otra vez"],
+	["n", "A la familia, por la paciencia"],
+	["s", ""],
+	["m", "Y cuando creas que se acabaron los créditos…"],
+	["m", "empiezan otra vez."],
+	["s", ""],
+]
+
+
+## Créditos de película: suben sin parar hasta que se toca «Saltar».
+func creditos() -> void:
+	var capa := CanvasLayer.new()
+	capa.layer = 20
+	add_child(capa)
+	var raiz := Control.new()
+	raiz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	capa.add_child(raiz)
+	var bg := ColorRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0, 0, 0, 1)
+	raiz.add_child(bg)
+	var clip := Control.new()
+	clip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	clip.clip_contents = true
+	raiz.add_child(clip)
+	var pant: Vector2 = raiz.get_viewport_rect().size
+	var ancho: float = pant.x * 0.8
+	var rollo := VBoxContainer.new()
+	rollo.position = Vector2((pant.x - ancho) * 0.5, 0)
+	rollo.custom_minimum_size = Vector2(ancho, 0)
+	rollo.add_theme_constant_override("separation", 14)
+	clip.add_child(rollo)
+	for _i in 2:
+		var esp := Control.new()
+		esp.custom_minimum_size = Vector2(0, pant.y)
+		rollo.add_child(esp)
+		for l in CREDITOS:
+			var tipo: String = l[0]
+			if tipo == "s":
+				var e := Control.new()
+				e.custom_minimum_size = Vector2(0, 90)
+				rollo.add_child(e)
+			elif tipo == "img":
+				var m := TextureRect.new()
+				m.texture = load("res://assets/marca_benshalyahu.png")
+				m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+				m.custom_minimum_size = Vector2(ancho, 260)
+				rollo.add_child(m)
+			else:
+				var t := Label.new()
+				t.text = str(l[1])
+				t.custom_minimum_size = Vector2(ancho, 0)
+				t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				match tipo:
+					"t":
+						t.add_theme_font_size_override("font_size", 46)
+						t.add_theme_color_override("font_color", Color(0.83, 0.69, 0.22))
+					"g":
+						t.add_theme_font_size_override("font_size", 40)
+						t.add_theme_color_override("font_color", Color(0.83, 0.69, 0.22))
+					"h":
+						t.add_theme_font_size_override("font_size", 24)
+						t.add_theme_color_override("font_color", Color(0.65, 0.65, 0.65))
+					"m":
+						t.add_theme_font_size_override("font_size", 26)
+						t.add_theme_color_override("font_color", Color(0.85, 0.85, 0.85))
+					_:
+						t.add_theme_font_size_override("font_size", 30)
+						t.add_theme_color_override("font_color", Color(1, 1, 1))
+				rollo.add_child(t)
+	var b := Button.new()
+	b.text = "Saltar ✕"
+	b.add_theme_font_size_override("font_size", 24)
+	b.custom_minimum_size = Vector2(170, 64)
+	b.position = Vector2(pant.x - 190, 20)
+	b.pressed.connect(_pulsar.bind(0))
+	raiz.add_child(b)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var alto: float = rollo.size.y * 0.5
+	var tw := create_tween().set_loops()
+	tw.tween_property(rollo, "position:y", -alto, maxf(40.0, alto / 55.0)).from(0.0)
+	await elegido
+	tw.kill()
+	capa.queue_free()

@@ -27,7 +27,10 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.",
-			["Comenzar el prólogo", "Cómo se juega"], false)
+			["Comenzar el prólogo", "Cómo se juega", "Créditos"], false)
+		if op == 2:
+			await ui.creditos()
+			continue
 		if op == 1:
 			await ui.preguntar("Cómo se juega",
 				"Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer saltando de uno a otro.",
@@ -155,4 +158,5 @@ func _sueno() -> void:
 		["Despertar"], false)
 	await ui.preguntar("Al amanecer",
 		"Te despiertas. Ya no tienes duda. Te levantas, te lavas las manos, y sales a buscar a Miriam para decirle que te quedas a su lado.\n\nFin del prólogo.\n\nSiguiente: Beit Lejem.",
-		["Volver al menú"], false)
+		["Ver los créditos"], false)
+	await ui.creditos()
