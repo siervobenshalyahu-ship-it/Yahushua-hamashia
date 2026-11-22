@@ -17,13 +17,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Blender
-        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy && blender --version | head -1
+        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy libegl1 libgl1 libgl1-mesa-dri libglx-mesa0 xvfb && blender --version | head -1
       - name: Bajar malla
         run: gh release download camello-3d -p "${{ inputs.malla }}" --clobber
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Riguear
-        run: blender -b -P tools/camello3d/${{ inputs.script }} -- "${{ inputs.malla }}" "${{ inputs.salida }}" renders 2>&1 | tail -60
+        run: xvfb-run -a blender -b -P tools/camello3d/${{ inputs.script }} -- "${{ inputs.malla }}" "${{ inputs.salida }}" renders 2>&1 | tail -60
       - uses: actions/upload-artifact@v4
         if: always()
         with:
