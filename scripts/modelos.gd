@@ -155,7 +155,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		return null
 	var nino: bool = rol == "Nino"
 	var raiz := Node3D.new()
-	esc.rotation.y = 0.0 if completo else PI
+	esc.rotation.y = PI
 	if nino:
 		raiz.scale = Vector3(0.5, 0.58, 0.5)
 	raiz.add_child(esc)
