@@ -27,6 +27,7 @@ func construir(es_noche: bool) -> void:
 	_plaza()
 	_mercado()
 	_gente()
+	_mas_gente()
 	_colinas()
 
 
@@ -445,6 +446,34 @@ func _gente() -> void:
 	_caminante("Edomita", 66, 10.2, 3.6, -1.0, Color(0.95, 0.6, 0.15), "Soldado edomita (de Herodes)")
 
 
+func _mas_gente() -> void:
+	var gente: Array = [
+		["Aldeano", Vector3(-3.0, 0, 4.5), 21, "Idle_Talking", Vector3(-1.5, 0, 4.5)],
+		["Aldeana", Vector3(-1.5, 0, 4.5), 22, "Idle_Talking", Vector3(-3.0, 0, 4.5)],
+		["Aldeana", Vector3(2.5, 0, 3.0), 23, "Idle", Vector3(4.0, 0, 5.0)],
+		["Aldeano", Vector3(-5.5, 0, 0.5), 24, "Idle_Talking", Vector3(-4.5, 0, -0.8)],
+		["Aldeana", Vector3(-4.5, 0, -0.8), 25, "Idle_Talking", Vector3(-5.5, 0, 0.5)],
+		["Aldeano", Vector3(0.0, 0, -3.5), 28, "Idle_Talking", Vector3(1.5, 0, -3.5)],
+		["Aldeano", Vector3(1.6, 0, -3.6), 29, "Idle_Talking", Vector3(0.0, 0, -3.5)],
+		["Aldeana", Vector3(7.5, 0, 12.0), 30, "Idle", Vector3(7.5, 0, 0.0)],
+		["Aldeano", Vector3(-7.5, 0, -12.0), 31, "Idle", Vector3(-7.5, 0, 0.0)],
+		["Aldeana", Vector3(18.0, 0, 7.5), 32, "Idle", Vector3(22.0, 0, 7.5)],
+		["Aldeano", Vector3(-18.0, 0, -7.5), 33, "Idle_Talking", Vector3(-19.5, 0, -7.5)],
+		["Aldeana", Vector3(-19.5, 0, -7.5), 34, "Idle_Talking", Vector3(-18.0, 0, -7.5)],
+		["Aldeano", Vector3(7.5, 0, 22.5), 35, "Idle", Vector3(7.5, 0, 0.0)],
+		["Aldeana", Vector3(-7.5, 0, 22.5), 36, "Idle", Vector3(-7.5, 0, 0.0)],
+	]
+	for g in gente:
+		var nm: String = str(g[3])
+		persona(str(g[0]), g[1], int(g[2]), [nm, nm + "_Loop", "Idle"], g[4])
+	# Caravana de camellos en la calle del este y otros dos al oeste
+	camello(Vector3(23.0, 0.0, 7.5), PI / 2.0)
+	camello(Vector3(26.5, 0.0, 6.8), PI / 2.0 + 0.2)
+	camello(Vector3(30.0, 0.0, 7.6), PI / 2.0 - 0.15)
+	camello(Vector3(-23.0, 0.0, -7.5), -PI / 2.0)
+	camello(Vector3(-27.0, 0.0, -7.0), -PI / 2.0 + 0.3)
+
+
 func _fijo(rol: String, pos: Vector3, semilla: int, col: Color, nombre: String) -> void:
 	var n: Node3D = persona(rol, pos, semilla, ["Idle", "Idle_Loop"], Vector3(0.0, 0.0, 0.01))
 	if n != null:
@@ -482,3 +511,94 @@ func _process(delta: float) -> void:
 			n.position += falta.normalized() * paso
 			var mira: Vector3 = n.position + falta.normalized()
 			n.look_at(Vector3(mira.x, n.position.y, mira.z), Vector3.UP)
+
+
+## Camello hecho con piezas sencillas; cabecea despacio. Mira hacia -Z antes de girarlo.
+func camello(pos: Vector3, giro: float) -> Node3D:
+	var c := Node3D.new()
+	add_child(c)
+	c.position = pos
+	c.rotation.y = giro
+	var pelo := _mat(Color(0.7, 0.55, 0.34))
+	var oscuro := _mat(Color(0.5, 0.38, 0.22))
+	var cuerpo := MeshInstance3D.new()
+	var cm := CapsuleMesh.new()
+	cm.radius = 0.5
+	cm.height = 2.2
+	cuerpo.mesh = cm
+	cuerpo.material_override = pelo
+	cuerpo.rotation.x = PI / 2.0
+	cuerpo.position = Vector3(0, 1.45, 0)
+	c.add_child(cuerpo)
+	for jz in [-0.4, 0.5]:
+		var jorobas := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.36
+		sm.height = 0.8
+		jorobas.mesh = sm
+		jorobas.material_override = pelo
+		jorobas.position = Vector3(0, 2.0, jz)
+		c.add_child(jorobas)
+		break
+	for px in [-0.3, 0.3]:
+		for pz in [-0.8, 0.8]:
+			var pata := MeshInstance3D.new()
+			var pm := CylinderMesh.new()
+			pm.top_radius = 0.11
+			pm.bottom_radius = 0.08
+			pm.height = 1.25
+			pata.mesh = pm
+			pata.material_override = oscuro
+			pata.position = Vector3(px, 0.62, pz)
+			c.add_child(pata)
+	var cuello := Node3D.new()
+	cuello.position = Vector3(0, 1.8, -1.0)
+	c.add_child(cuello)
+	var cu := MeshInstance3D.new()
+	var cum := CylinderMesh.new()
+	cum.top_radius = 0.13
+	cum.bottom_radius = 0.2
+	cum.height = 1.2
+	cu.mesh = cum
+	cu.material_override = pelo
+	cu.rotation.x = -0.5
+	cu.position = Vector3(0, 0.45, -0.3)
+	cuello.add_child(cu)
+	var cab := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.24, 0.26, 0.5)
+	cab.mesh = bm
+	cab.material_override = pelo
+	cab.position = Vector3(0, 1.0, -0.62)
+	cuello.add_child(cab)
+	var cola := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.04
+	tm.bottom_radius = 0.02
+	tm.height = 0.7
+	cola.mesh = tm
+	cola.material_override = oscuro
+	cola.position = Vector3(0, 1.3, 1.2)
+	cola.rotation.x = 0.3
+	c.add_child(cola)
+	# manta de colores sobre el lomo
+	var manta := MeshInstance3D.new()
+	var mm := BoxMesh.new()
+	mm.size = Vector3(1.05, 0.06, 1.0)
+	manta.mesh = mm
+	manta.material_override = _mat(Color(0.6, 0.2, 0.15))
+	manta.position = Vector3(0, 1.93, 0.55)
+	c.add_child(manta)
+	# cuerpo sólido para que no se pueda atravesar
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(1.0, 2.2, 2.4)
+	cs.shape = bs
+	sb.add_child(cs)
+	sb.position = Vector3(0, 1.1, 0)
+	c.add_child(sb)
+	var tw := c.create_tween().set_loops()
+	tw.tween_property(cuello, "rotation:x", 0.12, 2.2).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(cuello, "rotation:x", -0.08, 2.2).set_trans(Tween.TRANS_SINE)
+	return c
