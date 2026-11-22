@@ -1,0 +1,30 @@
+name: Poner esqueleto a un personaje
+on:
+  workflow_dispatch:
+    inputs:
+      malla:
+        default: yosef.glb
+      salida:
+        default: yosef_rig.glb
+permissions:
+  contents: write
+jobs:
+  riguear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender
+        run: sudo apt-get update && sudo apt-get install -y blender && blender --version | head -1
+      - name: Bajar malla
+        run: gh release download camello-3d -p "${{ inputs.malla }}" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Riguear
+        run: blender -b -P tools/camello3d/riguear.py -- "${{ inputs.malla }}" "${{ inputs.salida }}" 2>&1 | tail -40
+      - name: Publicar
+        run: |
+          ls -la "${{ inputs.salida }}"
+          gh release upload camello-3d "${{ inputs.salida }}" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
