@@ -13,6 +13,7 @@ var subs: Subtitulos
 var mapa: Minimapa
 var capa_mapa: CanvasLayer
 var gente: Array = []
+var templo_fin := false
 
 
 func _ready() -> void:
@@ -39,9 +40,12 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.",
-			["Comenzar el prólogo", "Cómo se juega", "Créditos"], false)
+			["Comenzar el prólogo", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
 		if op == 2:
 			await ui.creditos()
+			continue
+		if op == 3:
+			await _templo()
 			continue
 		if op == 1:
 			await ui.preguntar("Cómo se juega",
@@ -192,3 +196,89 @@ func _casa() -> void:
 func _final() -> void:
 	await Dialogos.cuento(self, ui, "narr_fin", "Al amanecer", "Ver los créditos")
 	await ui.creditos()
+
+
+## Recorrido libre por el Segundo Templo (Har HaBayit) con las medidas de Middot.
+func _templo() -> void:
+	await ui.fundir(1.0, 0.4)
+	templo_fin = false
+	var t := Templo.new()
+	add_child(t)
+	t.construir()
+	jugador = Jugador.new()
+	jugador.rol = "Yosef"
+	t.add_child(jugador)
+	jugador.global_position = Vector3(205.0 * Templo.A, 0.3, Templo.Z0 * Templo.A)
+	jugador.yaw = PI * 0.5
+	mando.jugador = jugador
+	mapa.jugador = null
+	mapa.mundo = null
+	ui.set_objetivo("Yerushalayim · Har HaBayit, el Monte del Templo")
+	var capa := CanvasLayer.new()
+	capa.layer = 7
+	add_child(capa)
+	var fila := HBoxContainer.new()
+	fila.position = Vector2(300, 14)
+	fila.add_theme_constant_override("separation", 12)
+	capa.add_child(fila)
+	var b1 := Button.new()
+	b1.text = "Medidas"
+	b1.custom_minimum_size = Vector2(190, 64)
+	b1.add_theme_font_size_override("font_size", 26)
+	b1.pressed.connect(_medidas_templo)
+	fila.add_child(b1)
+	var b2 := Button.new()
+	b2.text = "Salir"
+	b2.custom_minimum_size = Vector2(150, 64)
+	b2.add_theme_font_size_override("font_size", 26)
+	b2.pressed.connect(func(): templo_fin = true)
+	fila.add_child(b2)
+	await ui.fundir(0.0, 0.6)
+	jugador.control = true
+	mando.activo = true
+	mando.queue_redraw()
+	while not templo_fin:
+		await get_tree().process_frame
+	await ui.fundir(1.0, 0.4)
+	jugador.control = false
+	mando.activo = false
+	mando.soltar()
+	capa.queue_free()
+	t.queue_free()
+	jugador = null
+	mando.jugador = null
+	ui.set_objetivo("")
+	await ui.fundir(0.0, 0.4)
+
+
+func _medidas_templo() -> void:
+	if jugador == null:
+		return
+	jugador.control = false
+	mando.activo = false
+	mando.soltar()
+	var lineas: PackedStringArray = Templo.MEDIDAS.split("\n")
+	var paginas: Array = []
+	var cur := ""
+	var n := 0
+	for l in lineas:
+		if l == "":
+			continue
+		cur += l + "\n"
+		n += 1
+		if n >= 5:
+			paginas.append(cur)
+			cur = ""
+			n = 0
+	if cur != "":
+		paginas.append(cur)
+	var i := 0
+	while i < paginas.size():
+		var r: int = await ui.preguntar("Segundo Templo · %d/%d" % [i + 1, paginas.size()], str(paginas[i]), ["Siguiente", "Cerrar"], false)
+		if r == 1:
+			break
+		i += 1
+	if jugador != null:
+		jugador.control = true
+		mando.activo = true
+		mando.queue_redraw()

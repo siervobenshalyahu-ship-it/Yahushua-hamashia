@@ -176,6 +176,13 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		faja = Color(0.3, 0.2, 0.1)
 		largo = 0.5
 		manga = 0.3
+	elif rol == "Kohen":
+		# Kohen: lino fino blanco, faja de tejido azul, púrpura y escarlata
+		tunica = Color(0.96, 0.95, 0.9)
+		faja = Color(0.3, 0.25, 0.6)
+		manto = Color(0.96, 0.95, 0.9, 1.0)
+		largo = 0.1
+		pano = Color(0.96, 0.95, 0.9)
 	elif rol == "Edomita":
 		# Soldado edomita (idumeo) al servicio de Herodes: túnica ocre, cuero y escudo redondo
 		tunica = Color(0.5, 0.38, 0.2)
