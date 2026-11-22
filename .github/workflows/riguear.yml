@@ -6,6 +6,8 @@ on:
         default: yosef.glb
       salida:
         default: yosef_rig.glb
+      script:
+        default: riguear2.py
 permissions:
   contents: write
 jobs:
@@ -21,7 +23,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Riguear
-        run: blender -b -P tools/camello3d/riguear.py -- "${{ inputs.malla }}" "${{ inputs.salida }}" 2>&1 | tail -40
+        run: blender -b -P tools/camello3d/${{ inputs.script }} -- "${{ inputs.malla }}" "${{ inputs.salida }}" renders 2>&1 | tail -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: renders
+          path: renders
       - name: Publicar
         run: |
           ls -la "${{ inputs.salida }}"
