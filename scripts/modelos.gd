@@ -243,21 +243,33 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 			pelo.free()
 	elif rol == "Soldado" or rol == "Edomita":
 		var edo: bool = rol == "Edomita"
-		var casco := SphereMesh.new()
-		casco.radius = 0.185
-		casco.height = 0.36
-		var cas: MeshInstance3D = _pieza(casco, Color(0.72, 0.55, 0.2))
-		_adjuntar(skel, "Head", cas, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.1, -0.01)))
-		var cresta := BoxMesh.new()
-		cresta.size = Vector3(0.03, 0.12, 0.34)
-		if not edo:
-			var cr: MeshInstance3D = _pieza(cresta, Color(0.7, 0.08, 0.06))
-			_adjuntar(skel, "Head", cr, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.3, -0.01)))
-		var carr := BoxMesh.new()
-		carr.size = Vector3(0.07, 0.14, 0.05)
-		for sx in [-1.0, 1.0]:
-			var mej: MeshInstance3D = _pieza(carr, Color(0.72, 0.55, 0.2))
-			_adjuntar(skel, "Head", mej, Transform3D(Basis.IDENTITY, cabeza + Vector3(float(sx) * 0.15, -0.02, 0.06)))
+		if edo:
+			# Edomita de Herodes: sombrero de ala ancha de bronce al estilo griego, sin cresta, con plumón verde
+			var ala := CylinderMesh.new()
+			ala.top_radius = 0.3
+			ala.bottom_radius = 0.3
+			ala.height = 0.02
+			_adjuntar(skel, "Head", _pieza(ala, Color(0.72, 0.5, 0.18)), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.16, -0.01)))
+			var domo := SphereMesh.new()
+			domo.radius = 0.17
+			domo.height = 0.28
+			_adjuntar(skel, "Head", _pieza(domo, Color(0.72, 0.5, 0.18)), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.2, -0.01)))
+			var pluma := BoxMesh.new()
+			pluma.size = Vector3(0.04, 0.22, 0.04)
+			_adjuntar(skel, "Head", _pieza(pluma, Color(0.1, 0.45, 0.2)), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.45, -0.01)))
+		else:
+			# Legionario romano: casco de hierro con guardas en las mejillas y cresta roja de lado a lado
+			var casco := SphereMesh.new()
+			casco.radius = 0.185
+			casco.height = 0.36
+			_adjuntar(skel, "Head", _pieza(casco, Color(0.62, 0.64, 0.68)), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.1, -0.01)))
+			var cresta := BoxMesh.new()
+			cresta.size = Vector3(0.36, 0.1, 0.05)
+			_adjuntar(skel, "Head", _pieza(cresta, Color(0.7, 0.08, 0.06)), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.3, -0.01)))
+			var carr := BoxMesh.new()
+			carr.size = Vector3(0.05, 0.16, 0.12)
+			for sx in [-1.0, 1.0]:
+				_adjuntar(skel, "Head", _pieza(carr, Color(0.62, 0.64, 0.68)), Transform3D(Basis.IDENTITY, cabeza + Vector3(float(sx) * 0.17, -0.02, 0.0)))
 		_equipo_soldado(skel, edo)
 	elif rol == "Gavriel":
 		var pelo2: Node3D = cargar(PERSONAJES + "Hair_SimpleParted.gltf")
@@ -303,6 +315,23 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	if rol != "Soldado" and rol != "Edomita" and rol != "Gavriel":
 		_vestir(skel, tunica, faja, manto, largo)
 	if rol == "Perush":
+		# Talit: lienzo blanco con franjas azul oscuro sobre los hombros y flecos (tzitzit) largos
+		var ip2: int = skel.find_bone("spine_03")
+		if ip2 >= 0:
+			var sp: Vector3 = skel.get_bone_global_rest(ip2).origin
+			var talit := BoxMesh.new()
+			talit.size = Vector3(0.56, 0.7, 0.34)
+			_adjuntar(skel, "spine_03", _pieza(talit, Color(0.95, 0.94, 0.9)), Transform3D(Basis.IDENTITY, sp + Vector3(0, -0.12, 0)))
+			var franja := BoxMesh.new()
+			franja.size = Vector3(0.025, 0.7, 0.36)
+			for sx3 in [-1.0, 1.0]:
+				for off3 in [0.1, 0.2]:
+					_adjuntar(skel, "spine_03", _pieza(franja, Color(0.1, 0.16, 0.45)), Transform3D(Basis.IDENTITY, sp + Vector3(float(sx3) * off3 * 1.2, -0.12, 0)))
+			var tz2 := BoxMesh.new()
+			tz2.size = Vector3(0.02, 0.28, 0.02)
+			for sx4 in [-1.0, 1.0]:
+				for sz4 in [-1.0, 1.0]:
+					_adjuntar(skel, "spine_03", _pieza(tz2, Color(0.9, 0.9, 0.85)), Transform3D(Basis.IDENTITY, sp + Vector3(float(sx4) * 0.28, -0.6, float(sz4) * 0.17)))
 		var cajita := BoxMesh.new()
 		cajita.size = Vector3(0.06, 0.05, 0.05)
 		var tef: MeshInstance3D = _pieza(cajita, Color(0.04, 0.04, 0.04))
@@ -474,17 +503,50 @@ static func _equipo_soldado(skel: Skeleton3D, edo: bool = false) -> void:
 	if ie < 0:
 		return
 	var o: Vector3 = skel.get_bone_global_rest(ie).origin
-	var cc := CylinderMesh.new()
-	cc.top_radius = 0.2
-	cc.bottom_radius = 0.19
-	cc.height = 0.4
-	var coraza: MeshInstance3D = _pieza(cc, Color(0.35, 0.24, 0.12) if edo else Color(0.55, 0.57, 0.6))
-	coraza.scale = Vector3(1.15, 1.0, 0.8)
-	_adjuntar(skel, "spine_03", coraza, Transform3D(Basis.IDENTITY, o + Vector3(0, -0.02, 0)))
-	var es := BoxMesh.new()
-	es.size = Vector3(0.5, 0.78, 0.06)
-	var escudo: MeshInstance3D = _pieza(es, Color(0.2, 0.3, 0.15) if edo else Color(0.6, 0.08, 0.06))
-	_adjuntar(skel, "spine_03", escudo, Transform3D(Basis.IDENTITY, o + Vector3(0, -0.1, -0.3)))
+	if edo:
+		# Coraza de cuero, escudo redondo verde con borde de bronce, capa azul oscura y lanza larga
+		var cc := CylinderMesh.new()
+		cc.top_radius = 0.2
+		cc.bottom_radius = 0.19
+		cc.height = 0.4
+		var cuero: MeshInstance3D = _pieza(cc, Color(0.35, 0.24, 0.12))
+		cuero.scale = Vector3(1.15, 1.0, 0.8)
+		_adjuntar(skel, "spine_03", cuero, Transform3D(Basis.IDENTITY, o + Vector3(0, -0.02, 0)))
+		var disco := CylinderMesh.new()
+		disco.top_radius = 0.36
+		disco.bottom_radius = 0.36
+		disco.height = 0.05
+		var giro := Basis(Vector3.RIGHT, PI / 2.0)
+		_adjuntar(skel, "spine_03", _pieza(disco, Color(0.15, 0.4, 0.2)), Transform3D(giro, o + Vector3(0, -0.1, -0.3)))
+		var borde := CylinderMesh.new()
+		borde.top_radius = 0.38
+		borde.bottom_radius = 0.38
+		borde.height = 0.03
+		_adjuntar(skel, "spine_03", _pieza(borde, Color(0.75, 0.55, 0.2)), Transform3D(giro, o + Vector3(0, -0.1, -0.29)))
+		var capa := BoxMesh.new()
+		capa.size = Vector3(0.5, 0.95, 0.03)
+		_adjuntar(skel, "spine_03", _pieza(capa, Color(0.15, 0.2, 0.5)), Transform3D(Basis.IDENTITY, o + Vector3(0, -0.3, 0.2)))
+	else:
+		# Lorica segmentada de láminas de hierro, escudo rectangular rojo, falda de tiras de cuero y gladio
+		for k in 4:
+			var lam := CylinderMesh.new()
+			lam.top_radius = 0.2 - float(k) * 0.004
+			lam.bottom_radius = 0.205
+			lam.height = 0.1
+			var la: MeshInstance3D = _pieza(lam, Color(0.7, 0.72, 0.76))
+			la.scale = Vector3(1.15, 1.0, 0.8)
+			_adjuntar(skel, "spine_03", la, Transform3D(Basis.IDENTITY, o + Vector3(0, 0.14 - float(k) * 0.1, 0)))
+		var es := BoxMesh.new()
+		es.size = Vector3(0.5, 0.85, 0.06)
+		_adjuntar(skel, "spine_03", _pieza(es, Color(0.6, 0.08, 0.06)), Transform3D(Basis.IDENTITY, o + Vector3(0, -0.12, -0.3)))
+		var tira := BoxMesh.new()
+		tira.size = Vector3(0.06, 0.22, 0.02)
+		for k2 in 8:
+			var ang: float = TAU * float(k2) / 8.0
+			_adjuntar(skel, "spine_03", _pieza(tira, Color(0.3, 0.18, 0.08)), Transform3D(Basis.IDENTITY, o + Vector3(cos(ang) * 0.24, -0.5, sin(ang) * 0.2)))
+		var gl := BoxMesh.new()
+		gl.size = Vector3(0.05, 0.5, 0.02)
+		_adjuntar(skel, "spine_03", _pieza(gl, Color(0.75, 0.77, 0.8)), Transform3D(Basis(Vector3.BACK, 0.5), o + Vector3(-0.3, -0.5, 0.0)))
 	var bo := SphereMesh.new()
 	bo.radius = 0.07
 	bo.height = 0.14
@@ -493,13 +555,34 @@ static func _equipo_soldado(skel: Skeleton3D, edo: bool = false) -> void:
 	var lz := CylinderMesh.new()
 	lz.top_radius = 0.015
 	lz.bottom_radius = 0.015
-	lz.height = 2.1
+	lz.height = 2.3 if edo else 1.7
 	var lanza: MeshInstance3D = _pieza(lz, Color(0.4, 0.28, 0.14))
 	_adjuntar(skel, "spine_03", lanza, Transform3D(Basis.IDENTITY, o + Vector3(0.3, 0.1, 0.0)))
 	var pu := BoxMesh.new()
-	pu.size = Vector3(0.04, 0.2, 0.02)
+	pu.size = Vector3(0.05 if edo else 0.03, 0.26 if edo else 0.14, 0.02)
 	var punta: MeshInstance3D = _pieza(pu, Color(0.7, 0.72, 0.75))
-	_adjuntar(skel, "spine_03", punta, Transform3D(Basis.IDENTITY, o + Vector3(0.3, 1.25, 0.0)))
+	_adjuntar(skel, "spine_03", punta, Transform3D(Basis.IDENTITY, o + Vector3(0.3, 1.25 if edo else 1.0, 0.0)))
+	# Calzado: el romano lleva caligae (sandalias claveteadas con correas altas); el edomita, botas de cuero
+	for lado in ["l", "r"]:
+		var idx: int = skel.find_bone("foot_" + lado)
+		if idx < 0:
+			continue
+		var f: Vector3 = skel.get_bone_global_rest(idx).origin
+		if edo:
+			var bota := CylinderMesh.new()
+			bota.top_radius = 0.085
+			bota.bottom_radius = 0.075
+			bota.height = 0.34
+			_adjuntar(skel, "foot_" + lado, _pieza(bota, Color(0.25, 0.15, 0.07)), Transform3D(Basis.IDENTITY, Vector3(f.x, 0.17, f.z)))
+		else:
+			var su := BoxMesh.new()
+			su.size = Vector3(0.11, 0.035, 0.29)
+			_adjuntar(skel, "foot_" + lado, _pieza(su, Color(0.3, 0.18, 0.08)), Transform3D(Basis.IDENTITY, Vector3(f.x, 0.017, f.z + 0.06)))
+			for q in 4:
+				var co := BoxMesh.new()
+				co.size = Vector3(0.12, 0.025, 0.12)
+				_adjuntar(skel, "foot_" + lado, _pieza(co, Color(0.3, 0.18, 0.08)), Transform3D(Basis.IDENTITY, Vector3(f.x, 0.08 + float(q) * 0.07, f.z)))
+
 
 ## Túnica, faja y sandalias hechas con piezas, para que se vean siempre aunque el pintado del cuerpo falle.
 static func _vestir(skel: Skeleton3D, tunica: Color, faja: Color, manto: Color, largo: float) -> void:
