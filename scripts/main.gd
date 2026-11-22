@@ -245,6 +245,23 @@ func _templo() -> void:
 	mando.queue_redraw()
 	while not templo_fin:
 		await get_tree().process_frame
+		# Yosef no es kohén: si cruza la puerta del Hejal (o el Kódesh HaKodashim), muere.
+		var pa := Vector3(jugador.global_position.x, jugador.global_position.y, jugador.global_position.z) / Templo.A
+		if pa.x < -96.5 and pa.x > -164.0 and absf(pa.z - Templo.Z0) < 11.0 and pa.y < Templo.Y_ULAM + 45.0 and pa.y > Templo.Y_ULAM - 3.0:
+			jugador.control = false
+			mando.activo = false
+			mando.soltar()
+			jugador.move_input = Vector2.ZERO
+			await ui.fundir(1.0, 1.2)
+			await ui.preguntar("Muerte en el lugar santo",
+				"Cruzaste la puerta del Hejal sin ser kohén. Cayó sobre ti lo que la Torá dice: «el extraño que se acerque, morirá» (Bamidbar 18:7).\n\nSolo los kohanim servían en el lugar santo, y al Kódesh HaKodashim entraba únicamente el Kohén Gadol, una vez al año, en Yom Kipur (Vayikra 16). No hay vuelta atrás.",
+				["Volver a empezar"], false)
+			jugador.global_position = Vector3(205.0 * Templo.A, 0.3, Templo.Z0 * Templo.A)
+			jugador.velocity = Vector3.ZERO
+			await ui.fundir(0.0, 0.8)
+			jugador.control = true
+			mando.activo = true
+			mando.queue_redraw()
 	await ui.fundir(1.0, 0.4)
 	jugador.control = false
 	mando.activo = false

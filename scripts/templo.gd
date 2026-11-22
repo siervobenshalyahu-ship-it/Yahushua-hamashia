@@ -28,7 +28,7 @@ const MEDIDAS := "EL SEGUNDO TEMPLO · medidas usadas\n\n" \
 	+ "· Kódesh HaKodashim: 20 × 20 × 40, separado por dos cortinas. Sin Arca: solo la Even Shetiyá.\n" \
 	+ "· Largo total del edificio: 11 + 6 + 40 + 1 + 20 + 6 + 6 + 5, más el muro del Ulam = 100; ancho del cuerpo: 70; altura: 100.\n" \
 	+ "· Pórticos (Josefo): 30 amot de ancho con columnas de mármol; el Pórtico Real, al sur, con 4 filas y 3 naves.\n\n" \
-	+ "Simplificaciones: gradas y alturas intermedias, las 38 cámaras del Hejal y las puertas menores están resumidas; las fuentes no coinciden del todo entre sí (por ejemplo, los espacios de las puertas suman 543 en vez de 500)."
+	+ "\nLEYES DEL LUGAR SANTO\n· Solo los kohanim, vestidos con las vestiduras de Shemot 28, sirven en el Hejal. Quien no es kohén y se acerca, muere (Bamidbar 18:7, 18:22).\n· Al Kódesh HaKodashim, detrás de la cortina, entra solo el Kohén Gadol, una vez al año, en Yom Kipur, con sangre e incienso (Vayikra 16). Aarón mismo no podía entrar en cualquier momento, para no morir (Vayikra 16:2).\n· El Arca del Pacto ya no estaba: se perdió antes del Segundo Templo. En su lugar solo estaba la Even Shetiyá, la piedra fundamental.\n· Yosef es de Yehudá, no kohén: cruzar la puerta del Hejal le cuesta la vida.\n\nSimplificaciones: gradas y alturas intermedias, las 38 cámaras del Hejal y las puertas menores están resumidas; las fuentes no coinciden del todo entre sí (por ejemplo, los espacios de las puertas suman 543 en vez de 500)."
 
 var jugador_barrera: Node3D
 var mpiedra: Material
@@ -494,6 +494,7 @@ func _edificio() -> void:
 		x += 4.0
 	_rotulo("HaHejal · El Santuario\n(40 × 20 × 40 amot, por dentro)", Vector3(-95.0, yt + 12.0, Z0), 56)
 	_rotulo("Kódesh HaKodashim\n(20 × 20 × 40)", Vector3(-153.0, yt + 5.0, Z0), 38)
+	_rotulo("SOLO LOS KOHANIM ENTRAN AL HEJAL\nEl extraño que se acerque, morirá (Bamidbar 18:7)", Vector3(-84.0, y0 + 50.0, Z0), 40)
 
 
 func _torres() -> void:
@@ -508,6 +509,11 @@ func _gente() -> void:
 	for k in 4:
 		_persona("Kohen", Vector3(-62.0 + float(k) * 8.0, Y_AZARA, Z0 + 20.0 - float(k) * 3.0), 100 + k, ["Idle", "Idle_Loop"], Vector3(-40.0, Y_AZARA, Z0))
 	_persona("Kohen", Vector3(-12.0, Y_AZARA, Z0 - 10.0), 110, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(-12.0, Y_AZARA, Z0 + 10.0))
+	# Levitas con kinor en los escalones de la Azará, y el Kohén Gadol cerca del Ulam
+	for k in 3:
+		_persona("Levi", Vector3(-8.0 + float(k) * 6.0, Y_AZARA, Z0 - 24.0), 150 + k, ["Idle", "Idle_Loop"], Vector3(0.0, Y_AZARA, Z0))
+	_persona("Levi", Vector3(-16.0, Y_AZARA, Z0 + 22.0), 154, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(-16.0, Y_AZARA, Z0 + 28.0))
+	_persona("KohenGadol", Vector3(-72.0, Y_AZARA, Z0 + 10.0), 155, ["Idle", "Idle_Loop"], Vector3(-40.0, Y_AZARA, Z0))
 	for k in 6:
 		_persona("Aldeano" if k % 2 == 0 else "Aldeana", Vector3(60.0 + float(k) * 10.0, Y_CHEL, Z0 + (float(k % 3) - 1.0) * 14.0), 120 + k, ["Idle"], Vector3(7.0, Y_AZARA, Z0))
 	for k in 5:

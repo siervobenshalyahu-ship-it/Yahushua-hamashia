@@ -183,6 +183,18 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		manto = Color(0.96, 0.95, 0.9, 1.0)
 		largo = 0.1
 		pano = Color(0.96, 0.95, 0.9)
+	elif rol == "KohenGadol":
+		# Kohén Gadol: me'il azul (túnica de azul celeste), efod y pectoral; lino fino
+		tunica = Color(0.96, 0.95, 0.9)
+		faja = Color(0.3, 0.25, 0.6)
+		manto = Color(0.12, 0.2, 0.62, 1.0)
+		largo = 0.1
+		pano = Color(0.96, 0.95, 0.9)
+	elif rol == "Levi":
+		tunica = Color(0.95, 0.94, 0.88)
+		faja = Color(0.25, 0.33, 0.55)
+		largo = 0.12
+		pano = Color(0.96, 0.95, 0.9)
 	elif rol == "Edomita":
 		# Soldado edomita (idumeo) al servicio de Herodes: túnica ocre, cuero y escudo redondo
 		tunica = Color(0.5, 0.38, 0.2)
@@ -279,16 +291,58 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 				mi1.mesh = (m1 as MeshInstance3D).mesh
 				_adjuntar(skel, "Head", mi1, Transform3D.IDENTITY)
 			pelo2.free()
+	elif rol == "Kohen" or rol == "Levi":
+		# Migbáat: gorro cónico de lino blanco (Shemot 28:40); el levita, un lienzo sencillo
+		if rol == "Kohen":
+			var cono := CylinderMesh.new()
+			cono.top_radius = 0.03
+			cono.bottom_radius = 0.17
+			cono.height = 0.24
+			_adjuntar(skel, "Head", _pieza(cono, Color(0.96, 0.95, 0.9)), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.2, -0.01)))
+		else:
+			var lin := BoxMesh.new()
+			lin.size = Vector3(0.35, 0.025, 0.33)
+			_adjuntar(skel, "Head", _pieza(lin, Color(0.96, 0.95, 0.9)), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.17, -0.01)))
+		if nuevo:
+			var bb: Node3D = cargar(PERSONAJES + "Hair_Beard.gltf")
+			if bb != null:
+				for mb in bb.find_children("*", "MeshInstance3D", true, false):
+					var mib := MeshInstance3D.new()
+					mib.mesh = (mb as MeshInstance3D).mesh
+					_adjuntar(skel, "Head", mib, Transform3D.IDENTITY)
+				bb.free()
+	elif rol == "KohenGadol":
+		# Mitznéfet (turbante de lino) y tzitz: lámina de oro en la frente, «Kódesh LaYHWH» (Shemot 28:36-38)
+		var mit := SphereMesh.new()
+		mit.radius = 0.19
+		mit.height = 0.26
+		_adjuntar(skel, "Head", _pieza(mit, Color(0.96, 0.95, 0.9)), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.13, -0.01)))
+		var tzitz := BoxMesh.new()
+		tzitz.size = Vector3(0.16, 0.045, 0.02)
+		var oro := _pieza(tzitz, Color(0.95, 0.78, 0.2))
+		_adjuntar(skel, "Head", oro, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.1, 0.175)))
+		if nuevo:
+			var bg: Node3D = cargar(PERSONAJES + "Hair_Beard.gltf")
+			if bg != null:
+				for mg in bg.find_children("*", "MeshInstance3D", true, false):
+					var mig := MeshInstance3D.new()
+					mig.mesh = (mg as MeshInstance3D).mesh
+					_adjuntar(skel, "Head", mig, Transform3D.IDENTITY)
+				bg.free()
 	elif mujer:
-		var vm := SphereMesh.new()
-		vm.radius = 0.17
-		vm.height = 0.3
-		cubre = _pieza(vm, manto if manto.a > 0.5 else pano)
-		_adjuntar(skel, "Head", cubre, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.1, -0.02)))
-		var cola := BoxMesh.new()
-		cola.size = Vector3(0.3, 0.55, 0.05)
-		var caida: MeshInstance3D = _pieza(cola, manto if manto.a > 0.5 else pano)
-		_adjuntar(skel, "Head", caida, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, -0.12, -0.16)))
+		# Mantilla sencilla de tela: cubre la cabeza y cae por los lados y la espalda (sin cúpula ni turbante)
+		var tela: Color = manto if manto.a > 0.5 else pano
+		var cima := BoxMesh.new()
+		cima.size = Vector3(0.35, 0.025, 0.33)
+		cubre = _pieza(cima, tela)
+		_adjuntar(skel, "Head", cubre, Transform3D(Basis.IDENTITY, cabeza + Vector3(0, 0.17, -0.01)))
+		for sx5 in [-1.0, 1.0]:
+			var lad := BoxMesh.new()
+			lad.size = Vector3(0.025, 0.3, 0.3)
+			_adjuntar(skel, "Head", _pieza(lad, tela), Transform3D(Basis.IDENTITY, cabeza + Vector3(float(sx5) * 0.17, 0.03, -0.02)))
+		var espalda := BoxMesh.new()
+		espalda.size = Vector3(0.34, 0.62, 0.025)
+		_adjuntar(skel, "Head", _pieza(espalda, tela), Transform3D(Basis.IDENTITY, cabeza + Vector3(0, -0.12, -0.17)))
 	else:
 		# Un lienzo sencillo contra el sol: tapa la coronilla y cae por los lados y la nuca (sin vueltas ni cordón).
 		var lienzo := Vector3(0.0, 0.0, 0.0)
@@ -313,7 +367,11 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 					_adjuntar(skel, "Head", mi2, Transform3D.IDENTITY)
 				b.free()
 	if rol != "Soldado" and rol != "Edomita" and rol != "Gavriel":
-		_vestir(skel, tunica, faja, manto, largo)
+		_vestir(skel, tunica, faja, manto, largo, not (rol == "Kohen" or rol == "KohenGadol" or rol == "Levi"))
+	if rol == "KohenGadol":
+		_ornato_kohen_gadol(skel)
+	elif rol == "Levi":
+		_arpa_levita(skel)
 	if rol == "Perush":
 		# Talit: lienzo blanco con franjas azul oscuro sobre los hombros y flecos (tzitzit) largos
 		var ip2: int = skel.find_bone("spine_03")
@@ -585,7 +643,7 @@ static func _equipo_soldado(skel: Skeleton3D, edo: bool = false) -> void:
 
 
 ## Túnica, faja y sandalias hechas con piezas, para que se vean siempre aunque el pintado del cuerpo falle.
-static func _vestir(skel: Skeleton3D, tunica: Color, faja: Color, manto: Color, largo: float) -> void:
+static func _vestir(skel: Skeleton3D, tunica: Color, faja: Color, manto: Color, largo: float, sandalias: bool = true) -> void:
 	var baja: float = clampf(largo, 0.1, 0.5)
 	var alto: float = 1.03 - baja
 	var falda := CylinderMesh.new()
@@ -610,8 +668,8 @@ static func _vestir(skel: Skeleton3D, tunica: Color, faja: Color, manto: Color, 
 		var capa := BoxMesh.new()
 		capa.size = Vector3(0.5, 0.12, 0.34)
 		_adjuntar(skel, "spine_03", _pieza(capa, manto), Transform3D(Basis.IDENTITY, Vector3(0, 1.45, 0)))
-	# Sandalias: suela de cuero y correas
-	for lado in ["l", "r"]:
+	# Sandalias: suela de cuero y correas (los kohanim servían descalzos)
+	for lado in (["l", "r"] if sandalias else []):
 		var idx: int = skel.find_bone("foot_" + lado)
 		if idx < 0:
 			continue
@@ -626,3 +684,63 @@ static func _vestir(skel: Skeleton3D, tunica: Color, faja: Color, manto: Color, 
 		var tobillo := BoxMesh.new()
 		tobillo.size = Vector3(0.1, 0.025, 0.04)
 		_adjuntar(skel, "foot_" + lado, _pieza(tobillo, cu), Transform3D(Basis.IDENTITY, Vector3(o.x, 0.09, o.z - 0.02)))
+
+
+## Vestidura del Kohén Gadol (Shemot 28): efod con dos piedras de ónice, jóshen con doce piedras en cuatro filas, y campanillas y granadas en el borde del me'il.
+static func _ornato_kohen_gadol(skel: Skeleton3D) -> void:
+	var ie: int = skel.find_bone("spine_03")
+	if ie < 0:
+		return
+	var o: Vector3 = skel.get_bone_global_rest(ie).origin
+	var efod := BoxMesh.new()
+	efod.size = Vector3(0.38, 0.5, 0.03)
+	_adjuntar(skel, "spine_03", _pieza(efod, Color(0.55, 0.2, 0.45)), Transform3D(Basis.IDENTITY, o + Vector3(0, -0.12, 0.2)))
+	var josen := BoxMesh.new()
+	josen.size = Vector3(0.24, 0.24, 0.03)
+	_adjuntar(skel, "spine_03", _pieza(josen, Color(0.92, 0.75, 0.2)), Transform3D(Basis.IDENTITY, o + Vector3(0, 0.0, 0.225)))
+	var piedras: Array = [Color(0.8, 0.15, 0.15), Color(0.95, 0.7, 0.1), Color(0.2, 0.6, 0.35), Color(0.1, 0.35, 0.8),
+		Color(0.5, 0.2, 0.6), Color(0.9, 0.9, 0.9), Color(0.85, 0.5, 0.2), Color(0.5, 0.7, 0.9),
+		Color(0.9, 0.85, 0.3), Color(0.35, 0.5, 0.3), Color(0.15, 0.2, 0.55), Color(0.6, 0.45, 0.3)]
+	for k in 12:
+		var gm := BoxMesh.new()
+		gm.size = Vector3(0.045, 0.045, 0.02)
+		var fila: int = k / 4
+		var col: int = k % 4
+		_adjuntar(skel, "spine_03", _pieza(gm, piedras[k], 0.3), Transform3D(Basis.IDENTITY, o + Vector3((float(col) - 1.5) * 0.055, 0.075 - float(fila) * 0.055, 0.245)))
+	for sx in [-1.0, 1.0]:
+		var onix := SphereMesh.new()
+		onix.radius = 0.04
+		onix.height = 0.08
+		_adjuntar(skel, "spine_03", _pieza(onix, Color(0.1, 0.1, 0.12), 0.2), Transform3D(Basis.IDENTITY, o + Vector3(float(sx) * 0.19, 0.14, 0.0)))
+	var ip: int = skel.find_bone("pelvis")
+	if ip >= 0:
+		for k2 in 14:
+			var ang: float = TAU * float(k2) / 14.0
+			var bm := SphereMesh.new()
+			bm.radius = 0.028
+			bm.height = 0.056
+			var col2: Color = Color(0.95, 0.78, 0.2) if k2 % 2 == 0 else (Color(0.12, 0.2, 0.62) if k2 % 4 == 1 else Color(0.6, 0.1, 0.2))
+			_adjuntar(skel, "pelvis", _pieza(bm, col2, 0.2), Transform3D(Basis.IDENTITY, Vector3(cos(ang) * 0.33, 0.12, sin(ang) * 0.33)))
+
+
+## Levita con un kinor (lira) de madera, como los cantores del Templo.
+static func _arpa_levita(skel: Skeleton3D) -> void:
+	var ie: int = skel.find_bone("spine_03")
+	if ie < 0:
+		return
+	var o: Vector3 = skel.get_bone_global_rest(ie).origin
+	var mad := Color(0.45, 0.28, 0.12)
+	for sx in [-1.0, 1.0]:
+		var brazo := BoxMesh.new()
+		brazo.size = Vector3(0.03, 0.4, 0.03)
+		_adjuntar(skel, "spine_03", _pieza(brazo, mad), Transform3D(Basis.IDENTITY, o + Vector3(0.28 + float(sx) * 0.11, -0.2, 0.22)))
+	var yugo := BoxMesh.new()
+	yugo.size = Vector3(0.28, 0.03, 0.03)
+	_adjuntar(skel, "spine_03", _pieza(yugo, mad), Transform3D(Basis.IDENTITY, o + Vector3(0.28, 0.0, 0.22)))
+	var caja := BoxMesh.new()
+	caja.size = Vector3(0.26, 0.07, 0.07)
+	_adjuntar(skel, "spine_03", _pieza(caja, mad), Transform3D(Basis.IDENTITY, o + Vector3(0.28, -0.4, 0.22)))
+	for k in 5:
+		var cu := BoxMesh.new()
+		cu.size = Vector3(0.006, 0.38, 0.006)
+		_adjuntar(skel, "spine_03", _pieza(cu, Color(0.9, 0.88, 0.8)), Transform3D(Basis.IDENTITY, o + Vector3(0.28 + (float(k) - 2.0) * 0.05, -0.2, 0.22)))
