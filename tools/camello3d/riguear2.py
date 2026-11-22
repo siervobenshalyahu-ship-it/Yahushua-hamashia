@@ -4,7 +4,9 @@ import bpy, sys, math, os
 from mathutils import Vector, Euler
 a = sys.argv[sys.argv.index("--") + 1:]
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath="assets/humanos/Superhero_Male_FullBody.gltf")
+CUERPO = a[3] if len(a) > 3 else "Superhero_Male_FullBody.gltf"
+PIEL = tuple(float(x) for x in a[4].split(",")) if len(a) > 4 else (0.5, 0.31, 0.2)
+bpy.ops.import_scene.gltf(filepath="assets/humanos/" + CUERPO)
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
 cuerpos = [o for o in bpy.data.objects if o.type == "MESH"]
 print("huesos:", [b.name for b in arm.data.bones])
@@ -12,7 +14,7 @@ print("objetos cuerpo:", [o.name for o in cuerpos])
 CARAS = [o for o in cuerpos if o.name.startswith(("Eyes", "Eyebrows"))]
 for o in list(cuerpos):
     if o.name.startswith("Icosphere"): bpy.data.objects.remove(o, do_unlink=True)
-cuerpo = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("SuperHero")][0]
+cuerpo = [o for o in bpy.data.objects if o.type == "MESH" and o.name.lower().startswith("superhero")][0]
 print("cuerpo", cuerpo.name, len(cuerpo.data.vertices), [g.name for g in cuerpo.vertex_groups][:5])
 antes = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=a[0])
@@ -141,7 +143,7 @@ print("vértices de Quaternius que se conservan:", len(cuerpo.data.vertices))
 # color de piel en esos vértices
 for ca in list(cuerpo.data.color_attributes): cuerpo.data.color_attributes.remove(ca)
 ca = cuerpo.data.color_attributes.new(nombre_col, "FLOAT_COLOR", "POINT")
-for i in range(len(cuerpo.data.vertices)): ca.data[i].color = (0.5, 0.31, 0.2, 1.0)
+for i in range(len(cuerpo.data.vertices)): ca.data[i].color = (PIEL[0], PIEL[1], PIEL[2], 1.0)
 cuerpo.data.color_attributes.active_color = ca
 # unir a la malla de la imagen (que queda como activa para conservar su modificador)
 cuerpo.parent = None

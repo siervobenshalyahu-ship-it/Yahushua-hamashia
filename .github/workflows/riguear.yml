@@ -8,6 +8,10 @@ on:
         default: yosef_rig.glb
       script:
         default: riguear2.py
+      cuerpo:
+        default: Superhero_Male_FullBody.gltf
+      piel:
+        default: '0.5,0.31,0.2'
 permissions:
   contents: write
 jobs:
@@ -23,7 +27,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Riguear
-        run: xvfb-run -a blender -b -P tools/camello3d/${{ inputs.script }} -- "${{ inputs.malla }}" "${{ inputs.salida }}" renders 2>&1 | tail -60
+        run: xvfb-run -a blender -b -P tools/camello3d/${{ inputs.script }} -- "${{ inputs.malla }}" "${{ inputs.salida }}" renders "${{ inputs.cuerpo }}" "${{ inputs.piel }}" 2>&1 | tail -60
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -33,6 +37,6 @@ jobs:
         run: |
           ls -la "${{ inputs.salida }}"
           gh release upload camello-3d "${{ inputs.salida }}" --clobber
-          for f in renders/*.png; do cp "$f" "rig_$(basename $f)"; gh release upload camello-3d "rig_$(basename $f)" --clobber; done
+          for f in renders/*.png; do n="rig_${{ inputs.salida }}_$(basename $f)"; cp "$f" "$n"; gh release upload camello-3d "$n" --clobber; done
         env:
           GH_TOKEN: ${{ github.token }}
