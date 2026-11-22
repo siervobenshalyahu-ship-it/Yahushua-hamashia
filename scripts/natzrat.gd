@@ -519,6 +519,29 @@ func camello(pos: Vector3, giro: float) -> Node3D:
 	add_child(c)
 	c.position = pos
 	c.rotation.y = giro
+	# Modelo 3D hecho a partir de la imagen (TripoSR); si no carga, se usa el camello de piezas.
+	var ps = load("res://assets/camello.glb")
+	if ps is PackedScene:
+		var m: Node3D = (ps as PackedScene).instantiate()
+		c.add_child(m)
+		m.rotation.y = PI / 2.0
+		var mat := StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.roughness = 0.95
+		for mi in m.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = mat
+		var sb0 := StaticBody3D.new()
+		var cs0 := CollisionShape3D.new()
+		var bs0 := BoxShape3D.new()
+		bs0.size = Vector3(1.0, 2.2, 2.4)
+		cs0.shape = bs0
+		sb0.add_child(cs0)
+		sb0.position = Vector3(0, 1.1, 0)
+		c.add_child(sb0)
+		var tw0 := c.create_tween().set_loops()
+		tw0.tween_property(m, "rotation:z", 0.025, 2.4).set_trans(Tween.TRANS_SINE)
+		tw0.tween_property(m, "rotation:z", -0.025, 2.4).set_trans(Tween.TRANS_SINE)
+		return c
 	var pelo := _mat(Color(0.7, 0.55, 0.34))
 	var oscuro := _mat(Color(0.5, 0.38, 0.22))
 	var cuerpo := MeshInstance3D.new()
