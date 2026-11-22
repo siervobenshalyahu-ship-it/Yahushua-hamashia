@@ -10,13 +10,9 @@ cuerpos = [o for o in bpy.data.objects if o.type == "MESH"]
 print("huesos:", [b.name for b in arm.data.bones])
 print("objetos cuerpo:", [o.name for o in cuerpos])
 CARAS = [o for o in cuerpos if o.name.startswith(("Eyes", "Eyebrows"))]
-resto = [o for o in cuerpos if o not in CARAS]
-# unir mallas del cuerpo en una sola de referencia
-bpy.ops.object.select_all(action="DESELECT")
-for o in resto: o.select_set(True)
-bpy.context.view_layer.objects.active = resto[0]
-if len(resto) > 1: bpy.ops.object.join()
-cuerpo = bpy.context.view_layer.objects.active
+for o in list(cuerpos):
+    if o.name.startswith("Icosphere"): bpy.data.objects.remove(o, do_unlink=True)
+cuerpo = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith("SuperHero")][0]
 print("cuerpo", cuerpo.name, len(cuerpo.data.vertices), [g.name for g in cuerpo.vertex_groups][:5])
 antes = set(bpy.data.objects)
 bpy.ops.import_scene.gltf(filepath=a[0])
@@ -160,6 +156,8 @@ pose(thigh_l=(-90, 0, 0), thigh_r=(-90, 0, 0), calf_l=(90, 0, 0), calf_r=(90, 0,
 foto("1_sentado_l", True)
 pose(spine_01=(25, 0, 0), spine_02=(15, 0, 0), upperarm_l=(0, 0, -60), upperarm_r=(0, 0, 60), lowerarm_l=(0, 0, -50))
 foto("2_brazos_f"); foto("2_brazos_l", True)
+pose(upperarm_l=(0, 0, -65), upperarm_r=(0, 0, 65), thigh_l=(25, 0, 0), thigh_r=(-25, 0, 0))
+foto("4_camina_f"); foto("4_camina_l", True)
 pose()
 
 # ---------- exportar ----------
