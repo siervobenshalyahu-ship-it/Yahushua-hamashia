@@ -256,7 +256,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	# Paño en la cabeza: los hombres llevan un lienzo con cordón; las mujeres, un velo largo.
 	var cubre := MeshInstance3D.new()
 	if nino:
-		var pelo: Node3D = cargar(PERSONAJES + "Hair_Buzzed.gltf")
+		var pelo: Node3D = cargar(PERSONAJES + ("Hair_Long.gltf" if mujer else "Hair_SimpleParted.gltf"))
 		if pelo != null:
 			for m0 in pelo.find_children("*", "MeshInstance3D", true, false):
 				var mi0 := MeshInstance3D.new()
@@ -377,6 +377,31 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 					mi2.mesh = (m as MeshInstance3D).mesh
 					_adjuntar(skel, "Head", mi2, Transform3D.IDENTITY)
 				b.free()
+	if nuevo and not nino and rol != "Gavriel":
+		# Peinados: los judíos no se rapan el pelo (Vayikra 19:27): hombres con pelo y barba; mujeres con pelo largo o recogido.
+		var arch: String = "Hair_SimpleParted.gltf"
+		if mujer:
+			arch = "Hair_Buns.gltf" if (semilla % 3 == 1) else "Hair_Long.gltf"
+		elif rol == "Soldado" or rol == "Edomita":
+			arch = "Hair_Buzzed.gltf"
+		var ph: Node3D = cargar(PERSONAJES + arch)
+		if ph != null:
+			for mh in ph.find_children("*", "MeshInstance3D", true, false):
+				var mih := MeshInstance3D.new()
+				mih.mesh = (mh as MeshInstance3D).mesh
+				mih.material_override = _mat_pelo()
+				_adjuntar(skel, "Head", mih, Transform3D.IDENTITY)
+			ph.free()
+		var judio_barbado: bool = not mujer and rol != "Soldado" and rol != "Edomita" and rol != "Yosef" and rol != "Perush" and rol != "Kohen" and rol != "KohenGadol" and rol != "Levi" and (semilla % 2 == 0)
+		if judio_barbado:
+			var pb: Node3D = cargar(PERSONAJES + "Hair_Beard.gltf")
+			if pb != null:
+				for mb2 in pb.find_children("*", "MeshInstance3D", true, false):
+					var mib2 := MeshInstance3D.new()
+					mib2.mesh = (mb2 as MeshInstance3D).mesh
+					mib2.material_override = _mat_pelo()
+					_adjuntar(skel, "Head", mib2, Transform3D.IDENTITY)
+				pb.free()
 	if rol != "Soldado" and rol != "Edomita" and rol != "Gavriel":
 		_vestir(skel, tunica, faja, manto, largo, not (rol == "Kohen" or rol == "KohenGadol" or rol == "Levi"))
 	if rol == "KohenGadol":
