@@ -15,6 +15,7 @@ var capa_mapa: CanvasLayer
 var gente: Array = []
 var templo_fin := false
 var retenes: Array = []
+var recuerdo_dentro := false
 var intro_retenes := false
 
 
@@ -245,6 +246,7 @@ func _templo() -> void:
 	mando.queue_redraw()
 	while not templo_fin:
 		await get_tree().process_frame
+		await _interacciones_templo(t)
 		# Yosef no es kohén: si cruza la puerta del Hejal (o el Kódesh HaKodashim), muere.
 		var pa := Vector3(jugador.global_position.x, jugador.global_position.y, jugador.global_position.z) / Templo.A
 		if pa.x < -96.5 and pa.x > -164.0 and absf(pa.z - Templo.Z0) < 11.0 and pa.y < Templo.Y_ULAM + 45.0 and pa.y > Templo.Y_ULAM - 3.0:
@@ -349,3 +351,49 @@ func _revisar_retenes() -> void:
 		mando.activo = true
 		mando.queue_redraw()
 		return
+
+
+func _congelar(si: bool) -> void:
+	jugador.control = not si
+	mando.activo = not si
+	if si:
+		mando.soltar()
+		jugador.move_input = Vector2.ZERO
+	else:
+		mando.queue_redraw()
+
+
+## Dentro del Templo: el recuerdo del Arca en la puerta del Hejal y los tres relatos sobre su destino.
+func _interacciones_templo(t: Templo) -> void:
+	var pa: Vector3 = jugador.global_position / Templo.A
+	if pa.x < -88.0 and pa.x > -96.4 and absf(pa.z - Templo.Z0) < 6.0 and absf(pa.y - Templo.Y_ULAM) < 4.0:
+		if not recuerdo_dentro:
+			recuerdo_dentro = true
+			_congelar(true)
+			await ui.fundir(1.0, 0.5)
+			await ui.fundir(0.0, 0.5)
+			await t.recuerdo_arca(jugador.camara, subs)
+			_congelar(false)
+		return
+	if pa.x > -84.0:
+		recuerdo_dentro = false
+	for n in t.narradores:
+		var nd: Dictionary = n
+		var nodo: Node3D = nd["nodo"]
+		if not is_instance_valid(nodo):
+			continue
+		var dx: float = jugador.global_position.x - nodo.global_position.x
+		var dz: float = jugador.global_position.z - nodo.global_position.z
+		var dist: float = sqrt(dx * dx + dz * dz)
+		if dist > 5.5:
+			nd["lejos"] = true
+			continue
+		if dist < 3.0 and bool(nd["lejos"]):
+			nd["lejos"] = false
+			_congelar(true)
+			var r: Dictionary = Templo.RELATOS[str(nd["id"])]
+			var op: int = await ui.preguntar(str(r["titulo"]), "Alguien conversa cerca del Templo. ¿Te acercas a preguntarle por el Arca del Pacto?", ["Preguntarle por el Arca del Pacto", "Seguir mi camino"], true)
+			if op == 0:
+				await ui.preguntar(str(r["titulo"]), str(r["texto"]), ["Gracias"], true)
+			_congelar(false)
+			return

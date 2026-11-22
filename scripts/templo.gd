@@ -38,6 +38,8 @@ var mbronce: StandardMaterial3D
 var mcolumna: Material
 var col_tf: Array = []
 var luz_altar: OmniLight3D
+var cortinas: Array = []
+var narradores: Array = []
 
 
 func construir() -> void:
@@ -194,14 +196,15 @@ func _columnas_finales() -> void:
 	add_child(mi)
 
 
-func _persona(rol: String, p: Vector3, semilla: int, anim: Array, mira: Vector3) -> void:
+func _persona(rol: String, p: Vector3, semilla: int, anim: Array, mira: Vector3) -> Node3D:
 	var n: Node3D = Modelos.persona(rol, semilla)
 	if n == null:
-		return
+		return null
 	add_child(n)
 	n.position = p * A
 	n.look_at(Vector3(mira.x * A, n.position.y, mira.z * A), Vector3.UP)
 	Modelos.anim(n, anim, 0.0)
+	return n
 
 
 func _rotulo(texto: String, p: Vector3, tam: int = 44) -> void:
@@ -467,8 +470,8 @@ func _edificio() -> void:
 	_b(-180.0, -169.0, y0, y0 + 60.0, Z0 - 16.0, Z0 + 16.0, mpiedra2)
 	# Interior (dorado): piso, cortinas y mobiliario
 	_b(-163.0, -102.0, y0, y0 + 0.2, Z0 - 10.0, Z0 + 10.0, moro, false)
-	_b(-142.5, -142.0, y0, y0 + 40.0, Z0 - 10.0, Z0 + 10.0, _mat(Color(0.2, 0.25, 0.6)), false)   # parojet
-	_b(-143.5, -143.0, y0, y0 + 40.0, Z0 - 10.0, Z0 + 10.0, _mat(Color(0.6, 0.12, 0.2)), false)
+	cortinas.append(_b(-142.5, -142.0, y0, y0 + 40.0, Z0 - 10.0, Z0 + 10.0, _mat(Color(0.2, 0.25, 0.6)), false))   # parojet
+	cortinas.append(_b(-143.5, -143.0, y0, y0 + 40.0, Z0 - 10.0, Z0 + 10.0, _mat(Color(0.6, 0.12, 0.2)), false))
 	# Even Shetiyá (en el Kódesh solo había esta piedra)
 	_b(-156.0, -152.0, y0, y0 + 0.5, Z0 - 2.0, Z0 + 2.0, mpiedra2, false)
 	# Menorá al sur, Mesa de los panes al norte, altar del incienso al centro
@@ -514,6 +517,10 @@ func _gente() -> void:
 		_persona("Levi", Vector3(-8.0 + float(k) * 6.0, Y_AZARA, Z0 - 24.0), 150 + k, ["Idle", "Idle_Loop"], Vector3(0.0, Y_AZARA, Z0))
 	_persona("Levi", Vector3(-16.0, Y_AZARA, Z0 + 22.0), 154, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(-16.0, Y_AZARA, Z0 + 28.0))
 	_persona("KohenGadol", Vector3(-72.0, Y_AZARA, Z0 + 10.0), 155, ["Idle", "Idle_Loop"], Vector3(-40.0, Y_AZARA, Z0))
+	# Tres personas que cuentan, cada una, una versión distinta sobre el destino del Arca
+	narradores.append({"nodo": _persona("Levi", Vector3(-20.0, Y_AZARA, Z0 - 14.0), 160, ["Idle", "Idle_Loop"], Vector3(-20.0, Y_AZARA, Z0 + 10.0)), "id": "levita", "lejos": true})
+	narradores.append({"nodo": _persona("Aldeano", Vector3(66.0, Y_CHEL, Z0 + 28.0), 161, ["Idle", "Idle_Loop"], Vector3(66.0, Y_CHEL, Z0)), "id": "aldeano", "lejos": true})
+	narradores.append({"nodo": _persona("Perush", Vector3(-6.0, Y_AZARA, Z0 + 14.0), 162, ["Idle", "Idle_Loop"], Vector3(-6.0, Y_AZARA, Z0 - 10.0)), "id": "fariseo", "lejos": true})
 	for k in 6:
 		_persona("Aldeano" if k % 2 == 0 else "Aldeana", Vector3(60.0 + float(k) * 10.0, Y_CHEL, Z0 + (float(k % 3) - 1.0) * 14.0), 120 + k, ["Idle"], Vector3(7.0, Y_AZARA, Z0))
 	for k in 5:
@@ -522,3 +529,122 @@ func _gente() -> void:
 	_persona("Soldado", Vector3(-205.0, 0.0, -205.0), 141, ["Idle"], Vector3(-150.0, 0.0, -100.0))
 	_persona("Perush", Vector3(120.0, 0.0, Z0 + 60.0), 142, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(130.0, 0.0, Z0 + 70.0))
 	_persona("Perush", Vector3(130.0, 0.0, Z0 + 70.0), 143, ["Idle_Talking", "Idle_Talking_Loop"], Vector3(120.0, 0.0, Z0 + 60.0))
+
+
+# ------------------------------------------------------------------ el Arca: relatos y recuerdo
+const RELATOS := {
+	"levita": {"titulo": "Un levita", "texto": "—¿El Arca? Los maestros cuentan que el rey Yoshiyahu, viendo venir la ruina, mandó esconderla en una cámara que Shlomo había hecho bajo el Templo, con sus galerías y sus cadenas. Allí seguiría, bajo estas mismas piedras, hasta que Elohim la mande sacar.\n\n(Tradición: Talmud, Yomá 53b; ver 2 Crónicas 35:3.)"},
+	"aldeano": {"titulo": "Un aldeano", "texto": "—Un mercader de Kush que pasó por mi aldea me contó otra historia: que la reina de Sheva tuvo un hijo con el rey Shlomo, Menelik, y que ya hombre volvió a Yerushalayim y regresó al sur llevándose el Arca. Dicen que hoy descansa en Aksum, guardada por un solo monje.\n\n(Tradición etíope. El libro que la recoge, el Kebra Nagast, es de siglos después de esta época; aquí se cuenta como leyenda.)"},
+	"fariseo": {"titulo": "Un fariseo", "texto": "—Yo conozco lo que cuentan los sabios: que el profeta Yirmeyahu, avisado por Elohim antes de la caída de la ciudad, tomó la Tienda, el Arca y el altar del incienso y los escondió en una cueva del monte Nevó. Cuando alguien quiso marcar el sitio, él lo reprendió: quedará oculto hasta que Elohim reúna a su pueblo y le muestre su misericordia.\n\n(Tradición: 2 Macabeos 2:4-8.)"},
+}
+
+
+func _arca() -> Node3D:
+	var raiz := Node3D.new()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.98, 0.8, 0.25, 0.0)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.metallic = 0.6
+	mat.roughness = 0.3
+	mat.emission_enabled = true
+	mat.emission = Color(1.0, 0.8, 0.3)
+	mat.emission_energy_multiplier = 0.8
+	raiz.set_meta("mat", mat)
+	var cofre := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.5, 1.5, 1.5) * A
+	cofre.mesh = bm
+	cofre.material_override = mat
+	raiz.add_child(cofre)
+	var tapa := MeshInstance3D.new()
+	var tm := BoxMesh.new()
+	tm.size = Vector3(2.6, 0.08, 1.6) * A
+	tapa.mesh = tm
+	tapa.material_override = mat
+	tapa.position = Vector3(0, 0.78 * A, 0)
+	raiz.add_child(tapa)
+	for sz in [-1.0, 1.0]:
+		var vara := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.03
+		cm.bottom_radius = 0.03
+		cm.height = 3.4 * A
+		vara.mesh = cm
+		vara.material_override = mat
+		vara.rotation.z = PI / 2.0
+		vara.position = Vector3(0, -0.3 * A, float(sz) * 0.85 * A)
+		raiz.add_child(vara)
+	for sx in [-1.0, 1.0]:
+		# Keruv: cuerpo con dos alas extendidas hacia arriba y hacia el centro, mirando al otro
+		var cuerpo := MeshInstance3D.new()
+		var cb := BoxMesh.new()
+		cb.size = Vector3(0.35, 0.8, 0.45) * A
+		cuerpo.mesh = cb
+		cuerpo.material_override = mat
+		cuerpo.position = Vector3(float(sx) * 0.8 * A, 1.25 * A, 0)
+		raiz.add_child(cuerpo)
+		var cabeza := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.17 * A
+		sm.height = 0.34 * A
+		cabeza.mesh = sm
+		cabeza.material_override = mat
+		cabeza.position = Vector3(float(sx) * 0.8 * A, 1.85 * A, 0)
+		raiz.add_child(cabeza)
+		for sz2 in [-1.0, 1.0]:
+			var ala := MeshInstance3D.new()
+			var am := BoxMesh.new()
+			am.size = Vector3(0.05, 1.3, 0.6) * A
+			ala.mesh = am
+			ala.material_override = mat
+			ala.position = Vector3(float(sx) * 0.8 * A, 1.55 * A, float(sz2) * 0.45 * A)
+			ala.rotation.x = float(sz2) * -0.45
+			raiz.add_child(ala)
+	return raiz
+
+
+## Recuerdo del Primer Templo: el Arca aparece en el Kódesh HaKodashim, la cámara se acerca y todo se desvanece.
+func recuerdo_arca(cam_jugador: Camera3D, subs: Subtitulos) -> void:
+	var y0: float = Y_ULAM
+	for c in cortinas:
+		if is_instance_valid(c):
+			(c as Node3D).visible = false
+	var cam := Camera3D.new()
+	cam.fov = 60.0
+	cam.far = 400.0
+	add_child(cam)
+	cam.position = Vector3(-99.0, y0 + 5.5, Z0) * A
+	cam.look_at(Vector3(-153.0, y0 + 2.8, Z0) * A, Vector3.UP)
+	cam.current = true
+	var arca: Node3D = _arca()
+	add_child(arca)
+	arca.position = Vector3(-153.0, y0 + 1.5, Z0) * A
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.85, 0.5)
+	luz.light_energy = 0.0
+	luz.omni_range = 40.0
+	add_child(luz)
+	luz.position = Vector3(-148.0, y0 + 8.0, Z0) * A
+	var mat: StandardMaterial3D = arca.get_meta("mat")
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(mat, "albedo_color:a", 0.85, 2.5)
+	tw.tween_property(luz, "light_energy", 6.0, 2.5)
+	tw.tween_property(cam, "position", Vector3(-124.0, y0 + 4.5, Z0) * A, 16.0)
+	await subs.linea("Recuerdo", "Templo de Shlomo (el Primer Templo)", "Aron HaBrit",
+		"En el Kódesh HaKodashim estaba el Arca del Pacto: 2,5 amot de largo, 1,5 de ancho y 1,5 de alto, de madera de acacia cubierta de oro (Shemot 25:10-11).", 6.0)
+	await subs.linea("Recuerdo", "Templo de Shlomo (el Primer Templo)", "Kapóret · Keruvim",
+		"Sobre la tapa, el kapóret, dos keruvim de oro con las alas extendidas, mirándose. Allí se manifestaba la nube de la gloria (Shemot 25:18-20; 1 Reyes 8:10-11).", 6.0)
+	var tw2 := create_tween().set_parallel(true)
+	tw2.tween_property(mat, "albedo_color:a", 0.0, 3.0)
+	tw2.tween_property(luz, "light_energy", 0.0, 3.0)
+	await subs.linea("Recuerdo", "Templo de Shlomo (el Primer Templo)", "…",
+		"Ya no está aquí. El Primer Templo cayó, y el Arca no se menciona más.", 4.0)
+	await get_tree().create_timer(0.5).timeout
+	arca.queue_free()
+	luz.queue_free()
+	for c in cortinas:
+		if is_instance_valid(c):
+			(c as Node3D).visible = true
+	if is_instance_valid(cam_jugador):
+		cam_jugador.current = true
+	cam.queue_free()
