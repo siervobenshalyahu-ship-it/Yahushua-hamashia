@@ -47,7 +47,18 @@ static func _al_entrar(raiz: Node, ap: AnimationPlayer) -> void:
 		raiz.set_meta("activa", n)
 
 
+## Ropa y equipo hechos con piezas (cajas, cilindros, esferas). Apagado a propósito: se ven muy cuadrados.
+## Mientras no haya mejores modelos, los personajes quedan con el cuerpo base. Poner en true para volver a verlos.
+const PIEZAS_ROPA := false
+static var _forzar_pieza := false
+
+
 static func _adjuntar(skel: Skeleton3D, hueso: String, nodo: Node3D, deseado: Transform3D) -> void:
+	if not PIEZAS_ROPA and not _forzar_pieza and nodo is MeshInstance3D:
+		var m: Mesh = (nodo as MeshInstance3D).mesh
+		if m is BoxMesh or m is CylinderMesh or m is SphereMesh or m is CapsuleMesh:
+			nodo.queue_free()
+			return
 	var idx: int = skel.find_bone(hueso)
 	if idx < 0:
 		nodo.queue_free()
@@ -403,7 +414,9 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 				var tz: MeshInstance3D = _pieza(fleco, Color(0.2, 0.4, 0.75))
 				_adjuntar(skel, "pelvis", tz, Transform3D(Basis.IDENTITY, po + Vector3(float(sx2) * 0.3, -0.35, 0.02)))
 	if rol == "Gavriel":
+		_forzar_pieza = true
 		_alas_y_aureola(skel, cabeza, raiz)
+		_forzar_pieza = false
 		var luz := OmniLight3D.new()
 		luz.light_color = Color(1.0, 0.95, 0.8)
 		luz.light_energy = 2.5
