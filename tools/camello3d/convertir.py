@@ -1,0 +1,30 @@
+import sys, numpy as np, torch
+from PIL import Image
+import rembg
+sys.path.insert(0, "TripoSR")
+from tsr.system import TSR
+from tsr.utils import remove_background, resize_foreground
+
+torch.set_num_threads(4)
+img = Image.open("tools/camello3d/camello_ref.png").convert("RGB")
+sesion = rembg.new_session()
+img = remove_background(img, sesion)
+img = resize_foreground(img, 0.85)
+a = np.array(img).astype(np.float32) / 255.0
+a = a[:, :, :3] * a[:, :, 3:4] + (1 - a[:, :, 3:4]) * 0.5
+img = Image.fromarray((a * 255).astype(np.uint8))
+img.save("recorte.png")
+model = TSR.from_pretrained("stabilityai/TripoSR", config_name="config.yaml", weight_name="model.ckpt")
+model.renderer.set_chunk_size(4096)
+model.to("cpu")
+with torch.no_grad():
+    codes = model([img], device="cpu")
+mesh = model.extract_mesh(codes, True, resolution=192)[0]
+print("caras:", len(mesh.faces))
+# Godot: Y arriba, hacia -Z; TripoSR da Y arriba. Se centra en el suelo y se escala a 2,2 m de alto.
+v = mesh.vertices
+v = v - np.array([(v[:, 0].max() + v[:, 0].min()) / 2, v[:, 1].min(), (v[:, 2].max() + v[:, 2].min()) / 2])
+alto = v[:, 1].max()
+mesh.vertices = v * (2.2 / alto)
+mesh.export("camello.glb")
+print("listo")
