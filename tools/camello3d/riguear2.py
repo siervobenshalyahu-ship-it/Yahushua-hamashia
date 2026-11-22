@@ -20,6 +20,7 @@ bpy.ops.import_scene.gltf(filepath=a[0])
 mesh = [o for o in bpy.data.objects if o not in antes and o.type == "MESH"][0]
 mesh.parent = None
 # la malla miraba hacia atrás respecto al esqueleto: girarla 180° en Z
+mesh.rotation_mode = "XYZ"
 mesh.rotation_euler = (0, 0, math.pi)
 bpy.context.view_layer.update()
 def caja(o):
