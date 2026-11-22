@@ -40,6 +40,20 @@ mesh.select_set(True); bpy.context.view_layer.objects.active = mesh
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 print("cuerpo", caja(cuerpo), "malla", caja(mesh))
 
+# alargar los brazos de la imagen hasta la muñeca del esqueleto (si no, las manos quedan flotando)
+hb0 = arm.data.bones
+sx = abs((arm.matrix_world @ hb0["upperarm_l"].head_local).x)
+az = (arm.matrix_world @ hb0["upperarm_l"].head_local).z
+wx = abs((arm.matrix_world @ hb0["hand_l"].head_local).x)
+punta = max(abs(v.co.x) for v in mesh.data.vertices if abs(v.co.z - az) < 0.3)
+k = (wx - sx) / max(punta - sx, 0.05)
+print("brazo: hombro", sx, "muñeca", wx, "punta malla", punta, "factor", k)
+for v in mesh.data.vertices:
+    if abs(v.co.x) > sx and abs(v.co.z - az) < 0.3:
+        sg = 1.0 if v.co.x > 0 else -1.0
+        v.co.x = sg * (sx + (abs(v.co.x) - sx) * k)
+mesh.data.update()
+
 # grupos de vértices vacíos con los nombres de los huesos
 for g in cuerpo.vertex_groups:
     if g.name not in mesh.vertex_groups: mesh.vertex_groups.new(name=g.name)
@@ -86,7 +100,7 @@ print("grupos con pesos:", len([g for g in mesh.vertex_groups]))
 import bmesh
 hb = arm.data.bones
 zc = (arm.matrix_world @ hb["neck_01"].head_local).z - 0.03
-xm = abs((arm.matrix_world @ hb["hand_l"].head_local).x) - 0.02
+xm = abs((arm.matrix_world @ hb["hand_l"].head_local).x) - 0.01
 print("corte cuello z", zc, "corte muñeca |x|", xm)
 # quitar de la malla de la imagen: de cuello para arriba y de las muñecas hacia afuera
 bm = bmesh.new(); bm.from_mesh(mesh.data)
