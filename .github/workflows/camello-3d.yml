@@ -1,5 +1,13 @@
 name: Camello 3D (de imagen a GLB)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      imagen:
+        default: tools/camello3d/camello_ref.png
+      salida:
+        default: camello.glb
+      alto:
+        default: "2.2"
 permissions:
   contents: write
 jobs:
@@ -20,17 +28,17 @@ jobs:
           pip install setuptools wheel scikit-build-core pybind11 ninja
           pip install --no-build-isolation git+https://github.com/tatsy/torchmcubes.git
       - name: Convertir
-        run: python tools/camello3d/convertir.py
+        run: python tools/camello3d/convertir.py "${{ inputs.imagen }}" "${{ inputs.salida }}" "${{ inputs.alto }}"
       - name: Publicar
         run: |
-          ls -la camello.glb recorte.png
+          ls -la *.glb recorte_*.png
           gh release view camello-3d >/dev/null 2>&1 || gh release create camello-3d --prerelease --title "Camello 3D" --notes "Salida de TripoSR"
-          gh release upload camello-3d camello.glb recorte.png --clobber
+          gh release upload camello-3d "${{ inputs.salida }}" recorte_*.png --clobber
         env:
           GH_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
           name: camello
           path: |
-            camello.glb
-            recorte.png
+            *.glb
+            recorte_*.png
