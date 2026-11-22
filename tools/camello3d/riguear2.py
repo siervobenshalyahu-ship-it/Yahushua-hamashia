@@ -45,6 +45,20 @@ hb0 = arm.data.bones
 sx = abs((arm.matrix_world @ hb0["upperarm_l"].head_local).x)
 az = (arm.matrix_world @ hb0["upperarm_l"].head_local).z
 wx = abs((arm.matrix_world @ hb0["hand_l"].head_local).x)
+# la imagen trae los brazos algo caídos: levantarlos hasta quedar horizontales como el esqueleto
+cand = [v for v in mesh.data.vertices if v.co.z > az - 0.7 and abs(v.co.x) > sx]
+tip = max(cand, key=lambda v: abs(v.co.x))
+phi = math.atan2(az - tip.co.z, abs(tip.co.x) - sx)
+print("brazo caído", math.degrees(phi), "grados; punta", tuple(tip.co))
+for v in mesh.data.vertices:
+    if v.co.z > az - 0.7 and abs(v.co.x) > sx:
+        b = min(1.0, (abs(v.co.x) - sx) / 0.15)
+        ang = phi * b
+        sg = 1.0 if v.co.x > 0 else -1.0
+        dx = abs(v.co.x) - sx; dz = v.co.z - az
+        v.co.x = sg * (sx + dx * math.cos(ang) - dz * math.sin(ang))
+        v.co.z = az + dx * math.sin(ang) + dz * math.cos(ang)
+mesh.data.update()
 punta = max(abs(v.co.x) for v in mesh.data.vertices if abs(v.co.z - az) < 0.3)
 k = (wx - sx) / max(punta - sx, 0.05)
 print("brazo: hombro", sx, "muñeca", wx, "punta malla", punta, "factor", k)
