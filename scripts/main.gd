@@ -14,6 +14,8 @@ var mapa: Minimapa
 var capa_mapa: CanvasLayer
 var gente: Array = []
 var templo_fin := false
+var retenes: Array = []
+var intro_retenes := false
 
 
 func _ready() -> void:
@@ -77,6 +79,8 @@ func _prologo() -> void:
 			baliza.visible = true
 		if d < 3.2:
 			llego = true
+		else:
+			await _revisar_retenes()
 	jugador.control = false
 	mando.activo = false
 	mando.soltar()
@@ -141,6 +145,8 @@ func _crear_mundo(noche: bool) -> void:
 		{"pos": Vector3(2.0, 0.0, 2.2), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeana"},
 		{"pos": Vector3(-4.5, 0.0, -3.0), "color": Color(0.7, 0.8, 0.9), "estrella": false, "nombre": "Aldeano"}]
 	mapa.marcas.append_array(mundo.marcas_gente)
+	retenes = Encuentros.crear(mundo)
+	intro_retenes = false
 
 
 func _limpiar_mundo() -> void:
@@ -282,3 +288,47 @@ func _medidas_templo() -> void:
 		jugador.control = true
 		mando.activo = true
 		mando.queue_redraw()
+
+
+## Si Yosef se acerca a un reten, se detiene y lo interrogan; según su respuesta pasa o lo castigan.
+func _revisar_retenes() -> void:
+	for r in retenes:
+		var re: Dictionary = r
+		if bool(re["libre"]):
+			continue
+		var p: Vector3 = re["pos"]
+		var dx: float = jugador.global_position.x - p.x
+		var dz: float = jugador.global_position.z - p.z
+		if sqrt(dx * dx + dz * dz) > 5.5:
+			continue
+		jugador.control = false
+		mando.activo = false
+		mando.soltar()
+		jugador.move_input = Vector2.ZERO
+		if not intro_retenes:
+			intro_retenes = true
+			await ui.preguntar("El Adversario", Encuentros.INTRO, ["Seguir"], true)
+		var d: Dictionary = re["datos"]
+		var ops: Array = d["op"]
+		var nombres: Array = []
+		for o in ops:
+			nombres.append(str(o[0]))
+		var i: int = await ui.preguntar(str(d["titulo"]), str(d["texto"]), nombres, true)
+		var libre: bool = bool(ops[i][1])
+		await ui.preguntar(str(d["titulo"]), str(ops[i][2]), ["Continuar"], true)
+		if libre:
+			re["libre"] = true
+			var b: Node = re["bloqueo"]
+			if is_instance_valid(b):
+				b.queue_free()
+			Encuentros.apartar(re)
+		else:
+			await ui.fundir(1.0, 0.6)
+			jugador.global_position = mundo.spawn
+			jugador.velocity = Vector3.ZERO
+			await get_tree().create_timer(0.6).timeout
+			await ui.fundir(0.0, 0.6)
+		jugador.control = true
+		mando.activo = true
+		mando.queue_redraw()
+		return
