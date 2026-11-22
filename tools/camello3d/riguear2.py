@@ -49,12 +49,34 @@ mod.layers_vgroup_select_src = "ALL"
 mod.layers_vgroup_select_dst = "NAME"
 bpy.context.view_layer.objects.active = mesh
 bpy.ops.object.modifier_apply(modifier="dt")
-# suavizar y limitar a 4 influencias
-bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
-bpy.ops.object.mode_set(mode="OBJECT")
-bpy.ops.object.vertex_group_smooth(group_select_mode="ALL", repeat=6, factor=0.5, expand=0.0)
-bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
-bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
+# suavizar (promedio con vecinos) y limitar a 4 influencias
+import bmesh
+nom = [g.name for g in mesh.vertex_groups]
+idx = {g.index: g.name for g in mesh.vertex_groups}
+W = []
+for v in mesh.data.vertices:
+    d = {}
+    for ge in v.groups:
+        if ge.weight > 0: d[ge.group] = ge.weight
+    W.append(d)
+bm = bmesh.new(); bm.from_mesh(mesh.data); bm.verts.ensure_lookup_table()
+vec = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
+bm.free()
+for _ in range(5):
+    N = []
+    for i, d in enumerate(W):
+        acc = {}
+        for g, w in d.items(): acc[g] = acc.get(g, 0) + w * 2.0
+        for j in vec[i]:
+            for g, w in W[j].items(): acc[g] = acc.get(g, 0) + w
+        t = sum(acc.values()) or 1.0
+        N.append({g: w / t for g, w in acc.items()})
+    W = N
+for g in mesh.vertex_groups: g.remove(range(len(mesh.data.vertices)))
+for i, d in enumerate(W):
+    top = sorted(d.items(), key=lambda kv: -kv[1])[:4]
+    t = sum(w for _, w in top) or 1.0
+    for g, w in top: mesh.vertex_groups[g].add([i], w / t, "REPLACE")
 print("grupos con pesos:", len([g for g in mesh.vertex_groups]))
 
 mesh.modifiers.new("Armature", "ARMATURE").object = arm
