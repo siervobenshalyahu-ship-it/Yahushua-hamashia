@@ -264,6 +264,16 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		ap.tree_entered.connect(func(): _al_entrar(raiz, ap))
 
 	if completo:
+		# Cabeza y manos son del esqueleto de Quaternius; se le pone pelo y barba
+		for pieza in ["Hair_SimpleParted.gltf", "Hair_Beard.gltf"]:
+			var ph: Node3D = cargar(PERSONAJES + pieza)
+			if ph != null:
+				for mh in ph.find_children("*", "MeshInstance3D", true, false):
+					var mih := MeshInstance3D.new()
+					mih.mesh = (mh as MeshInstance3D).mesh
+					mih.material_override = _mat_pelo()
+					_adjuntar(skel, "Head", mih, Transform3D.IDENTITY)
+				ph.free()
 		return raiz
 	var cabeza := Vector3.ZERO
 	var ih: int = skel.find_bone("Head")

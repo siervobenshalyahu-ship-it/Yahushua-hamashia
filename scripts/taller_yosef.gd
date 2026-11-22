@@ -143,7 +143,9 @@ func reproducir() -> void:
 	await _esperar(1.2)
 	Modelos.anim(yosef, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.2)
 	var giro := create_tween()
-	giro.tween_property(pivote_yosef, "rotation:y", atan2(-0.9, 1.4), 0.6)
+	# El personaje mira hacia -Z con rotación 0; se gira para quedar de frente al niño
+	var hacia: Vector3 = (nino.position if nino != null else Vector3(1.2, 0.0, 1.6)) - pivote_yosef.position
+	giro.tween_property(pivote_yosef, "rotation:y", atan2(-hacia.x, -hacia.z), 0.6)
 	await Dialogos.decir(host, subs, "nino_2")
 	await Dialogos.decir(host, subs, "yosef_nino")
 	if nino != null:

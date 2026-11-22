@@ -8,11 +8,14 @@ bpy.ops.import_scene.gltf(filepath="assets/humanos/Superhero_Male_FullBody.gltf"
 arm = [o for o in bpy.data.objects if o.type == "ARMATURE"][0]
 cuerpos = [o for o in bpy.data.objects if o.type == "MESH"]
 print("huesos:", [b.name for b in arm.data.bones])
+print("objetos cuerpo:", [o.name for o in cuerpos])
+CARAS = [o for o in cuerpos if o.name.startswith(("Eyes", "Eyebrows"))]
+resto = [o for o in cuerpos if o not in CARAS]
 # unir mallas del cuerpo en una sola de referencia
 bpy.ops.object.select_all(action="DESELECT")
-for o in cuerpos: o.select_set(True)
-bpy.context.view_layer.objects.active = cuerpos[0]
-if len(cuerpos) > 1: bpy.ops.object.join()
+for o in resto: o.select_set(True)
+bpy.context.view_layer.objects.active = resto[0]
+if len(resto) > 1: bpy.ops.object.join()
 cuerpo = bpy.context.view_layer.objects.active
 print("cuerpo", cuerpo.name, len(cuerpo.data.vertices), [g.name for g in cuerpo.vertex_groups][:5])
 antes = set(bpy.data.objects)
@@ -83,6 +86,47 @@ for i, d in enumerate(W):
     for g, w in top: mesh.vertex_groups[g].add([i], w / t, "REPLACE")
 print("grupos con pesos:", len([g for g in mesh.vertex_groups]))
 
+# ---------- híbrido: cabeza y manos de Quaternius, resto de la imagen ----------
+import bmesh
+hb = arm.data.bones
+zc = (arm.matrix_world @ hb["neck_01"].head_local).z - 0.03
+xm = abs((arm.matrix_world @ hb["hand_l"].head_local).x) - 0.02
+print("corte cuello z", zc, "corte muñeca |x|", xm)
+# quitar de la malla de la imagen: de cuello para arriba y de las muñecas hacia afuera
+bm = bmesh.new(); bm.from_mesh(mesh.data)
+borrar = [v for v in bm.verts if v.co.z > zc or abs(v.co.x) > xm]
+bmesh.ops.delete(bm, geom=borrar, context="VERTS")
+bm.to_mesh(mesh.data); bm.free()
+nombre_col = mesh.data.color_attributes.active_color.name if mesh.data.color_attributes else "Color"
+print("atributo de color", nombre_col)
+# quedarse con la cabeza y las manos del cuerpo de Quaternius
+def es_mano(n): return n.startswith(("hand_", "index_", "middle_", "ring_", "pinky_", "thumb_"))
+bm = bmesh.new(); bm.from_mesh(cuerpo.data); bm.verts.ensure_lookup_table()
+nombres = {g.index: g.name for g in cuerpo.vertex_groups}
+dl = bm.verts.layers.deform.active
+borrar = []
+for v in bm.verts:
+    d = v[dl]
+    if not d: borrar.append(v); continue
+    g = nombres[max(d.keys(), key=lambda k: d[k])]
+    if not (g in ("Head", "neck_01") or es_mano(g)): borrar.append(v)
+    elif g == "neck_01" and v.co.z < zc: borrar.append(v)
+bmesh.ops.delete(bm, geom=borrar, context="VERTS")
+bm.to_mesh(cuerpo.data); bm.free()
+print("vértices de Quaternius que se conservan:", len(cuerpo.data.vertices))
+# color de piel en esos vértices
+for ca in list(cuerpo.data.color_attributes): cuerpo.data.color_attributes.remove(ca)
+ca = cuerpo.data.color_attributes.new(nombre_col, "FLOAT_COLOR", "POINT")
+for i in range(len(cuerpo.data.vertices)): ca.data[i].color = (0.5, 0.31, 0.2, 1.0)
+cuerpo.data.color_attributes.active_color = ca
+# unir a la malla de la imagen (que queda como activa para conservar su modificador)
+cuerpo.parent = None
+bpy.ops.object.select_all(action="DESELECT")
+cuerpo.select_set(True); mesh.select_set(True)
+bpy.context.view_layer.objects.active = mesh
+bpy.ops.object.join()
+mesh = bpy.context.view_layer.objects.active
+cuerpo = None
 mesh.modifiers.new("Armature", "ARMATURE").object = arm
 mesh.parent = arm
 mesh.matrix_parent_inverse = arm.matrix_world.inverted()
@@ -103,13 +147,15 @@ def foto(nombre, lado=False):
     cam.rotation_euler = Euler((math.radians(90), 0, math.radians(90 if lado else 0)))
     sc.render.filepath = os.path.join(carpeta, nombre + ".png")
     bpy.ops.render.render(write_still=True)
-cuerpo.hide_render = True
 def pose(**r):
     for pb in arm.pose.bones: pb.rotation_mode = "XYZ"; pb.rotation_euler = (0, 0, 0)
     for n, e in r.items():
         arm.pose.bones[n].rotation_euler = Euler([math.radians(x) for x in e])
     bpy.context.view_layer.update()
 foto("0_reposo_f"); foto("0_reposo_l", True)
+cam.data.ortho_scale = 0.6; cam.location = Vector((0, -4, 1.62)); sc.render.filepath = os.path.join(carpeta, "3_cara.png"); bpy.ops.render.render(write_still=True)
+cam.location = Vector((0.7, -4, 1.4)); sc.render.filepath = os.path.join(carpeta, "3_mano.png"); bpy.ops.render.render(write_still=True)
+cam.data.ortho_scale = 2.6
 pose(thigh_l=(-90, 0, 0), thigh_r=(-90, 0, 0), calf_l=(90, 0, 0), calf_r=(90, 0, 0))
 foto("1_sentado_l", True)
 pose(spine_01=(25, 0, 0), spine_02=(15, 0, 0), upperarm_l=(0, 0, -60), upperarm_r=(0, 0, 60), lowerarm_l=(0, 0, -50))
@@ -117,9 +163,6 @@ foto("2_brazos_f"); foto("2_brazos_l", True)
 pose()
 
 # ---------- exportar ----------
-bpy.ops.object.select_all(action="DESELECT")
-cuerpo.select_set(False)
-bpy.data.objects.remove(cuerpo, do_unlink=True)
 bpy.data.objects.remove(cam, do_unlink=True)
 bpy.ops.object.select_all(action="SELECT")
 ok = False
