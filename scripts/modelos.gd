@@ -137,8 +137,9 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	var nuevo: bool = esc != null
 	# Personaje ya vestido, generado de una imagen y con el esqueleto de Quaternius (mismas animaciones)
 	var completo := false
-	if rol == "Yosef" and ResourceLoader.exists("res://assets/yosef_rig.glb"):
-		var otro: Node3D = cargar("res://assets/yosef_rig.glb")
+	var rig_ruta := "res://assets/%s_rig.glb" % {"Yosef": "yosef", "Miriam": "miriam", "Nino": "nino"}.get(rol, "x")
+	if ResourceLoader.exists(rig_ruta):
+		var otro: Node3D = cargar(rig_ruta)
 		if otro != null and otro.find_child("Skeleton3D", true, false) != null:
 			if esc != null:
 				esc.free()
@@ -265,13 +266,21 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 
 	if completo:
 		# Cabeza y manos son del esqueleto de Quaternius; se le pone pelo y barba
-		for pieza in ["Hair_SimpleParted.gltf", "Hair_Beard.gltf"]:
+		var piezas: Array = ["Hair_SimpleParted.gltf", "Hair_Beard.gltf"]
+		if rol == "Miriam":
+			piezas = ["Hair_Long.gltf"]
+		elif rol == "Nino":
+			piezas = ["Hair_SimpleParted.gltf"]
+		for pieza in piezas:
 			var ph: Node3D = cargar(PERSONAJES + pieza)
 			if ph != null:
 				for mh in ph.find_children("*", "MeshInstance3D", true, false):
 					var mih := MeshInstance3D.new()
 					mih.mesh = (mh as MeshInstance3D).mesh
-					mih.material_override = _mat_pelo()
+					var mp := _mat_pelo()
+					if rol != "Yosef":
+						mp.albedo_color = Color(0.2, 0.11, 0.06)
+					mih.material_override = mp
 					_adjuntar(skel, "Head", mih, Transform3D.IDENTITY)
 				ph.free()
 		return raiz
