@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Blender
-        run: sudo apt-get update && sudo apt-get install -y blender && blender --version | head -1
+        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy && blender --version | head -1
       - name: Bajar malla
         run: gh release download camello-3d -p "${{ inputs.malla }}" --clobber
         env:
