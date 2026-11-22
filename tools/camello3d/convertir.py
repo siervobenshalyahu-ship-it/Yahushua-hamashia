@@ -21,6 +21,9 @@ with torch.no_grad():
     codes = model([img], device="cpu")
 mesh = model.extract_mesh(codes, True, resolution=192)[0]
 print("caras:", len(mesh.faces))
+import trimesh
+mesh.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))
+mesh.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
 # Godot: Y arriba, hacia -Z; TripoSR da Y arriba. Se centra en el suelo y se escala a 2,2 m de alto.
 v = mesh.vertices
 v = v - np.array([(v[:, 0].max() + v[:, 0].min()) / 2, v[:, 1].min(), (v[:, 2].max() + v[:, 2].min()) / 2])
