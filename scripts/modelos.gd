@@ -135,6 +135,15 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	var mujer: bool = rol == "Miriam" or rol == "Aldeana"
 	var esc: Node3D = cargar(PERSONAJES + ("Superhero_Female_FullBody.gltf" if mujer else "Superhero_Male_FullBody.gltf"))
 	var nuevo: bool = esc != null
+	# Personaje ya vestido, generado de una imagen y con el esqueleto de Quaternius (mismas animaciones)
+	var completo := false
+	if rol == "Yosef" and ResourceLoader.exists("res://assets/yosef_rig.glb"):
+		var otro: Node3D = cargar("res://assets/yosef_rig.glb")
+		if otro != null and otro.find_child("Skeleton3D", true, false) != null:
+			if esc != null:
+				esc.free()
+			esc = otro
+			completo = true
 	if esc == null:
 		mujer = false
 		esc = cargar(MANIQUI)
@@ -146,7 +155,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		return null
 	var nino: bool = rol == "Nino"
 	var raiz := Node3D.new()
-	esc.rotation.y = PI
+	esc.rotation.y = 0.0 if completo else PI
 	if nino:
 		raiz.scale = Vector3(0.5, 0.58, 0.5)
 	raiz.add_child(esc)
@@ -232,7 +241,12 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		var piel := "Piel_%s_%s.png" % ["Mujer" if mujer else "Hombre", "Oscura" if rng.randi() % 3 > 0 else "Clara"]
 		if ResourceLoader.exists(PERSONAJES + piel):
 			textura = load(PERSONAJES + piel) as Texture2D
-	var ropa: ShaderMaterial = Sombreadores.ropa(tunica, faja, manto, piel_c, manga, largo, textura, brillo)
+	var ropa: Material = Sombreadores.ropa(tunica, faja, manto, piel_c, manga, largo, textura, brillo)
+	if completo:
+		var mc := StandardMaterial3D.new()
+		mc.vertex_color_use_as_albedo = true
+		mc.roughness = 0.95
+		ropa = mc
 	for mi in esc.find_children("*", "MeshInstance3D", true, false):
 		var nm: String = str(mi.name)
 		if nuevo and (nm.begins_with("Eyes") or nm.begins_with("Eyebrows")):
@@ -249,6 +263,8 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		raiz.set_meta("anim", ap)
 		ap.tree_entered.connect(func(): _al_entrar(raiz, ap))
 
+	if completo:
+		return raiz
 	var cabeza := Vector3.ZERO
 	var ih: int = skel.find_bone("Head")
 	if ih >= 0:
