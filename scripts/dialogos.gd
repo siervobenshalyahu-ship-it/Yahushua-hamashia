@@ -24,6 +24,20 @@ const LINEAS := {
 	"gavriel_1": {"q": "Gavriel", "idioma": "Arameo", "he": "יוסף בר דוד, לא תדחל.", "lat": "Yosef bar David, la tidjal.", "es": "Yosef, hijo de David, no temas."},
 	"gavriel_2": {"q": "Gavriel", "idioma": "Arameo", "he": "למסב ית מרים אנתתך, ארום מה דאתילד בה מן רוחא דקודשא הוא.", "lat": "Lemisav it Miriam intatakh, arum ma d'etilid bah min ruja d'qudsha hu.", "es": "Recibe a Miriam como tu esposa, porque lo que se engendró en ella viene del Espíritu de Santidad."},
 	"gavriel_3": {"q": "Gavriel", "idioma": "Arameo", "he": "ותלד ברא, ותקרי שמיה יהושוע, ארום הוא יפרוק ית עמיה מחטאיהון.", "lat": "Vetelad bra, vetikri shmeh Yahushua, arum hu yifruk it ameh mejataihon.", "es": "Ella dará a luz un hijo, y le pondrás por nombre Yahushua, porque él librará a su pueblo de sus pecados."},
+	"b_narr_1": {"q": "Narrador", "idioma": "Arameo", "he": "נפקת גזרתא מן מלכותא דאדום: לאתרשמא כל עלמא.", "lat": "Nafqat gzerta min malkuta d'Edom: l'itrashama kol alma.", "es": "Salió un decreto del reino de Edom: que se empadrone todo el mundo."},
+	"b_yosef_1": {"q": "Yosef", "idioma": "Arameo", "he": "מרים, חייבין אנחנא למיזל לבית לחם, קרתא דדוד.", "lat": "Miriam, jayavin anajna lemizal l'Bet Lejem, qarta d'David.", "es": "Miriam, tenemos que ir a Beit Lejem, la ciudad de David."},
+	"b_miriam_1": {"q": "Miriam", "idioma": "Arameo", "he": "עיפא אנא, יוסף. יומי דילדתא קריבין.", "lat": "Ayefa ana, Yosef. Yomei d'yaldata qarivin.", "es": "Estoy cansada, Yosef. Se acercan los días de dar a luz."},
+	"b_yosef_2": {"q": "Yosef", "idioma": "Arameo", "he": "בעי אנא אתר לאנתתי, דעתידא למילד.", "lat": "Be'i ana atar l'intati, d'atida l'mailad.", "es": "Busco un lugar para mi esposa, que está por dar a luz."},
+	"b_posadero_1": {"q": "Posadero", "idioma": "Arameo", "he": "לית אתר בעליתא. כלה מלי.", "lat": "Leit atar b'aliyta. Kula mele.", "es": "No hay lugar en la habitación de huéspedes. Todo está lleno."},
+	"b_posadero_2": {"q": "Posadero", "idioma": "Arameo", "he": "אית אתר בדירא דבעירא. תחות ביתא.", "lat": "Ait atar b'dira d'be'ira. Tajot beta.", "es": "Hay lugar donde duermen los animales, bajo la casa."},
+	"b_narr_2": {"q": "Narrador", "idioma": "Arameo", "he": "ילדת מרים ית בכורה, וכרכתיה בתכריכין, ואשכבתיה באבוסא.", "lat": "Yaladat Miriam it bejora, vejarajteh bitjrijin, ve'ashkevateh b'evusa.", "es": "Miriam dio a luz a su primogénito, lo envolvió en pañales y lo acostó en un pesebre."},
+	"b_yosef_3": {"q": "Yosef", "idioma": "Arameo", "he": "יהושוע יהי שמיה.", "lat": "Yahushua yehe shmeh.", "es": "Yahushua será su nombre."},
+	"b_malaj_1": {"q": "Mensajero de Elohim", "idioma": "Arameo", "he": "לא תדחלון! הא מבשר אנא לכון חדוא רבתא די תהוא לכל עמא.", "lat": "¡La tidjalun! Ha mevaser ana lejon jedva rabta di tehve l'kol ama.", "es": "¡No teman! Les anuncio una gran alegría que será para todo el pueblo."},
+	"b_malaj_2": {"q": "Mensajero de Elohim", "idioma": "Arameo", "he": "יומא דנן אתילד לכון בקרתא דדוד פרוקא, הוא משיחא מרא.", "lat": "Yoma dein etilid lejon b'qarta d'David paruqa, hu Meshija Marya.", "es": "Hoy les ha nacido en la ciudad de David un Libertador: él es el Mashíaj, el Señor."},
+	"b_malaj_3": {"q": "Mensajero de Elohim", "idioma": "Arameo", "he": "ודא לכון אתא: תשכחון עולימא מכרך בתכריכין ושכיב באבוסא.", "lat": "Vede lejon ata: tishkejun ulema mejrak bitjrijin veshajiv b'evusa.", "es": "Esta es la señal: hallarán un niño envuelto en pañales y acostado en un pesebre."},
+	"b_malaj_4": {"q": "Mensajero de Elohim", "idioma": "Arameo", "he": "שבחא לאלהא במרומא, ועל ארעא שלמא.", "lat": "Shvaja l'Elaha b'marom, ve'al ar'a shlama.", "es": "Gloria a Elohim en lo alto, y en la tierra paz."},
+	"b_ro_1": {"q": "Pastor", "idioma": "Arameo", "he": "נזל לבית לחם ונחזא מלתא הדא.", "lat": "Nizal l'Bet Lejem venejze milta hada.", "es": "Vayamos a Beit Lejem y veamos esto."},
+	"b_narr_3": {"q": "Narrador", "idioma": "Arameo", "he": "ומרים נטרת כל מלין אלין ומהרהרא בלבה.", "lat": "U-Miriam netrat kol milin illen u-meharhara b'libah.", "es": "Y Miriam guardaba todas estas palabras, meditándolas en su corazón."},
 }
 
 

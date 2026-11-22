@@ -43,14 +43,17 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.",
-			["Comenzar el prólogo", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
-		if op == 2:
-			await ui.creditos()
-			continue
-		if op == 3:
+			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
+		if op == 4:
 			await _templo()
 			continue
+		if op == 3:
+			await ui.creditos()
+			continue
 		if op == 1:
+			await _beit_lejem()
+			continue
+		if op == 2:
 			await ui.preguntar("Cómo se juega",
 				"Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer saltando de uno a otro.",
 				["Volver"], false)
@@ -397,3 +400,17 @@ func _interacciones_templo(t: Templo) -> void:
 				await ui.preguntar(str(r["titulo"]), str(r["texto"]), ["Gracias"], true)
 			_congelar(false)
 			return
+
+
+## Capítulo 2: escena animada del nacimiento en Beit Lejem.
+func _beit_lejem() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := BeitLejem.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
