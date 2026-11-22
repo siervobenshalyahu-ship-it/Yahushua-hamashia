@@ -33,5 +33,6 @@ jobs:
         run: |
           ls -la "${{ inputs.salida }}"
           gh release upload camello-3d "${{ inputs.salida }}" --clobber
+          for f in renders/*.png; do cp "$f" "rig_$(basename $f)"; gh release upload camello-3d "rig_$(basename $f)" --clobber; done
         env:
           GH_TOKEN: ${{ github.token }}
