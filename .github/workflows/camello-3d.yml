@@ -17,7 +17,8 @@ jobs:
           pip install torch==2.1.2 torchvision --index-url https://download.pytorch.org/whl/cpu
           git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git
           pip install "numpy<2" omegaconf==2.3.0 Pillow==10.1.0 einops==0.7.0 "transformers==4.35.0" "huggingface-hub<0.26" trimesh==4.0.5 rembg onnxruntime imageio[ffmpeg] xatlas scikit-image
-          pip install git+https://github.com/tatsy/torchmcubes.git
+          pip install setuptools wheel scikit-build-core pybind11 ninja
+          pip install --no-build-isolation git+https://github.com/tatsy/torchmcubes.git
       - name: Convertir
         run: python tools/camello3d/convertir.py
       - name: Publicar
