@@ -1,2 +1,0 @@
-Modelos 3D de trabajo (rigueados desde imagen). No se importan ni entran al APK (.gdignore).
-Para usar uno en el juego: aligerarlo (menos polígonos y texturas de 1024 px) y moverlo a assets/.
