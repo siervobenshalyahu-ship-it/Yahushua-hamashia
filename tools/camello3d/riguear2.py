@@ -52,8 +52,14 @@ cand = [v for v in mesh.data.vertices if v.co.z > az - 0.7 and abs(v.co.x) > sx]
 tip = max(cand, key=lambda v: abs(v.co.x))
 phi = math.atan2(az - tip.co.z, abs(tip.co.x) - sx)
 print("brazo caído", math.degrees(phi), "grados; punta", tuple(tip.co))
+dirx, dirz = abs(tip.co.x) - sx, tip.co.z - az
+nrm = math.hypot(dirx, dirz)
+dirx, dirz = dirx / nrm, dirz / nrm
 for v in mesh.data.vertices:
-    if v.co.z > az - 0.7 and abs(v.co.x) > sx:
+    px, pz = abs(v.co.x) - sx, v.co.z - az
+    t = px * dirx + pz * dirz                      # avance a lo largo del brazo
+    dist = abs(-px * dirz + pz * dirx)             # distancia a la recta del brazo
+    if t > -0.02 and dist < 0.2 and abs(v.co.x) > sx:
         b = min(1.0, (abs(v.co.x) - sx) / 0.15)
         ang = phi * b
         sg = 1.0 if v.co.x > 0 else -1.0
@@ -137,7 +143,8 @@ xm = abs((arm.matrix_world @ hb["hand_l"].head_local).x) - 0.01
 print("corte cuello z", zc, "corte muñeca |x|", xm)
 # quitar de la malla de la imagen: de cuello para arriba y de las muñecas hacia afuera
 bm = bmesh.new(); bm.from_mesh(mesh.data)
-borrar = [v for v in bm.verts if v.co.z > zc or abs(v.co.x) > xm]
+zcorte = zc - 0.10
+borrar = [v for v in bm.verts if (v.co.z > zcorte and abs(v.co.x) < 0.26) or abs(v.co.x) > xm]
 bmesh.ops.delete(bm, geom=borrar, context="VERTS")
 # tapar los bordes abiertos (cuello y muñecas) con un abanico de triángulos, para que no se vea el hueco
 dl2 = bm.verts.layers.deform.verify()
@@ -163,6 +170,8 @@ print("bordes abiertos:", len(comps), [len(c) for c in comps])
 for comp in comps:
     if len(comp) < 6: continue
     c = sum((v.co for v in comp), Vector()) / len(comp)
+    if c.z > zcorte - 0.05 and abs(c.x) < 0.1:
+        c = Vector((c.x, c.y, zc + 0.02))     # cuello: el abanico sube hasta la base del cuello
     nv = bm.verts.new(c)
     acc = {}
     for v in comp:
