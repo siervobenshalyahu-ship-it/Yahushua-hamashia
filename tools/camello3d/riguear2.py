@@ -380,6 +380,8 @@ try:
                 pbl = arm.pose.bones["lowerarm_r"]
                 ik = pbl.constraints.new("IK"); ik.target = emp; ik.chain_count = 2
                 bpy.context.view_layer.update()
+                _hb = arm.pose.bones["hand_r"]
+                print("DBG IK", k, "objetivo", tuple(round(c,2) for c in emp.location), "codo-muneca", tuple(round(c,2) for c in (arm.matrix_world @ pbl.tail)), "mano head", tuple(round(c,2) for c in (arm.matrix_world @ _hb.head)), "padre", _hb.parent.name if _hb.parent else None)
                 foto("M_martillo%d_f" % k); foto("M_martillo%d_l" % k, True)
                 pbl.constraints.remove(ik); bpy.data.objects.remove(emp, do_unlink=True)
     arm.animation_data.action = None
