@@ -137,7 +137,11 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	var nuevo: bool = esc != null
 	# Personaje ya vestido, generado de una imagen y con el esqueleto de Quaternius (mismas animaciones)
 	var completo := false
-	var rig_ruta := "res://assets/%s_rig.glb" % {"Yosef": "yosef", "Miriam": "miriam", "Nino": "nino", "Edomita": "edomita"}.get(rol, "x")
+	var rig_nombre: String = {"Yosef": "yosef", "Miriam": "miriam", "Nino": "nino", "Edomita": "edomita"}.get(rol, "x")
+	if rol == "Aldeano" or rol == "Aldeana":
+		# Cuatro modelos distintos de aldeanos y cuatro de aldeanas, ya vestidos
+		rig_nombre = "%s%d" % [rol.to_lower(), (semilla % 4) + 1]
+	var rig_ruta := "res://assets/%s_rig.glb" % rig_nombre
 	if ResourceLoader.exists(rig_ruta):
 		var otro: Node3D = cargar(rig_ruta)
 		if otro != null and otro.find_child("Skeleton3D", true, false) != null:
@@ -273,6 +277,12 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 			piezas = ["Hair_SimpleParted.gltf"]
 		elif rol == "Edomita":
 			piezas = ["Hair_Buzzed.gltf", "Hair_Beard.gltf"]
+		elif rol == "Aldeana":
+			piezas = ["Hair_Long.gltf"]
+		elif rol == "Aldeano":
+			piezas = ["Hair_SimpleParted.gltf"]
+			if (semilla / 4) % 2 == 0:
+				piezas.append("Hair_Beard.gltf")
 		for pieza in piezas:
 			var ph: Node3D = cargar(PERSONAJES + pieza)
 			if ph != null:
