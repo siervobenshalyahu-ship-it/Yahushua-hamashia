@@ -398,7 +398,7 @@ try:
                         cnt = {}
                         for vi, v0 in enumerate(mesh.data.vertices):
                             pt = mesh.matrix_world @ me_.vertices[vi].co
-                            if pt.z > 1.25 and pt.x < -0.1 and pt.y < 0.25 and v0.groups:
+                            if pt.z > 1.0 and pt.x < -0.15 and pt.y < -0.2 and v0.groups:
                                 gd = gn[max(v0.groups, key=lambda q: q.weight).group]
                                 cnt.setdefault(gd, []).append((round(pt.x, 2), round(pt.y, 2), round(pt.z, 2), round(v0.co.x, 2)))
                         for gd, l_ in cnt.items(): print("DBG ALTO", gd, len(l_), l_[:3], "xrep min", min(q[3] for q in l_))
