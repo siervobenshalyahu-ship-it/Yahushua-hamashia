@@ -38,26 +38,28 @@ func _ir(n: Node3D, destino: Vector3, secs: float, anim: Array) -> void:
 	d.y = 0.0
 	if d.length() > 0.05:
 		n.look_at(Vector3(destino.x, n.position.y, destino.z), Vector3.UP)
-	Modelos.anim(n, anim, 0.15)
+	if anim.size() > 0:
+		Modelos.anim(n, anim, 0.15)
 	var tw := create_tween()
 	tw.tween_property(n, "position", destino, secs)
 	await tw.finished
 
 
-func _animal(pos: Vector3, yaw: float, cuerpo: Vector3, col: Color, patas: float) -> Node3D:
-	var b := Node3D.new()
-	add_child(b)
-	b.position = pos
-	b.rotation.y = yaw
-	var m := _mat(col)
-	_caja(cuerpo, Vector3(0, patas + cuerpo.y * 0.5, 0), m).reparent(b, false)
-	for sx in [-0.3, 0.3]:
-		for sz in [-0.35, 0.35]:
-			var l: MeshInstance3D = _cilindro(0.05, patas, Vector3(sx * cuerpo.x * 1.4, patas * 0.5, sz * cuerpo.z), _mat(col.darkened(0.35)))
-			l.reparent(b, false)
-	var cab: MeshInstance3D = _caja(Vector3(cuerpo.x * 0.55, cuerpo.y * 0.6, cuerpo.z * 0.35), Vector3(0, patas + cuerpo.y * 0.9, -cuerpo.z * 0.55), _mat(col.darkened(0.15)))
-	cab.reparent(b, false)
-	return b
+func _poner(n: Node3D, pos: Vector3, yaw_grados: float) -> Node3D:
+	add_child(n)
+	n.position = pos
+	n.rotation_degrees.y = yaw_grados
+	Animales.vida(n)
+	return n
+
+
+## Cayado de pastor clavado junto a un pastor.
+func _cayado(pos: Vector3) -> void:
+	var madera := _mat(Color(0.35, 0.22, 0.1))
+	var vara: MeshInstance3D = _cilindro(0.025, 1.7, pos + Vector3(0, 0.85, 0), madera)
+	vara.rotation_degrees.z = 4.0
+	var gancho: MeshInstance3D = _cilindro(0.022, 0.3, pos + Vector3(-0.1, 1.72, 0), madera)
+	gancho.rotation_degrees.z = 70.0
 
 
 func armar() -> void:
@@ -170,10 +172,10 @@ func reproducir() -> void:
 	# 1. En el camino, al caer la noche
 	yos = _p("Yosef", CAMINO + Vector3(-8, 0, 0), 1, ["Walk", "Walk_Loop"], CAMINO + Vector3(16, 0, 0))
 	mir = _p("Miriam", CAMINO + Vector3(-9.5, 0, 0.8), 5, ["Walk", "Walk_Loop"], CAMINO + Vector3(16, 0, 0))
-	burro = _animal(CAMINO + Vector3(-10.5, 0, -0.6), -PI * 0.5, Vector3(0.5, 0.6, 1.2), Color(0.45, 0.4, 0.36), 0.55)
+	burro = _poner(Animales.burro(true), CAMINO + Vector3(-10.5, 0, -0.6), -90.0)
 	_camara_a(CAMINO + Vector3(2, 1.7, 6.5), CAMINO + Vector3(-2, 1.2, 0), 0.1)
 	_ir(mir, CAMINO + Vector3(5, 0, 0.8), 6.0, ["Walk", "Walk_Loop"])
-	_ir(burro, CAMINO + Vector3(3.5, 0, -0.6), 6.0, ["Walk"])
+	_ir(burro, CAMINO + Vector3(3.5, 0, -0.6), 6.0, [])
 	_ir(yos, CAMINO + Vector3(6.5, 0, 0), 6.0, ["Walk", "Walk_Loop"])
 	await _esperar(2.4)
 	await Dialogos.decir(host, subs, "b_yosef_1")
@@ -200,7 +202,11 @@ func reproducir() -> void:
 	# 3. El establo y el nacimiento
 	yos.position = CUEVA + Vector3(3.0, 0, 0.4)
 	mir.position = CUEVA + Vector3(0.2, 0, -1.2)
-	burro.position = CUEVA + Vector3(-2.8, 0, -2.0)
+	burro.queue_free()
+	burro = _poner(Animales.burro(false), CUEVA + Vector3(-2.6, 0, -1.8), -70.0)
+	_poner(Animales.buey(), CUEVA + Vector3(3.2, 0, -2.0), 75.0)
+	_poner(Animales.oveja(false), CUEVA + Vector3(-1.2, 0, -2.4), 20.0)
+	_poner(Animales.oveja(true), CUEVA + Vector3(-0.5, 0, -1.8), 200.0)
 	yos.look_at(CUEVA + Vector3(0.2, 0, -1.2), Vector3.UP)
 	mir.look_at(CUEVA + Vector3(2.0, 0, 0.5), Vector3.UP)
 	Modelos.anim(mir, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], 0.0)
@@ -225,8 +231,10 @@ func reproducir() -> void:
 	for k in 3:
 		var pa: Node3D = _p("Aldeano", CAMPO + Vector3(-1.8 + float(k) * 1.8, 0, 1.6), 30 + k, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], CAMPO)
 		pastores.append(pa)
-	for k in 6:
-		_animal(CAMPO + Vector3(-6.0 + float(k) * 2.2, 0, -5.5 + float(k % 2) * 1.5), 0.5 * float(k), Vector3(0.4, 0.4, 0.7), Color(0.9, 0.88, 0.8), 0.3)
+	for k in 8:
+		_poner(Animales.oveja(k % 3 == 2), CAMPO + Vector3(-7.0 + float(k) * 1.9, 0, -5.5 + float(k % 2) * 1.6), 40.0 * float(k))
+	for k in 3:
+		_cayado(CAMPO + Vector3(-2.4 + float(k) * 1.8, 0, 2.4))
 	_camara_a(CAMPO + Vector3(0, 1.8, 7.5), CAMPO + Vector3(0, 1.4, -2.0), 0.1)
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Ro'ei tzon · Pastores que velan su rebaño de noche")
@@ -271,6 +279,8 @@ func reproducir() -> void:
 		pastores.append(pb)
 	_camara_a(CUEVA + Vector3(0.5, 1.6, 7.0), CUEVA + Vector3(1.0, 0.9, -0.5), 0.1)
 	await ui.fundir(0.0, 0.8)
+	for k in 3:
+		_cayado(CUEVA + Vector3(-1.9 + float(k) * 1.4, 0, 3.9))
 	await _esperar(3.5)
 	await Dialogos.cuento(host, ui, "b_narr_3", "Miriam", "Continuar")
 	await ui.fundir(1.0, 1.0)
