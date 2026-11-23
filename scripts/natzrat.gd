@@ -467,8 +467,19 @@ func _corral(pu: Node3D, tipo: String) -> void:
 				var lana: Color = Color(0.9, 0.88, 0.8) if q % 3 != 2 else Color(0.35, 0.25, 0.18)
 				_bicho(pu, Vector3(-0.9 + float(q % 2) * 1.6, 0.0, -0.5 + float(q / 2) * 1.0), 0.6 * float(q), Vector3(0.45, 0.4, 0.7), lana, 0.3)
 		"animal_burro":
-			_bicho(pu, Vector3(-0.6, 0.0, 0.0), 0.5, Vector3(0.55, 0.6, 1.2), Color(0.5, 0.45, 0.4), 0.6)
-			_bicho(pu, Vector3(0.8, 0.0, 0.2), 2.4, Vector3(0.5, 0.55, 1.05), Color(0.35, 0.3, 0.26), 0.55)
+			var b1: Burro3D = Burro3D.crear(3)
+			var b2: Burro3D = Burro3D.crear(4)
+			if b1 != null and b2 != null:
+				pu.add_child(b1)
+				b1.position = Vector3(-0.7, 0.0, 0.0)
+				b1.rotation_degrees.y = 30.0
+				pu.add_child(b2)
+				b2.position = Vector3(0.8, 0.0, 0.2)
+				b2.rotation_degrees.y = 150.0
+				b2.scale = Vector3.ONE * 0.85
+			else:
+				_bicho(pu, Vector3(-0.6, 0.0, 0.0), 0.5, Vector3(0.55, 0.6, 1.2), Color(0.5, 0.45, 0.4), 0.6)
+				_bicho(pu, Vector3(0.8, 0.0, 0.2), 2.4, Vector3(0.5, 0.55, 1.05), Color(0.35, 0.3, 0.26), 0.55)
 		_:
 			for q in 6:
 				var col: Color = Color(0.93, 0.93, 0.9) if q % 2 == 0 else Color(0.6, 0.4, 0.25)

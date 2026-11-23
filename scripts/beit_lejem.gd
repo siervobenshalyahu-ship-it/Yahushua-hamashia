@@ -172,7 +172,10 @@ func reproducir() -> void:
 	# 1. En el camino, al caer la noche
 	yos = _p("Yosef", CAMINO + Vector3(-8, 0, 0), 1, ["Walk", "Walk_Loop"], CAMINO + Vector3(16, 0, 0))
 	mir = _p("Miriam", CAMINO + Vector3(-9.5, 0, 0.8), 5, ["Walk", "Walk_Loop"], CAMINO + Vector3(16, 0, 0))
-	burro = _poner(Animales.burro(true), CAMINO + Vector3(-10.5, 0, -0.6), -90.0)
+	var b3: Burro3D = Burro3D.crear(2)
+	burro = _poner(b3 if b3 != null else Animales.burro(true), CAMINO + Vector3(-10.5, 0, -0.6), -90.0)
+	if b3 != null:
+		b3.caminando = true
 	_camara_a(CAMINO + Vector3(2, 1.7, 6.5), CAMINO + Vector3(-2, 1.2, 0), 0.1)
 	_ir(mir, CAMINO + Vector3(5, 0, 0.8), 6.0, ["Walk", "Walk_Loop"])
 	_ir(burro, CAMINO + Vector3(3.5, 0, -0.6), 6.0, [])
@@ -203,7 +206,8 @@ func reproducir() -> void:
 	yos.position = CUEVA + Vector3(3.0, 0, 0.4)
 	mir.position = CUEVA + Vector3(0.2, 0, -1.2)
 	burro.queue_free()
-	burro = _poner(Animales.burro(false), CUEVA + Vector3(-2.6, 0, -1.8), -70.0)
+	var b4: Burro3D = Burro3D.crear(1)
+	burro = _poner(b4 if b4 != null else Animales.burro(false), CUEVA + Vector3(-2.6, 0, -1.8), -70.0)
 	_poner(Animales.buey(), CUEVA + Vector3(3.2, 0, -2.0), 75.0)
 	_poner(Animales.oveja(false), CUEVA + Vector3(-1.2, 0, -2.4), 20.0)
 	_poner(Animales.oveja(true), CUEVA + Vector3(-0.5, 0, -1.8), 200.0)
