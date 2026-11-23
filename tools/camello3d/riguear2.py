@@ -290,6 +290,52 @@ pose(upperarm_r=(70, 0, 0), lowerarm_r=(0, 0, 80))
 foto("5_c_f"); foto("5_c_l", True)
 pose()
 
+# ---------- animaciones reales del juego (las del maniquí de Quaternius) ----------
+try:
+    antes_o = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath="assets/personajes/mannequin.glb")
+    nuevos = [o for o in bpy.data.objects if o not in antes_o]
+    for ac in bpy.data.actions: ac.use_fake_user = True
+    for o in nuevos: bpy.data.objects.remove(o, do_unlink=True)
+    nombres_ac = sorted(ac.name for ac in bpy.data.actions)
+    print("ANIMACIONES:", nombres_ac)
+    def usar(ac, fr):
+        for pb in arm.pose.bones:
+            pb.rotation_mode = "QUATERNION"; pb.rotation_quaternion = (1, 0, 0, 0); pb.location = (0, 0, 0)
+        if arm.animation_data is None: arm.animation_data_create()
+        arm.animation_data.action = ac
+        if hasattr(arm.animation_data, "action_slot") and getattr(ac, "slots", None):
+            try: arm.animation_data.action_slot = ac.slots[0]
+            except Exception as e: print("slot", e)
+        sc.frame_set(fr)
+        bpy.context.view_layer.update()
+    n_i = 0
+    for clave in ("Sitting_Idle", "Sprint", "Walk", "Idle_Talking", "Jog_Fwd", "Idle", "Sitting_Exit"):
+        ac = next((x for x in bpy.data.actions if x.name.startswith(clave)), None)
+        if ac is None: print("sin animación", clave); continue
+        lo, hi = int(ac.frame_range[0]), int(ac.frame_range[1])
+        for etiqueta, fr in (("a", lo + (hi - lo) // 3), ("b", lo + 2 * (hi - lo) // 3)):
+            usar(ac, fr)
+            foto("A_%s_%s_f" % (clave, etiqueta)); foto("A_%s_%s_l" % (clave, etiqueta), True)
+        if clave == "Sitting_Idle":
+            usar(ac, lo)
+            # el juego estira el brazo derecho hasta el martillo con un IK de dos huesos
+            for k, d in enumerate(((-0.10, -0.35, 0.25), (-0.25, -0.45, 0.10), (0.05, -0.30, 0.35))):
+                usar(ac, lo)
+                hp = arm.matrix_world @ arm.pose.bones["hand_r"].head
+                emp = bpy.data.objects.new("objetivo", None); sc.collection.objects.link(emp)
+                emp.location = hp + Vector(d)
+                pbl = arm.pose.bones["lowerarm_r"]
+                ik = pbl.constraints.new("IK"); ik.target = emp; ik.chain_count = 2
+                bpy.context.view_layer.update()
+                foto("M_martillo%d_f" % k); foto("M_martillo%d_l" % k, True)
+                pbl.constraints.remove(ik); bpy.data.objects.remove(emp, do_unlink=True)
+    arm.animation_data.action = None
+    for pb in arm.pose.bones:
+        pb.rotation_mode = "XYZ"; pb.rotation_euler = (0, 0, 0); pb.location = (0, 0, 0)
+except Exception as e:
+    import traceback; traceback.print_exc()
+
 # ---------- exportar ----------
 bpy.data.objects.remove(cam, do_unlink=True)
 bpy.ops.object.select_all(action="SELECT")
