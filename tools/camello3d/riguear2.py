@@ -134,7 +134,7 @@ y_esp = max(tors) if tors else 0.15
 cadena = [("pelvis", 0.85), ("spine_01", 1.0), ("spine_02", 1.2), ("spine_03", 1.4)]
 n_capa = 0
 for i, v in enumerate(mesh.data.vertices):
-    if v.co.y > y_esp + 0.05 and abs(v.co.x) < 0.42 and 0.10 < v.co.z < 1.6:
+    if v.co.y > y_esp + 0.05 and abs(v.co.x) < 0.42 and 0.10 < v.co.z < 1.6 and not (abs(v.co.x) > sx0 and abs(v.co.z - az0) < 0.24):
         d = {}
         z = v.co.z
         for k, (nm, zc_) in enumerate(cadena):
