@@ -128,6 +128,24 @@ for i, v in enumerate(mesh.data.vertices):
     d = {g: w * (1.0 - w_arm) for g, w in W[i].items()}
     for g, w in nuevo.items(): d[g] = d.get(g, 0.0) + w
     W[i] = d
+# Capa/manto de la espalda: que siga solo a la pelvis y la columna, nunca a los muslos (si no, se infla como un saco al sentarse)
+tors = [v.co.y for v in cuerpo.data.vertices if 0.95 < v.co.z < 1.35 and abs(v.co.x) < 0.25]
+y_esp = max(tors) if tors else 0.15
+cadena = [("pelvis", 0.85), ("spine_01", 1.0), ("spine_02", 1.2), ("spine_03", 1.4)]
+n_capa = 0
+for i, v in enumerate(mesh.data.vertices):
+    if v.co.y > y_esp + 0.05 and abs(v.co.x) < 0.42 and 0.10 < v.co.z < 1.6:
+        d = {}
+        z = v.co.z
+        for k, (nm, zc_) in enumerate(cadena):
+            w = max(0.0, 1.0 - abs(z - zc_) / 0.22)
+            if k == 0 and z < zc_: w = 1.0
+            if k == len(cadena) - 1 and z > zc_: w = 1.0
+            if w > 0: d[nom2idx[nm]] = w
+        t_ = sum(d.values()) or 1.0
+        W[i] = {g: w / t_ for g, w in d.items()}
+        n_capa += 1
+print("vértices de la capa de atrás (solo pelvis/columna):", n_capa, "y_espalda", y_esp)
 for g in mesh.vertex_groups: g.remove(range(len(mesh.data.vertices)))
 for i, d in enumerate(W):
     top = sorted(d.items(), key=lambda kv: -kv[1])[:4]
@@ -141,6 +159,28 @@ hb = arm.data.bones
 zc = (arm.matrix_world @ hb["neck_01"].head_local).z - 0.03
 xm = abs((arm.matrix_world @ hb["hand_l"].head_local).x) - 0.01
 print("corte cuello z", zc, "corte muñeca |x|", xm)
+# ¿dónde termina la manga? donde el brazo se adelgaza (antebrazo desnudo)
+sx1 = abs((arm.matrix_world @ hb["upperarm_l"].head_local).x)
+az1 = (arm.matrix_world @ hb["upperarm_l"].head_local).z
+banda_v = [v for v in mesh.data.vertices if abs(v.co.z - az1) < 0.25 and sx1 + 0.05 < abs(v.co.x) < xm + 0.05]
+cy0 = sum(v.co.y for v in banda_v) / max(1, len(banda_v))
+x_manga = xm
+pasos = []
+xx = sx1 + 0.08
+while xx < xm:
+    sl = [v for v in banda_v if xx <= abs(v.co.x) < xx + 0.03]
+    if sl:
+        rad = max(((v.co.y - cy0) ** 2 + (v.co.z - az1) ** 2) ** 0.5 for v in sl)
+        pasos.append((round(xx, 2), round(rad, 3)))
+    xx += 0.03
+print("radio del brazo por tramo:", pasos)
+ex1 = abs((arm.matrix_world @ hb["lowerarm_l"].head_local).x)
+for k, (xx, rad) in enumerate(pasos):
+    if xx > sx1 + 0.12 and rad < 0.075 and all(r2 < 0.085 for _, r2 in pasos[k:]):
+        x_manga = xx; break
+x_manga = min(x_manga, xm)
+corto = x_manga < xm - 0.03
+print("manga termina en |x| =", x_manga, "corta" if corto else "larga")
 # cerrar el cuello: estrechar el cuello de la imagen hasta el grosor del cuello de Quaternius (si no, queda una grieta)
 def radio_y_centro(vs):
     cx = sum(v[0] for v in vs) / len(vs); cy = sum(v[1] for v in vs) / len(vs)
@@ -166,7 +206,7 @@ if nq and ni:
 # quitar de la malla de la imagen: de cuello para arriba y de las muñecas hacia afuera
 bm = bmesh.new(); bm.from_mesh(mesh.data)
 zcorte = zc - 0.10
-borrar = [v for v in bm.verts if (v.co.z > zcorte and abs(v.co.x) < 0.11) or (v.co.z > zc + 0.09 and abs(v.co.x) < 0.30) or abs(v.co.x) > xm]
+borrar = [v for v in bm.verts if (v.co.z > zcorte and abs(v.co.x) < 0.11) or (v.co.z > zc + 0.09 and abs(v.co.x) < 0.30) or abs(v.co.x) > (x_manga if corto else xm)]
 bmesh.ops.delete(bm, geom=borrar, context="VERTS")
 # tapar los bordes abiertos (cuello y muñecas) con un abanico de triángulos, para que no se vea el hueco
 dl2 = bm.verts.layers.deform.verify()
@@ -228,7 +268,9 @@ for v in bm.verts:
     d = v[dl]
     if not d: borrar.append(v); continue
     g = nombres[max(d.keys(), key=lambda k: d[k])]
-    if not (g in ("Head", "neck_01") or es_mano(g)): borrar.append(v)
+    ok_ = g in ("Head", "neck_01") or es_mano(g)
+    if corto and g in ("lowerarm_l", "lowerarm_r") and abs(v.co.x) > x_manga - 0.05: ok_ = True   # antebrazo desnudo
+    if not ok_: borrar.append(v)
 bmesh.ops.delete(bm, geom=borrar, context="VERTS")
 bm.to_mesh(cuerpo.data); bm.free()
 print("vértices de Quaternius que se conservan:", len(cuerpo.data.vertices))
