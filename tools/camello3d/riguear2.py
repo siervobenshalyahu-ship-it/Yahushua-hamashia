@@ -191,6 +191,28 @@ for k, (xx, rad) in enumerate(pasos):
 x_manga = min(x_manga, xm)
 corto = x_manga < xm - 0.03
 print("manga termina en |x| =", x_manga, "corta" if corto else "larga")
+# Alinear el brazo de la imagen con la línea del brazo del esqueleto en Y (si no, la manga queda delante y la mano suelta al doblar el codo)
+import statistics
+_bw = lambda n: (arm.matrix_world @ hb[n].head_local)
+_pts = [(abs(_bw("upperarm_l").x), _bw("upperarm_l").y), (abs(_bw("lowerarm_l").x), _bw("lowerarm_l").y), (abs(_bw("hand_l").x), _bw("hand_l").y)]
+def _yb(ax_):
+    if ax_ <= _pts[0][0]: return _pts[0][1]
+    for (xa, ya), (xb_, yb_) in zip(_pts, _pts[1:]):
+        if ax_ <= xb_: return ya + (yb_ - ya) * (ax_ - xa) / max(1e-6, xb_ - xa)
+    return _pts[-1][1]
+_cub = {}
+for v in mesh.data.vertices:
+    if abs(v.co.z - az1) < 0.2 and abs(v.co.x) > 0.3:
+        _cub.setdefault((v.co.x > 0, int(abs(v.co.x) / 0.03)), []).append(v.co.y)
+_dy = 0
+for v in mesh.data.vertices:
+    ax_ = abs(v.co.x)
+    if abs(v.co.z - az1) < 0.26 and ax_ > 0.3:
+        l_ = _cub.get((v.co.x > 0, int(ax_ / 0.03)))
+        if l_ and len(l_) > 5:
+            d_ = (statistics.median(l_) - _yb(ax_)) * suave(0.3, 0.5, ax_)
+            v.co.y -= d_; _dy = max(_dy, abs(d_))
+print("desplazamiento Y del brazo (máx):", _dy)
 # cerrar el cuello: estrechar el cuello de la imagen hasta el grosor del cuello de Quaternius (si no, queda una grieta)
 def radio_y_centro(vs):
     cx = sum(v[0] for v in vs) / len(vs); cy = sum(v[1] for v in vs) / len(vs)
