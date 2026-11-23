@@ -382,6 +382,19 @@ try:
                 bpy.context.view_layer.update()
                 _hb = arm.pose.bones["hand_r"]
                 print("DBG IK", k, "objetivo", tuple(round(c,2) for c in emp.location), "codo-muneca", tuple(round(c,2) for c in (arm.matrix_world @ pbl.tail)), "mano head", tuple(round(c,2) for c in (arm.matrix_world @ _hb.head)), "padre", _hb.parent.name if _hb.parent else None)
+                try:
+                    dg = bpy.context.evaluated_depsgraph_get(); me_ = mesh.evaluated_get(dg).to_mesh()
+                    gn = {g.index: g.name for g in mesh.vertex_groups}
+                    acc = {}
+                    for vi, v0 in enumerate(mesh.data.vertices):
+                        if not v0.groups: continue
+                        gdom = gn[max(v0.groups, key=lambda q: q.weight).group]
+                        if gdom in ("upperarm_r", "lowerarm_r", "hand_r") and k == 1:
+                            acc.setdefault(gdom, []).append((mesh.matrix_world @ me_.vertices[vi].co, mesh.matrix_world @ v0.co))
+                    for gname, lst in acc.items():
+                        n_ = len(lst); c1 = sum((a_[0] for a_ in lst), Vector()) / n_; c0 = sum((a_[1] for a_ in lst), Vector()) / n_
+                        print("DBG VERTS", gname, n_, "reposo", tuple(round(c, 2) for c in c0), "tras IK", tuple(round(c, 2) for c in c1))
+                except Exception as e_: print("DBG err", e_)
                 foto("M_martillo%d_f" % k); foto("M_martillo%d_l" % k, True)
                 pbl.constraints.remove(ik); bpy.data.objects.remove(emp, do_unlink=True)
     arm.animation_data.action = None
