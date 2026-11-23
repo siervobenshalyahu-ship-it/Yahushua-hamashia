@@ -394,6 +394,14 @@ try:
                     for gname, lst in acc.items():
                         n_ = len(lst); c1 = sum((a_[0] for a_ in lst), Vector()) / n_; c0 = sum((a_[1] for a_ in lst), Vector()) / n_
                         print("DBG VERTS", gname, n_, "reposo", tuple(round(c, 2) for c in c0), "tras IK", tuple(round(c, 2) for c in c1))
+                    if k == 1:
+                        cnt = {}
+                        for vi, v0 in enumerate(mesh.data.vertices):
+                            pt = mesh.matrix_world @ me_.vertices[vi].co
+                            if pt.z > 1.25 and pt.x < -0.1 and pt.y < 0.25 and v0.groups:
+                                gd = gn[max(v0.groups, key=lambda q: q.weight).group]
+                                cnt.setdefault(gd, []).append((round(pt.x, 2), round(pt.y, 2), round(pt.z, 2), round(v0.co.x, 2)))
+                        for gd, l_ in cnt.items(): print("DBG ALTO", gd, len(l_), l_[:3], "xrep min", min(q[3] for q in l_))
                 except Exception as e_: print("DBG err", e_)
                 foto("M_martillo%d_f" % k); foto("M_martillo%d_l" % k, True)
                 pbl.constraints.remove(ik); bpy.data.objects.remove(emp, do_unlink=True)
