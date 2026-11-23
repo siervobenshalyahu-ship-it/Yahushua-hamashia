@@ -145,6 +145,16 @@ for i, v in enumerate(mesh.data.vertices):
         t_ = sum(d.values()) or 1.0
         W[i] = {g: w / t_ for g, w in d.items()}
         n_capa += 1
+# Falda de la túnica: se mueve como un tubo (pelvis + ambos muslos por igual), sin abrirse en abanico al correr ni al sentarse
+n_falda = 0
+for i, v in enumerate(mesh.data.vertices):
+    b = suave(0.15, 0.40, v.co.z) * (1.0 - suave(0.88, 1.0, v.co.z))
+    if b <= 0 or abs(v.co.x) > 0.5: continue
+    nuevo = {nom2idx["pelvis"]: 0.5, nom2idx["thigh_l"]: 0.25, nom2idx["thigh_r"]: 0.25}
+    d = {g: w * (1.0 - b) for g, w in W[i].items()}
+    for g, w in nuevo.items(): d[g] = d.get(g, 0.0) + w * b
+    W[i] = d; n_falda += 1
+print("vértices de falda:", n_falda)
 print("vértices de la capa de atrás (solo pelvis/columna):", n_capa, "y_espalda", y_esp)
 for g in mesh.vertex_groups: g.remove(range(len(mesh.data.vertices)))
 for i, d in enumerate(W):
