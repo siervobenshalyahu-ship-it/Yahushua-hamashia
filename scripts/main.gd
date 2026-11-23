@@ -55,7 +55,7 @@ func _bucle() -> void:
 			continue
 		if op == 2:
 			await ui.preguntar("Cómo se juega",
-				"Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer saltando de uno a otro.",
+				"Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer: hay una escalera de piedra junto a la plaza y tablones entre las azoteas. Desde arriba, los soldados y los fariseos no te ven.",
 				["Volver"], false)
 			continue
 		await _prologo()
@@ -321,7 +321,10 @@ func _revisar_retenes() -> void:
 		var p: Vector3 = re["pos"]
 		var dx: float = jugador.global_position.x - p.x
 		var dz: float = jugador.global_position.z - p.z
-		if sqrt(dx * dx + dz * dz) > 5.5:
+		# Desde las azoteas nadie lo ve: solo lo interrogan si va por la calle
+		if jugador.global_position.y > 2.2:
+			continue
+		if sqrt(dx * dx + dz * dz) > 4.2:
 			continue
 		jugador.control = false
 		mando.activo = false

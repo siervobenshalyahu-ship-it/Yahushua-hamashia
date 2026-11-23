@@ -4,10 +4,13 @@ extends Node3D
 ## con el pozo. Las casas tienen anexos y cajas que sirven de escalones para subir a los techos.
 
 const PASO := 15.0
+## Casas cuyo techo forma la ruta elevada hasta la casa de Miriam (altura fija de la azotea)
+const RUTA_TECHOS := {Vector2i(1, 0): 5.0, Vector2i(2, 0): 5.0, Vector2i(2, -1): 5.0}
 
 var rng := RandomNumberGenerator.new()
 var piedras: Array = []
 var puerta_miriam := Vector3.ZERO
+var dim_casas := {}             # Vector2i(i,j) -> Vector3(ancho, alto, fondo)
 var spawn := Vector3(0.0, 0.3, 6.0)
 var noche := false
 var luces: Array = []
@@ -153,16 +156,72 @@ func _aldea() -> void:
 				continue
 			var c := Vector3(float(i) * PASO, 0.0, float(j) * PASO)
 			var especial: bool = i == 2 and j == -1
-			if not especial and rng.randf() < 0.2:
+			var clave := Vector2i(i, j)
+			var azar: float = 1.0 if especial else rng.randf()
+			if not especial and not RUTA_TECHOS.has(clave) and azar < 0.2:
 				_huerto(c)
 				continue
-			_casa(c, especial, madera)
+			_casa(c, especial, madera, float(RUTA_TECHOS.get(clave, 0.0)))
+	_ruta_techos(madera)
 
 
-func _casa(c: Vector3, miriam: bool, madera: Material) -> void:
+## Escalera de piedra junto a la plaza y tablones entre las azoteas hasta la casa de Miriam.
+func _ruta_techos(madera: Material) -> void:
+	var a: Vector3 = dim_casas[Vector2i(1, 0)]
+	var b: Vector3 = dim_casas[Vector2i(2, 0)]
+	var m: Vector3 = dim_casas[Vector2i(2, -1)]
+	var h: float = a.y
+	# Escalera por el lado de la plaza de la casa (1,0), en el sitio que no choque con un puesto del mercado
+	var x_cara: float = PASO - a.x * 0.5
+	var mejor_z := 2.9
+	var mejor_d := -1.0
+	for zc in [2.9, -2.9]:
+		var dmin := 99.0
+		for k in PUESTOS.size():
+			var ang: float = TAU * float(k) / float(PUESTOS.size()) + 0.2
+			var pp := Vector3(cos(ang), 0.0, sin(ang)) * 7.2
+			dmin = minf(dmin, Vector2(pp.x - (x_cara - 2.5), pp.z - zc).length())
+		if dmin > mejor_d:
+			mejor_d = dmin
+			mejor_z = zc
+	var corrida: float = h * 1.0          # 45°: se puede subir caminando
+	var largo: float = sqrt(corrida * corrida + h * h)
+	var ang_r: float = atan2(h, corrida)
+	var piedra: Material = piedras[1]
+	var arriba := Vector3(x_cara, h, mejor_z)
+	var medio_t := Vector3(x_cara - corrida * 0.5, h * 0.5, mejor_z)
+	var normal := Vector3(-sin(ang_r), cos(ang_r), 0.0)
+	var rampa: Node3D = _caja(Vector3(largo, 0.4, 1.9), medio_t - normal * 0.2, piedra)
+	rampa.rotation.z = ang_r
+	var n := 10
+	for k in n:
+		var alto_k: float = (float(k) + 0.5) * h / float(n)
+		_caja(Vector3(corrida / float(n) + 0.02, alto_k, 2.0), Vector3(x_cara - corrida + (float(k) + 0.5) * corrida / float(n), alto_k * 0.5, mejor_z), piedra, false)
+	# Barandal de madera a un costado
+	_caja(Vector3(0.12, 0.12, 0.12), arriba + Vector3(0, 1.0, 1.0), madera, false)
+	var rail: Node3D = _caja(Vector3(largo, 0.1, 0.1), medio_t + Vector3(0, 1.0, 1.0) + Vector3(0, 0, 0), madera, false)
+	rail.rotation.z = ang_r
+	# Tablón 1: de la casa (1,0) a la casa (2,0), sobre la calle norte-sur
+	var x0: float = PASO + a.x * 0.5
+	var x1: float = 2.0 * PASO - b.x * 0.5
+	_caja(Vector3(x1 - x0 + 1.4, 0.2, 1.5), Vector3((x0 + x1) * 0.5, h - 0.1, 0.0), madera)
+	# Tablón 2: de la casa (2,0) a la casa de Miriam (2,-1), sobre la calle principal
+	var z0: float = -b.z * 0.5
+	var z1: float = -PASO + m.z * 0.5
+	_caja(Vector3(1.5, 0.2, z0 - z1 + 1.4), Vector3(2.0 * PASO, h - 0.1, (z0 + z1) * 0.5), madera)
+	# Cuerdas con ropa tendida, de adorno, junto a los tablones
+	for t in 3:
+		_caja(Vector3(0.9, 0.7, 0.04), Vector3(x0 + (x1 - x0) * (0.25 + 0.25 * float(t)), h + 1.6, 1.0), _mat(Color(0.8 - 0.15 * float(t), 0.75, 0.6)), false)
+	_caja(Vector3(x1 - x0, 0.03, 0.03), Vector3((x0 + x1) * 0.5, h + 2.0, 1.0), madera, false)
+
+
+func _casa(c: Vector3, miriam: bool, madera: Material, h_fijo: float = 0.0) -> void:
 	var w: float = rng.randf_range(7.0, 8.5)
 	var d: float = rng.randf_range(7.0, 8.5)
 	var h: float = rng.randf_range(3.8, 6.0)
+	if h_fijo > 0.0:
+		h = h_fijo
+	dim_casas[Vector2i(roundi(c.x / PASO), roundi(c.z / PASO))] = Vector3(w, h, d)
 	var pied: Material = piedras[rng.randi() % piedras.size()]
 	_caja(Vector3(w, h, d), c + Vector3(0, h * 0.5, 0), pied)
 	huellas.append(Rect2(c.x - w * 0.5, c.z - d * 0.5, w, d))

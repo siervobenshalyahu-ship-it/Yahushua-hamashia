@@ -3,7 +3,7 @@ extends RefCounted
 ## Tres retenes en el camino de Yosef hacia la casa de Miriam. Cada grupo le cierra la calle, lo interroga,
 ## y según lo que conteste lo deja pasar o lo castiga y lo devuelve a la plaza. (Textos propios.)
 
-const INTRO := "Hay quien no quiere que este camino se recorra. HaSatán, el Adversario, no actúa solo: se sirve de hombres con poder y con miedo para poner piedras delante de lo que YHWH ha dispuesto.\n\nEn la calle te esperan los que vigilan la Torá con dureza, los que mandan en nombre de Herodes y los que cobran para Roma. Piensa bien lo que respondes."
+const INTRO := "Hay quien no quiere que este camino se recorra. HaSatán, el Adversario, no actúa solo: se sirve de hombres con poder y con miedo para poner piedras delante de lo que YHWH ha dispuesto.\n\nEn la calle te esperan los que vigilan la Torá con dureza, los que mandan en nombre de Herodes y los que cobran para Roma. Piensa bien lo que respondes.\n\nNo todo camino va por el suelo: los techos de Natzrat se pueden recorrer, y desde arriba nadie te ve."
 
 const DATOS := [
 	{
@@ -26,12 +26,21 @@ const DATOS := [
 	},
 	{
 		"titulo": "Soldados romanos",
-		"rol": ["Soldado", "Soldado"], "pos": Vector3(22.5, 0.0, -12.0), "mira": Vector3(0, 0, 1), "ancho": Vector3(6.4, 3.0, 1.4),
-		"texto": "Dos legionarios romanos te cierran el paso, justo antes de la casa.\n\n—¡Alto, judío! ¿Dónde está el denario del tributo? En esta tierra manda el César.",
+		"rol": ["Soldado", "Soldado"], "pos": Vector3(22.5, 0.0, -10.4), "mira": Vector3(0, 0, 1), "ancho": Vector3(6.4, 3.0, 1.4),
+		"texto": "Dos legionarios romanos te cierran la calle que lleva a la casa.\n\n—¡Alto, judío! ¿Dónde está el denario del tributo? En esta tierra manda el César.",
 		"op": [
 			["Hoy no tengo el denario. Déjenme pasar y mañana pago.", false, "—¿Sin pagar y con excusas? Te dan una paliza y te echan de vuelta a la plaza."],
 			["Aquí está mi tributo, y mi trabajo de carpintero lo respalda.", true, "El legionario cuenta la moneda y gruñe.\n\n—Está bien. Circula."],
 			["Roma no tiene derecho sobre la tierra de Elohim.", false, "—¡Calla! Te azotan en plena calle y te arrastran de vuelta a la plaza."]]
+	},
+	{
+		"titulo": "Patrulla del Sanedrín y de Roma",
+		"rol": ["Perush", "Soldado"], "pos": Vector3(22.5, 0.0, -20.6), "mira": Vector3(0, 0, 1), "ancho": Vector3(6.4, 3.0, 1.4),
+		"texto": "Por la calle de atrás, un fariseo y un legionario vigilan juntos. El fariseo habla primero.\n\n—Aquí no se pasa. Esta calle da a la casa de una joven prometida, y no queremos escándalos en Natzrat. ¿A qué vienes por los fondos, como quien se esconde?",
+		"op": [
+			["Voy a hablar con mi prometida, con respeto y por la calle que quedó libre.", true, "El legionario se encoge de hombros y el fariseo asiente de mala gana.\n\n—Habla con ella, pues, pero que nadie diga que no se te advirtió."],
+			["Ningún escándalo hay en visitar a mi esposa prometida. Quítense del camino.", false, "—¡Arrogante! —dice el legionario, y entre los dos te sacan a empujones hasta la plaza."],
+			["Perdone. Me equivoqué de calle; volveré por donde se debe.", false, "—Eso: vuelve por donde viniste. Y que no te vean otra vez rondando por aquí."]]
 	},
 ]
 

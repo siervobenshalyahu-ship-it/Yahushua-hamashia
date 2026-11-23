@@ -33,16 +33,25 @@ static func hablar(host: Node, id: String, hebreo: String, quien: String, largo_
 		voces = DisplayServer.tts_get_voices_for_language("iw")
 	if voces.is_empty():
 		return estimado
+	# Voz según quién habla: mujer = más aguda; niño o niña = la más aguda y viva; hombre = grave;
+	# la narración, neutra. (El teléfono solo ofrece una voz hebrea, así que se cambia el tono y la velocidad.)
 	var tono := 1.0
 	var vel := 0.85
 	match quien:
-		"Miriam":
-			tono = 1.25
-		"Gavriel":
+		"Miriam", "Aldeana", "Anciana", "Mujer":
+			tono = 1.32
+			vel = 0.88
+		"Niño", "Niña", "Nino", "Nina":
+			tono = 1.7
+			vel = 0.95
+		"Gavriel", "Mensajero de Elohim":
 			tono = 0.8
 			vel = 0.75
+		"Yosef", "Posadero", "Pastor", "Aldeano", "Perush", "Soldado", "Edomita":
+			tono = 0.82
+			vel = 0.85
 		_:
-			tono = 0.9
+			tono = 1.0   # narrador y demás: voz neutra
 	DisplayServer.tts_speak(hebreo, voces[0], 100, tono, vel, 0, true)
 	return estimado
 
