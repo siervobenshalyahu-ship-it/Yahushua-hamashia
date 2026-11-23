@@ -105,6 +105,23 @@ for _ in range(5):
         t = sum(acc.values()) or 1.0
         N.append({g: w / t for g, w in acc.items()})
     W = N
+# Brazos: pesos por posición a lo largo del brazo (hombro -> codo -> muñeca), para que no se deformen
+nom2idx = {g.name: g.index for g in mesh.vertex_groups}
+sx0 = abs((arm.matrix_world @ arm.data.bones["upperarm_l"].head_local).x)
+ex0 = abs((arm.matrix_world @ arm.data.bones["lowerarm_l"].head_local).x)
+az0 = (arm.matrix_world @ arm.data.bones["upperarm_l"].head_local).z
+def suave(a, b, x):
+    t = max(0.0, min(1.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+for i, v in enumerate(mesh.data.vertices):
+    ax = abs(v.co.x)
+    if ax < sx0 - 0.04 or abs(v.co.z - az0) > 0.24: continue
+    lado = "_l" if v.co.x > 0 else "_r"
+    w_arm = suave(sx0 - 0.03, sx0 + 0.12, ax)
+    u = 1.0 - suave(ex0 - 0.07, ex0 + 0.07, ax)
+    nuevo = {nom2idx["upperarm" + lado]: w_arm * u, nom2idx["lowerarm" + lado]: w_arm * (1.0 - u)}
+    d = {g: w * (1.0 - w_arm) for g, w in W[i].items()}
+    for g, w in nuevo.items(): d[g] = d.get(g, 0.0) + w
+    W[i] = d
 for g in mesh.vertex_groups: g.remove(range(len(mesh.data.vertices)))
 for i, d in enumerate(W):
     top = sorted(d.items(), key=lambda kv: -kv[1])[:4]
@@ -122,6 +139,51 @@ print("corte cuello z", zc, "corte muñeca |x|", xm)
 bm = bmesh.new(); bm.from_mesh(mesh.data)
 borrar = [v for v in bm.verts if v.co.z > zc or abs(v.co.x) > xm]
 bmesh.ops.delete(bm, geom=borrar, context="VERTS")
+# tapar los bordes abiertos (cuello y muñecas) con un abanico de triángulos, para que no se vea el hueco
+dl2 = bm.verts.layers.deform.verify()
+capas = list(bm.loops.layers.color)
+cl = bm.loops.layers.color.active or (capas[0] if capas else None)
+bm.verts.ensure_lookup_table()
+cen = sum((v.co for v in bm.verts), Vector()) / max(1, len(bm.verts))
+bordes = [e for e in bm.edges if e.is_boundary]
+ady = {}
+for e in bordes:
+    a_, b_ = e.verts
+    ady.setdefault(a_, []).append(b_); ady.setdefault(b_, []).append(a_)
+vistos = set(); comps = []
+for v0 in list(ady):
+    if v0 in vistos: continue
+    comp = []; pila = [v0]; vistos.add(v0)
+    while pila:
+        x = pila.pop(); comp.append(x)
+        for y in ady[x]:
+            if y not in vistos: vistos.add(y); pila.append(y)
+    comps.append(comp)
+print("bordes abiertos:", len(comps), [len(c) for c in comps])
+for comp in comps:
+    if len(comp) < 6: continue
+    c = sum((v.co for v in comp), Vector()) / len(comp)
+    nv = bm.verts.new(c)
+    acc = {}
+    for v in comp:
+        for g, w in v[dl2].items(): acc[g] = acc.get(g, 0.0) + w / len(comp)
+    for g, w in acc.items(): nv[dl2][g] = w
+    col = None
+    if cl is not None:
+        cs = [v.link_loops[0][cl] for v in comp if v.link_loops]
+        if cs: col = [sum(q[k] for q in cs) / len(cs) for k in range(4)]
+    out = (c - cen).normalized()
+    ids = set(comp)
+    for e in bordes:
+        if e.verts[0] in ids:
+            try:
+                f = bm.faces.new((e.verts[0], e.verts[1], nv))
+            except ValueError:
+                continue
+            f.normal_update()
+            if f.normal.dot(out) < 0: f.normal_flip()
+            if col is not None:
+                for lp in f.loops: lp[cl] = col
 bm.to_mesh(mesh.data); bm.free()
 nombre_col = mesh.data.color_attributes.active_color.name if mesh.data.color_attributes else "Color"
 print("atributo de color", nombre_col)
@@ -188,6 +250,8 @@ pose(spine_01=(25, 0, 0), spine_02=(15, 0, 0), upperarm_l=(0, 0, -60), upperarm_
 foto("2_brazos_f"); foto("2_brazos_l", True)
 pose(upperarm_l=(0, 0, -65), upperarm_r=(0, 0, 65), thigh_l=(25, 0, 0), thigh_r=(-25, 0, 0))
 foto("4_camina_f"); foto("4_camina_l", True)
+pose(upperarm_r=(-55, 0, 65), lowerarm_r=(0, 0, 85), upperarm_l=(0, 0, -65), spine_01=(15, 0, 0))
+foto("5_martilla_f"); foto("5_martilla_l", True)
 pose()
 
 # ---------- exportar ----------

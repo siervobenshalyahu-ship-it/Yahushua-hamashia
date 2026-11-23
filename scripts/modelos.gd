@@ -280,7 +280,9 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 					var mih := MeshInstance3D.new()
 					mih.mesh = (mh as MeshInstance3D).mesh
 					var mp := _mat_pelo()
-					if rol != "Yosef" and rol != "Edomita":
+					if rol == "Yosef":
+						mp.albedo_color = Color(0.62, 0.6, 0.57)   # canoso: Yosef es un hombre mayor
+					elif rol != "Edomita":
 						mp.albedo_color = Color(0.2, 0.11, 0.06)
 					mih.material_override = mp
 					_adjuntar(skel, "Head", mih, Transform3D.IDENTITY)

@@ -39,11 +39,11 @@ static func hablar(host: Node, id: String, hebreo: String, quien: String, largo_
 	var vel := 0.85
 	match quien:
 		"Miriam", "Aldeana", "Anciana", "Mujer":
-			tono = 1.32
-			vel = 0.88
-		"Niño", "Niña", "Nino", "Nina":
 			tono = 1.7
-			vel = 0.95
+			vel = 0.9
+		"Niño", "Niña", "Nino", "Nina":
+			tono = 1.95
+			vel = 1.0
 		"Gavriel", "Mensajero de Elohim":
 			tono = 0.8
 			vel = 0.75
@@ -52,7 +52,23 @@ static func hablar(host: Node, id: String, hebreo: String, quien: String, largo_
 			vel = 0.85
 		_:
 			tono = 1.0   # narrador y demás: voz neutra
-	DisplayServer.tts_speak(hebreo, voces[0], 100, tono, vel, 0, true)
+	var voz_id: String = voces[0]
+	var mujer: bool = quien in ["Miriam", "Aldeana", "Anciana", "Mujer", "Niña", "Nina"]
+	if voces.size() > 1:
+		# Si el teléfono ofrece varias voces hebreas, se prefiere la que dice ser femenina para ellas y masculina para ellos
+		var todas: Array = DisplayServer.tts_get_voices()
+		for v in todas:
+			var nom: String = (str(v.get("name", "")) + " " + str(v.get("id", ""))).to_lower()
+			var lang: String = str(v.get("language", "")).to_lower()
+			if not (lang.begins_with("he") or lang.begins_with("iw")):
+				continue
+			if mujer and ("female" in nom or "fem" in nom or "woman" in nom or "mujer" in nom):
+				voz_id = str(v["id"])
+				break
+			elif not mujer and ("male" in nom and not "female" in nom):
+				voz_id = str(v["id"])
+				break
+	DisplayServer.tts_speak(hebreo, voz_id, 100, tono, vel, 0, true)
 	return estimado
 
 
