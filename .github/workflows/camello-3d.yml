@@ -8,6 +8,8 @@ on:
         default: camello.glb
       alto:
         default: "2.2"
+      resolucion:
+        default: "192"
 permissions:
   contents: write
 jobs:
@@ -28,7 +30,7 @@ jobs:
           pip install setuptools wheel scikit-build-core pybind11 ninja
           pip install --no-build-isolation git+https://github.com/tatsy/torchmcubes.git
       - name: Convertir
-        run: python tools/camello3d/convertir.py "${{ inputs.imagen }}" "${{ inputs.salida }}" "${{ inputs.alto }}"
+        run: python tools/camello3d/convertir.py "${{ inputs.imagen }}" "${{ inputs.salida }}" "${{ inputs.alto }}" "${{ inputs.resolucion }}"
       - name: Publicar
         run: |
           ls -la *.glb recorte_*.png

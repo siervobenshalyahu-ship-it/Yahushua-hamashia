@@ -9,6 +9,7 @@ torch.set_num_threads(4)
 ENTRADA = sys.argv[1] if len(sys.argv) > 1 else "tools/camello3d/camello_ref.png"
 SALIDA = sys.argv[2] if len(sys.argv) > 2 else "camello.glb"
 ALTO = float(sys.argv[3]) if len(sys.argv) > 3 else 2.2
+RES = int(sys.argv[4]) if len(sys.argv) > 4 else 192
 img = Image.open(ENTRADA).convert("RGB")
 sesion = rembg.new_session()
 img = remove_background(img, sesion)
@@ -22,8 +23,11 @@ model.renderer.set_chunk_size(4096)
 model.to("cpu")
 with torch.no_grad():
     codes = model([img], device="cpu")
-mesh = model.extract_mesh(codes, True, resolution=192)[0]
+mesh = model.extract_mesh(codes, True, resolution=RES)[0]
 print("caras:", len(mesh.faces))
+import trimesh
+if RES > 192:
+    trimesh.smoothing.filter_taubin(mesh, lamb=0.5, nu=-0.53, iterations=12)   # quita el rayado de la malla
 import trimesh
 mesh.apply_transform(trimesh.transformations.rotation_matrix(-np.pi / 2, [1, 0, 0]))
 mesh.apply_transform(trimesh.transformations.rotation_matrix(np.pi / 2, [0, 1, 0]))
