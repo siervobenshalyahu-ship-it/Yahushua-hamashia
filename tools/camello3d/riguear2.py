@@ -144,7 +144,7 @@ print("corte cuello z", zc, "corte muñeca |x|", xm)
 # quitar de la malla de la imagen: de cuello para arriba y de las muñecas hacia afuera
 bm = bmesh.new(); bm.from_mesh(mesh.data)
 zcorte = zc - 0.10
-borrar = [v for v in bm.verts if (v.co.z > zcorte and abs(v.co.x) < 0.26) or abs(v.co.x) > xm]
+borrar = [v for v in bm.verts if (v.co.z > zcorte and abs(v.co.x) < 0.11) or (v.co.z > zc + 0.09 and abs(v.co.x) < 0.30) or abs(v.co.x) > xm]
 bmesh.ops.delete(bm, geom=borrar, context="VERTS")
 # tapar los bordes abiertos (cuello y muñecas) con un abanico de triángulos, para que no se vea el hueco
 dl2 = bm.verts.layers.deform.verify()
