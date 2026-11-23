@@ -48,7 +48,7 @@ static func hablar(host: Node, id: String, hebreo: String, quien: String, largo_
 			tono = 0.8
 			vel = 0.75
 		"Yosef", "Posadero", "Pastor", "Aldeano", "Perush", "Soldado", "Edomita":
-			tono = 0.82
+			tono = 0.7
 			vel = 0.85
 		_:
 			tono = 1.0   # narrador y demás: voz neutra

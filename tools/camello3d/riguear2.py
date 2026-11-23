@@ -141,6 +141,28 @@ hb = arm.data.bones
 zc = (arm.matrix_world @ hb["neck_01"].head_local).z - 0.03
 xm = abs((arm.matrix_world @ hb["hand_l"].head_local).x) - 0.01
 print("corte cuello z", zc, "corte muñeca |x|", xm)
+# cerrar el cuello: estrechar el cuello de la imagen hasta el grosor del cuello de Quaternius (si no, queda una grieta)
+def radio_y_centro(vs):
+    cx = sum(v[0] for v in vs) / len(vs); cy = sum(v[1] for v in vs) / len(vs)
+    return max(((v[0] - cx) ** 2 + (v[1] - cy) ** 2) ** 0.5 for v in vs), cx, cy
+nq = [tuple(v.co) for v in cuerpo.data.vertices if abs(v.co.x) < 0.25 and zc - 0.02 < v.co.z < zc + 0.10]
+ni = [tuple(v.co) for v in mesh.data.vertices if abs(v.co.x) < 0.25 and zc - 0.04 < v.co.z <= zc]
+if nq and ni:
+    rq, cqx, cqy = radio_y_centro(nq)
+    ri, cix, ciy = radio_y_centro(ni)
+    sc_n = min(1.0, rq / max(ri, 1e-4))
+    print("cuello: radio Quaternius", rq, "radio imagen", ri, "factor", sc_n)
+    banda = 0.12
+    for v in mesh.data.vertices:
+        if v.co.z > zc - banda and abs(v.co.x) < 0.4:
+            t = min(1.0, (v.co.z - (zc - banda)) / banda)
+            dx = v.co.x - cix; dy = v.co.y - ciy
+            r = (dx * dx + dy * dy) ** 0.5
+            fade = max(0.0, min(1.0, 1.0 - (r - ri * 1.1) / 0.15))   # solo el cuello y el cuello de la túnica
+            f = 1.0 + (sc_n - 1.0) * t * t * fade
+            v.co.x = cqx + (v.co.x - cix) * f + (cix - cix)
+            v.co.y = cqy + (v.co.y - ciy) * f
+    mesh.data.update()
 # quitar de la malla de la imagen: de cuello para arriba y de las muñecas hacia afuera
 bm = bmesh.new(); bm.from_mesh(mesh.data)
 zcorte = zc - 0.10
@@ -207,7 +229,6 @@ for v in bm.verts:
     if not d: borrar.append(v); continue
     g = nombres[max(d.keys(), key=lambda k: d[k])]
     if not (g in ("Head", "neck_01") or es_mano(g)): borrar.append(v)
-    elif g == "neck_01" and v.co.z < zc: borrar.append(v)
 bmesh.ops.delete(bm, geom=borrar, context="VERTS")
 bm.to_mesh(cuerpo.data); bm.free()
 print("vértices de Quaternius que se conservan:", len(cuerpo.data.vertices))
@@ -261,6 +282,12 @@ pose(upperarm_l=(0, 0, -65), upperarm_r=(0, 0, 65), thigh_l=(25, 0, 0), thigh_r=
 foto("4_camina_f"); foto("4_camina_l", True)
 pose(upperarm_r=(-55, 0, 65), lowerarm_r=(0, 0, 85), upperarm_l=(0, 0, -65), spine_01=(15, 0, 0))
 foto("5_martilla_f"); foto("5_martilla_l", True)
+pose(upperarm_r=(0, 70, 0), lowerarm_r=(0, 0, 80))
+foto("5_a_f"); foto("5_a_l", True)
+pose(upperarm_r=(0, -70, 0), lowerarm_r=(0, 0, 80))
+foto("5_b_f"); foto("5_b_l", True)
+pose(upperarm_r=(70, 0, 0), lowerarm_r=(0, 0, 80))
+foto("5_c_f"); foto("5_c_l", True)
 pose()
 
 # ---------- exportar ----------
