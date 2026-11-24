@@ -13,6 +13,7 @@ var t := randf() * 10.0
 var comer := 0.0
 var proximo_comer := randf_range(2.0, 6.0)
 var cargado := false
+var raiz_modelo: Node3D
 
 
 static func crear(n: int) -> Burro3D:
@@ -25,8 +26,14 @@ static func crear(n: int) -> Burro3D:
 	b.skel = raiz.find_child("Skeleton3D", true, false) as Skeleton3D
 	if b.skel == null:
 		return null
-	b._preparar(raiz as Node3D)
+	b.raiz_modelo = raiz as Node3D
 	return b
+
+
+func _ready() -> void:
+	# Los ejes se calculan ya dentro del árbol (fuera de él las transformaciones globales salen mal y el burro se contorsiona)
+	if skel != null and raiz_modelo != null:
+		_preparar(raiz_modelo)
 
 
 func _preparar(raiz: Node3D) -> void:
@@ -50,7 +57,7 @@ func _giro(nombre: String, eje: String, ang: float) -> void:
 
 
 func _process(d: float) -> void:
-	if skel == null:
+	if skel == null or ejes.is_empty():
 		return
 	t += d
 	var resp: float = sin(t * 1.6) * 0.012
