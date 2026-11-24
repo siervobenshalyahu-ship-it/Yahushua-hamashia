@@ -1,0 +1,33 @@
+name: Clonar voz (XTTS)
+on:
+  workflow_dispatch:
+    inputs:
+      voz:
+        default: mujer1
+permissions:
+  contents: write
+jobs:
+  clonar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Instalar
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
+          pip install torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install "numpy<2" "transformers==4.40.2" coqui-tts
+      - name: Clonar
+        env:
+          COQUI_TOS_AGREED: "1"
+        run: python tools/voces/clonar.py "${{ inputs.voz }}"
+      - name: Subir
+        run: |
+          gh release view camello-3d >/dev/null 2>&1 || gh release create camello-3d --prerelease --title "Camello 3D" --notes "Salidas"
+          for f in salida_voces/*.ogg; do cp "$f" "${{ inputs.voz }}__$(basename $f)"; done
+          gh release upload camello-3d ${{ inputs.voz }}__*.ogg --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

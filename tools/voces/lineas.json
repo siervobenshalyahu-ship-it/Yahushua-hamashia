@@ -1,0 +1,38 @@
+[
+ {
+  "id": "nino_1",
+  "voz": "nino1",
+  "lat": "¡Yosef! ¡Yosef!",
+  "es": "¡Yosef! ¡Yosef!"
+ },
+ {
+  "id": "nino_2",
+  "voz": "nino1",
+  "lat": "Miriam be'ya l'malala imakh. Metsapya lakh b'bet avuha.",
+  "es": "Miriam quiere hablar contigo. Te espera en la casa de su padre."
+ },
+ {
+  "id": "miriam_1",
+  "voz": "mujer1",
+  "lat": "Shlama alakh, Yosef. Ait li milta lemimar lakh.",
+  "es": "La paz sea contigo, Yosef. Tengo algo que decirte."
+ },
+ {
+  "id": "miriam_2",
+  "voz": "mujer1",
+  "lat": "Ata luti Gavriel, malaja d'Elaha.",
+  "es": "Gavriel, el mensajero de Elohim, vino a mí."
+ },
+ {
+  "id": "miriam_3",
+  "voz": "mujer1",
+  "lat": "Amar li: tiladin bra, vetikrin shmeh Yahushua.",
+  "es": "Me dijo: darás a luz un hijo y lo llamarás Yahushua."
+ },
+ {
+  "id": "b_miriam_1",
+  "voz": "mujer1",
+  "lat": "Ayefa ana, Yosef. Yomei d'yaldata qarivin.",
+  "es": "Estoy cansada, Yosef. Se acercan los días de dar a luz."
+ }
+]
