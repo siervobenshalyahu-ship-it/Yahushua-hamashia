@@ -1,0 +1,44 @@
+name: Separar voz y música
+on:
+  workflow_dispatch:
+    inputs:
+      audio:
+        default: tools/voces/mujer1_src.mp4
+      nombre:
+        default: mujer1
+permissions:
+  contents: write
+jobs:
+  separar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Instalar
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install "numpy<2" demucs==4.0.1 soundfile
+      - name: Separar
+        run: |
+          ffmpeg -y -i "${{ inputs.audio }}" -vn -ac 2 -ar 44100 entrada.wav
+          python -m demucs --two-stems=vocals -n htdemucs -o sep entrada.wav
+          ffmpeg -y -i sep/htdemucs/entrada/vocals.wav -ac 1 -ar 22050 -b:a 96k "${{ inputs.nombre }}_voz.mp3"
+          ffmpeg -y -i sep/htdemucs/entrada/no_vocals.wav -ac 2 -ar 44100 -b:a 128k "${{ inputs.nombre }}_musica.mp3"
+          ffmpeg -y -i sep/htdemucs/entrada/vocals.wav -ac 1 -ar 16000 "${{ inputs.nombre }}_voz16k.wav"
+          python - <<'PY'
+          import soundfile as sf, numpy as np
+          x, sr = sf.read("${{ inputs.nombre }}_voz16k.wav")
+          n = len(x) // sr
+          e = [float(np.sqrt(np.mean(x[i*sr:(i+1)*sr] ** 2))) for i in range(n)]
+          print("ENERGIA_POR_SEGUNDO", [round(v, 3) for v in e])
+          PY
+      - name: Subir
+        run: |
+          gh release view camello-3d >/dev/null 2>&1 || gh release create camello-3d --prerelease --title "Camello 3D" --notes "Salidas"
+          gh release upload camello-3d "${{ inputs.nombre }}_voz.mp3" "${{ inputs.nombre }}_musica.mp3" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
