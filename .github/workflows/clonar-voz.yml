@@ -19,7 +19,7 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng
           pip install torch==2.1.2 torchaudio==2.1.2 --index-url https://download.pytorch.org/whl/cpu
-          pip install "numpy<2" "transformers==4.40.2" coqui-tts
+          pip install TTS==0.22.0 "transformers==4.37.2"
       - name: Clonar
         env:
           COQUI_TOS_AGREED: "1"
