@@ -236,7 +236,7 @@ func reproducir() -> void:
 		var pa: Node3D = _p("Aldeano", CAMPO + Vector3(-1.8 + float(k) * 1.8, 0, 1.6), 30 + k, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], CAMPO)
 		pastores.append(pa)
 	for k in 8:
-		_poner(Animales.oveja(k % 3 == 2), CAMPO + Vector3(-7.0 + float(k) * 1.9, 0, -5.5 + float(k % 2) * 1.6), 40.0 * float(k))
+		_poner(Animales.carnero() if k == 5 else Animales.oveja(k % 3 == 2), CAMPO + Vector3(-7.0 + float(k) * 1.9, 0, -5.5 + float(k % 2) * 1.6), 40.0 * float(k))
 	for k in 3:
 		_cayado(CAMPO + Vector3(-2.4 + float(k) * 1.8, 0, 2.4))
 	_camara_a(CAMPO + Vector3(0, 1.8, 7.5), CAMPO + Vector3(0, 1.4, -2.0), 0.1)

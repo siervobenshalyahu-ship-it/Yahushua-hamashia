@@ -17,8 +17,13 @@ var raiz_modelo: Node3D
 
 
 static func crear(n: int) -> Burro3D:
+	return crear_ruta("res://assets/burros/burro%d.glb" % n)
+
+
+## Cualquier cuadrúpedo riggeado con riguear_burro.py (burro, buey, oveja, carnero).
+static func crear_ruta(ruta: String) -> Burro3D:
 	var b := Burro3D.new()
-	var ps: PackedScene = load("res://assets/burros/burro%d.glb" % n) as PackedScene
+	var ps: PackedScene = load(ruta) as PackedScene
 	if ps == null:
 		return null
 	var raiz: Node = ps.instantiate()

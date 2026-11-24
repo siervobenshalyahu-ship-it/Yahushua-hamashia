@@ -156,11 +156,35 @@ static func burro(carga: bool = false) -> Node3D:
 
 
 static func buey() -> Node3D:
+	var b3 := Burro3D.crear_ruta("res://assets/animales/buey.glb")
+	if b3 != null:
+		return b3
+	return _buey_simple()
+
+
+static func _buey_simple() -> Node3D:
 	return _cuad({"col": Color(0.42, 0.28, 0.18), "claro": Color(0.62, 0.5, 0.38), "oscuro": Color(0.12, 0.09, 0.07),
 		"r": 0.42, "l": 0.9, "ap": 0.55, "pr": 0.085, "cuello": 0.4, "hw": 0.17, "hh": 0.18, "hl": 0.4, "cuernos": true})
 
 
 static func oveja(cordero: bool = false) -> Node3D:
+	var b3 := Burro3D.crear_ruta("res://assets/animales/oveja.glb")
+	if b3 != null:
+		b3.scale = Vector3.ONE * (0.55 if cordero else 0.9)
+		b3.vel_paso = 9.0
+		return b3
+	return _oveja_simple(cordero)
+
+
+static func carnero() -> Node3D:
+	var b3 := Burro3D.crear_ruta("res://assets/animales/carnero.glb")
+	if b3 != null:
+		b3.scale = Vector3.ONE * 0.95
+		return b3
+	return _oveja_simple(false)
+
+
+static func _oveja_simple(cordero: bool = false) -> Node3D:
 	var raiz := Node3D.new()
 	var lana := Color(0.92, 0.9, 0.82) if not cordero else Color(0.96, 0.95, 0.9)
 	var osc := Color(0.2, 0.15, 0.12)
