@@ -340,7 +340,10 @@ func _revisar_retenes() -> void:
 			nombres.append(str(o[0]))
 		var i: int = await ui.preguntar(str(d["titulo"]), str(d["texto"]), nombres, true)
 		var libre: bool = bool(ops[i][1])
-		await ui.preguntar(str(d["titulo"]), str(ops[i][2]), ["Continuar"], true)
+		if libre:
+			await ui.preguntar(str(d["titulo"]), str(ops[i][2]), ["Continuar"], true)
+		else:
+			await _escena_castigo(re, str(ops[i][2]))
 		if libre:
 			re["libre"] = true
 			var b: Node = re["bloqueo"]
@@ -348,7 +351,6 @@ func _revisar_retenes() -> void:
 				b.queue_free()
 			Encuentros.apartar(re)
 		else:
-			await ui.fundir(1.0, 0.6)
 			jugador.global_position = mundo.spawn
 			jugador.velocity = Vector3.ZERO
 			await get_tree().create_timer(0.6).timeout
@@ -417,3 +419,62 @@ func _beit_lejem() -> void:
 	await escena.reproducir()
 	escena.queue_free()
 	await ui.fundir(0.0, 0.3)
+
+
+## Escena del castigo: la cámara se aparta de Yosef, los guardias actúan y él recibe el castigo antes de volver a la plaza.
+func _escena_castigo(re: Dictionary, texto: String) -> void:
+	var p: Vector3 = re["pos"]
+	var m: Vector3 = re["mira"]
+	var lat := Vector3(-m.z, 0, m.x)
+	var d: Dictionary = re["datos"]
+	var roles: Array = d["rol"]
+	var violento := false
+	for r in roles:
+		if str(r) == "Edomita" or str(r) == "Soldado":
+			violento = true
+	jugador.escena = true
+	jugador.velocity = Vector3.ZERO
+	jugador.global_position = p + m * 1.9
+	jugador.cuerpo.rotation.y = atan2(m.x, m.z)
+	Modelos.anim(jugador.modelo, ["Idle", "Idle_Loop"], 0.1)
+	var cam := Camera3D.new()
+	cam.far = 400.0
+	cam.fov = 60.0
+	mundo.add_child(cam)
+	cam.global_position = p + m * 4.2 + lat * 3.2 + Vector3(0, 1.9, 0)
+	cam.look_at(p + m * 0.8 + Vector3(0, 1.1, 0), Vector3.UP)
+	cam.make_current()
+	var k := 0
+	for n in re["nodos"]:
+		if not is_instance_valid(n):
+			continue
+		var rol: String = str(roles[k]) if k < roles.size() else ""
+		if rol == "Perush":
+			Modelos.anim(n, ["Interact", "Idle_Talking_Loop"], 0.2)
+		else:
+			Modelos.anim(n, ["Punch_Cross", "Punch_Jab", "Sword_Attack"], 0.15)
+		k += 1
+	await get_tree().create_timer(0.9).timeout
+	if violento:
+		Modelos.anim(jugador.modelo, ["Hit_Chest"], 0.05)
+		var tw := create_tween()
+		for q in 8:
+			tw.tween_property(cam, "h_offset", (0.12 if q % 2 == 0 else -0.12), 0.06)
+		tw.tween_property(cam, "h_offset", 0.0, 0.06)
+		await get_tree().create_timer(1.3).timeout
+		Modelos.anim(jugador.modelo, ["Hit_Head", "Hit_Chest"], 0.05)
+		await get_tree().create_timer(1.2).timeout
+	else:
+		Modelos.anim(jugador.modelo, ["Crouch_Idle_Loop", "Idle_Loop"], 0.4)
+		await get_tree().create_timer(1.6).timeout
+	Modelos.anim(jugador.modelo, ["Crouch_Idle_Loop", "Idle_Loop"], 0.3)
+	await ui.preguntar(str(d["titulo"]), texto, ["Continuar"], true)
+	await ui.fundir(1.0, 0.6)
+	for n in re["nodos"]:
+		if is_instance_valid(n):
+			Modelos.anim(n, ["Idle", "Idle_Loop"], 0.0)
+	cam.queue_free()
+	jugador.camara.make_current()
+	jugador.escena = false
+	Modelos.anim(jugador.modelo, ["Idle", "Idle_Loop"], 0.0)
+	await get_tree().create_timer(0.2).timeout

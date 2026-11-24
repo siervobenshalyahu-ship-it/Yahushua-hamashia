@@ -13,6 +13,7 @@ var salto_pedido := false
 var yaw := 0.0
 var pitch := -0.28
 var control := false
+var escena := false  ## true durante una escena animada: el cuerpo no se anima solo
 var trepando := false
 var enfriar := 0.0
 var seguro := Vector3.ZERO
@@ -143,7 +144,7 @@ func seguro_actualizar(delta: float) -> void:
 
 
 func _animar_cuerpo(rapidez: float, suelo: bool) -> void:
-	if modelo == null:
+	if modelo == null or escena:
 		return
 	if not suelo:
 		if velocity.y < -1.0:
