@@ -78,8 +78,18 @@ func construir() -> void:
 		pivote_yosef.add_child(yosef)
 	martillo = Modelos.hacer_martillo()
 	add_child(martillo)
-	_pose_martillo(false)
+	martillo.position = Vector3(0.6, 1.07, -1.0)
+	martillo.rotation = Vector3(deg_to_rad(-90.0), 0.0, deg_to_rad(90.0))
 	Modelos.anim(yosef, ["Sitting_Idle", "Sitting_Idle_Loop"], 0.0)
+	_cruzar_brazos()
+
+
+## Yosef sentado frente a la mesa, brazos cruzados y cabeza agachada (meditando).
+func _cruzar_brazos() -> void:
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(yosef):
+		Modelos.pose_brazos_cruzados(yosef)
 
 
 ## Posiciones del martillo: arriba (listo para golpear) o abajo (con la cabeza sobre el clavo).
@@ -115,9 +125,9 @@ func reproducir() -> void:
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Taller de Yosef · Najjara")
 	await _esperar(1.0)
-	await _martillar(3.4)
+	await _esperar(3.4)
 	_camara_a(Vector3(2.4, 1.6, 3.4), Vector3(0.4, 1.1, 0.0), 2.5)
-	await _martillar(1.7)
+	await _esperar(1.7)
 	# Entra corriendo un niño
 	nino = Modelos.persona("Nino", 7)
 	if nino != null:
@@ -137,8 +147,6 @@ func reproducir() -> void:
 	deja.tween_property(martillo, "position", Vector3(0.6, 1.07, -1.0), 0.6)
 	deja.tween_property(martillo, "rotation", Vector3(deg_to_rad(-90.0), 0.0, deg_to_rad(90.0)), 0.6)
 	await deja.finished
-	if ik != null:
-		ik.stop()
 	Modelos.anim(yosef, ["Sitting_Exit", "Idle"], 0.1)
 	await _esperar(1.2)
 	Modelos.anim(yosef, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.2)

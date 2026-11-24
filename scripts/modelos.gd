@@ -141,6 +141,11 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	if rol == "Aldeano" or rol == "Aldeana":
 		# Cuatro modelos distintos de aldeanos y cuatro de aldeanas, ya vestidos
 		rig_nombre = "%s%d" % [rol.to_lower(), (semilla % 4) + 1]
+	# Mientras no haya imágenes propias, soldados y sacerdotes usan los modelos ya vestidos (nunca el cuerpo base desnudo)
+	if rol == "Soldado":
+		rig_nombre = "edomita"
+	elif rol == "Perush" or rol == "Kohen" or rol == "KohenGadol" or rol == "Levi":
+		rig_nombre = "aldeano%d" % ((semilla % 4) + 1)
 	var rig_ruta := "res://assets/%s_rig.glb" % rig_nombre
 	if ResourceLoader.exists(rig_ruta):
 		var otro: Node3D = cargar(rig_ruta)
@@ -275,8 +280,10 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 			piezas = ["Hair_Long.gltf"]
 		elif rol == "Nino":
 			piezas = ["Hair_SimpleParted.gltf"]
-		elif rol == "Edomita":
+		elif rol == "Edomita" or rol == "Soldado":
 			piezas = ["Hair_Buzzed.gltf", "Hair_Beard.gltf"]
+		elif rol == "Perush" or rol == "Kohen" or rol == "KohenGadol" or rol == "Levi":
+			piezas = ["Hair_SimpleParted.gltf", "Hair_Beard.gltf"]
 		elif rol == "Aldeana":
 			piezas = ["Hair_Long.gltf"]
 		elif rol == "Aldeano":
@@ -831,3 +838,54 @@ static func _arpa_levita(skel: Skeleton3D) -> void:
 		var cu := BoxMesh.new()
 		cu.size = Vector3(0.006, 0.38, 0.006)
 		_adjuntar(skel, "spine_03", _pieza(cu, Color(0.9, 0.88, 0.8)), Transform3D(Basis.IDENTITY, o + Vector3(0.28 + (float(k) - 2.0) * 0.05, -0.2, 0.22)))
+
+
+## Gira un hueso con una rotación en el espacio del esqueleto (los hijos siguen).
+static func _girar_global(skel: Skeleton3D, nombre: String, delta: Basis) -> void:
+	var i: int = skel.find_bone(nombre)
+	if i < 0:
+		return
+	var p: int = skel.get_bone_parent(i)
+	var pb: Basis = skel.get_bone_global_pose(p).basis.orthonormalized() if p >= 0 else Basis.IDENTITY
+	var nb: Basis = delta * skel.get_bone_global_pose(i).basis.orthonormalized()
+	skel.set_bone_pose_rotation(i, (pb.inverse() * nb).get_rotation_quaternion())
+
+
+## Hace que el hueso apunte hacia `dir` (espacio del esqueleto), usando la dirección hacia su hijo.
+static func _apuntar(skel: Skeleton3D, hueso: String, hijo: String, dir: Vector3) -> void:
+	var i: int = skel.find_bone(hueso)
+	var c: int = skel.find_bone(hijo)
+	if i < 0 or c < 0:
+		return
+	var ri: Transform3D = skel.get_bone_global_rest(i)
+	var rc: Transform3D = skel.get_bone_global_rest(c)
+	var v_rest: Vector3 = ri.basis.inverse() * (rc.origin - ri.origin)
+	var ahora: Vector3 = (skel.get_bone_global_pose(i).basis.orthonormalized() * v_rest).normalized()
+	_girar_global(skel, hueso, Basis(Quaternion(ahora, dir.normalized())))
+
+
+## Sentado, con los brazos cruzados sobre el pecho y la cabeza agachada. Congela la animación sentada.
+static func pose_brazos_cruzados(raiz: Node) -> void:
+	if raiz == null:
+		return
+	if raiz.has_meta("anim"):
+		var ap := raiz.get_meta("anim") as AnimationPlayer
+		if ap != null and ap.is_inside_tree():
+			ap.pause()
+	var skel := raiz.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		return
+	_girar_global(skel, "spine_03", Basis(Vector3.RIGHT, 0.16))
+	_girar_global(skel, "neck_01", Basis(Vector3.RIGHT, 0.22))
+	_girar_global(skel, "Head", Basis(Vector3.RIGHT, 0.34))
+	var il: int = skel.find_bone("upperarm_l")
+	if il < 0:
+		return
+	var sx: float = signf(skel.get_bone_global_rest(il).origin.x)
+	if sx == 0.0:
+		sx = 1.0
+	for lado in ["l", "r"]:
+		var s: float = sx if lado == "l" else -sx
+		var z_ant: float = 0.12 if lado == "l" else 0.34
+		_apuntar(skel, "upperarm_" + lado, "lowerarm_" + lado, Vector3(0.1 * s, -0.8, 0.42))
+		_apuntar(skel, "lowerarm_" + lado, "hand_" + lado, Vector3(-s, 0.3, z_ant))

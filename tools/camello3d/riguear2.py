@@ -238,7 +238,9 @@ if nq and ni:
 # quitar de la malla de la imagen: de cuello para arriba y de las muñecas hacia afuera
 bm = bmesh.new(); bm.from_mesh(mesh.data)
 zcorte = zc - 0.10
-borrar = [v for v in bm.verts if (v.co.z > zcorte and abs(v.co.x) < 0.11) or (v.co.z > zc + 0.09 and abs(v.co.x) < 0.30) or abs(v.co.x) > (x_manga if corto else xm)]
+z_pie = (arm.matrix_world @ hb["foot_l"].head_local).z + 0.03
+print("corte de pies z <", z_pie)
+borrar = [v for v in bm.verts if (v.co.z > zcorte and abs(v.co.x) < 0.11) or (v.co.z > zc + 0.09 and abs(v.co.x) < 0.30) or abs(v.co.x) > (x_manga if corto else xm) or v.co.z < z_pie]
 bmesh.ops.delete(bm, geom=borrar, context="VERTS")
 # tapar los bordes abiertos (cuello y muñecas) con un abanico de triángulos, para que no se vea el hueco
 dl2 = bm.verts.layers.deform.verify()
@@ -301,6 +303,7 @@ for v in bm.verts:
     if not d: borrar.append(v); continue
     g = nombres[max(d.keys(), key=lambda k: d[k])]
     ok_ = g in ("Head", "neck_01") or es_mano(g)
+    if g.startswith(("foot_", "ball_")) or (g in ("calf_l", "calf_r") and v.co.z < z_pie + 0.25): ok_ = True   # pies de Quaternius
     if corto and g in ("lowerarm_l", "lowerarm_r") and abs(v.co.x) > x_manga - 0.05: ok_ = True   # antebrazo desnudo
     if not ok_: borrar.append(v)
 bmesh.ops.delete(bm, geom=borrar, context="VERTS")
