@@ -58,7 +58,9 @@ func _giro(nombre: String, eje: String, ang: float) -> void:
 	if not idx.has(nombre):
 		return
 	var e: Vector3 = ejes[nombre][eje]
-	skel.set_bone_pose_rotation(int(idx[nombre]), Quaternion(e, ang))
+	# El giro va sobre la rotación de reposo del hueso (set_bone_pose_rotation es absoluto); sin esto los huesos se voltean y el animal sale torcido
+	var reposo: Quaternion = skel.get_bone_rest(int(idx[nombre])).basis.get_rotation_quaternion()
+	skel.set_bone_pose_rotation(int(idx[nombre]), reposo * Quaternion(e, ang))
 
 
 func _process(d: float) -> void:
