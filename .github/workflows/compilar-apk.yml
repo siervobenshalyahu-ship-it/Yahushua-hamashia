@@ -68,6 +68,7 @@ jobs:
           ls -la build
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true   # la cuota de artefactos se llena; la descarga fija no depende de esto
         with:
           name: yahushua-apk
           path: build/yahushua.apk
