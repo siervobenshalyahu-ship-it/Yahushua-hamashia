@@ -17,7 +17,7 @@ jobs:
       - name: Instalar
         run: |
           pip install "torch==2.8.0" "torchaudio==2.8.0" --index-url https://download.pytorch.org/whl/cpu
-          pip install coqui-tts
+          pip install coqui-tts six
       - name: Preparar muestras
         run: |
           mkdir -p muestras
