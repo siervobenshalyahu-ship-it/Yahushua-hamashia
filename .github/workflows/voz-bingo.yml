@@ -2,7 +2,7 @@ name: Voz del bingo (clonar y generar frases)
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   voz:
     runs-on: ubuntu-latest
@@ -27,7 +27,9 @@ jobs:
           ls -la muestras
       - name: Generar frases
         run: python tools/voz_mama/generar.py muestras salida
-      - uses: actions/upload-artifact@v4
-        with:
-          name: voz-senora
-          path: salida/*.mp3
+      - name: Subir a la release (repo privado)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create voz-bingo --title "Voz del bingo" --notes "Frases generadas" || true
+          gh release upload voz-bingo salida/*.mp3 --clobber
