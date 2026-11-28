@@ -37,12 +37,15 @@ import time
 fragmento = int(os.environ.get("FRAGMENTO", "0"))
 total = int(os.environ.get("TOTAL", "1"))
 claves = ["n33", "regano1", "bingo1"] + [k for k in FRASES if k not in ("n33", "regano1", "bingo1")]
+if os.environ.get("CLAVES"):
+    claves = os.environ["CLAVES"].split(",")
 mios = [k for i, k in enumerate(claves) if i % total == fragmento]
+SEED = int(os.environ.get("SEED", "7"))
 for k in mios:
     t = FRASES[k]
     t0 = time.time()
     w = os.path.join(out, k + ".wav")
-    tts.infer(ref_file=ref, ref_text=ref_texto, gen_text=t, file_wave=w, nfe_step=20, speed=0.95, remove_silence=False, seed=7)
+    tts.infer(ref_file=ref, ref_text=ref_texto, gen_text=t, file_wave=w, nfe_step=20, speed=0.95, remove_silence=False, seed=SEED)
     mp3 = os.path.join(out, k + ".mp3")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af",
                     "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5",
