@@ -6,7 +6,11 @@ permissions:
 jobs:
   voz:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        fragmento: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,10 +29,14 @@ jobs:
           echo "Texto de la referencia:"; cat ref.txt
           ffprobe -v error -show_entries format=duration -of csv=p=0 ref.wav
       - name: Generar frases
+        env:
+          FRAGMENTO: ${{ matrix.fragmento }}
+          TOTAL: "8"
         run: python tools/voz_mama/generar_f5.py ref.wav "$(cat ref.txt)" salida
       - name: Subir a la release (repo privado)
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create voz-bingo-3 --title "Voz del bingo (F5-TTS)" --notes "Frases con F5-TTS" || true
-          gh release upload voz-bingo-3 salida/*.mp3 ref.wav --clobber
+          gh release upload voz-bingo-3 salida/*.mp3 --clobber

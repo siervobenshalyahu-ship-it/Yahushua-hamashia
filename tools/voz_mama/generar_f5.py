@@ -33,12 +33,19 @@ os.makedirs(out, exist_ok=True)
 ckpt = hf_hub_download("jpgallegoar/F5-Spanish", "model_1250000.safetensors")
 vocab = hf_hub_download("jpgallegoar/F5-Spanish", "vocab.txt")
 tts = F5TTS(model="F5TTS_Base", ckpt_file=ckpt, vocab_file=vocab, device="cpu")
-for k, t in FRASES.items():
+import time
+fragmento = int(os.environ.get("FRAGMENTO", "0"))
+total = int(os.environ.get("TOTAL", "1"))
+claves = ["n33", "regano1", "bingo1"] + [k for k in FRASES if k not in ("n33", "regano1", "bingo1")]
+mios = [k for i, k in enumerate(claves) if i % total == fragmento]
+for k in mios:
+    t = FRASES[k]
+    t0 = time.time()
     w = os.path.join(out, k + ".wav")
-    tts.infer(ref_file=ref, ref_text=ref_texto, gen_text=t, file_wave=w, nfe_step=32, speed=0.95, remove_silence=False, seed=7)
+    tts.infer(ref_file=ref, ref_text=ref_texto, gen_text=t, file_wave=w, nfe_step=20, speed=0.95, remove_silence=False, seed=7)
     mp3 = os.path.join(out, k + ".mp3")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af",
                     "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,loudnorm=I=-16:TP=-1.5",
                     "-ar", "24000", "-ac", "1", "-b:a", "48k", mp3], check=True)
     os.remove(w)
-    print(k, t, flush=True)
+    print(k, t, "%.0f s" % (time.time() - t0), flush=True)
