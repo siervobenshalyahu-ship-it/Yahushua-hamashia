@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        fragmento: [0, 1, 2, 3]
+        fragmento: [0, 1]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,9 +31,9 @@ jobs:
       - name: Generar frases
         env:
           FRAGMENTO: ${{ matrix.fragmento }}
-          TOTAL: "4"
-          CLAVES: "n02,n05,n09,n10,n12,n30,n70,n18"
-          SEED: "11"
+          TOTAL: "2"
+          CLAVES: "n30,n70"
+          SEED: "23"
         run: python tools/voz_mama/generar_f5.py ref.wav "$(cat ref.txt)" salida
       - name: Subir a la release (repo privado)
         if: always()
