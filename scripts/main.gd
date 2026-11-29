@@ -36,7 +36,35 @@ func _ready() -> void:
 	capa_mando.add_child(mando)
 	await get_tree().process_frame
 	Musica.iniciar(self)
+	_avisar_instalacion()
 	_bucle()
+
+
+## Primera vez que se abre el juego: avisa a Chamos (IP, país y modelo del teléfono) para contar las instalaciones.
+func _avisar_instalacion() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load("user://instalacion.cfg")
+	if bool(cfg.get_value("estado", "avisada", false)):
+		return
+	var id: String = str(cfg.get_value("estado", "id", ""))
+	if id == "":
+		id = "%d-%d" % [Time.get_unix_time_from_system(), randi()]
+		cfg.set_value("estado", "id", id)
+		cfg.save("user://instalacion.cfg")
+	var http := HTTPRequest.new()
+	http.timeout = 15.0
+	add_child(http)
+	var modelo: String = OS.get_model_name()
+	if modelo == "GenericDevice":
+		modelo = ""
+	var ua: String = "Mozilla/5.0 (Linux; Android %s; %s) YahushuaHaMashiaj/1.0" % [OS.get_version(), modelo]
+	var cuerpo: String = JSON.stringify({"t": "instalacion", "a": "yahushua", "id": id, "v": "1.0", "m": modelo, "p": "app"})
+	http.request("https://chamos-push.siervodeyhwh57.workers.dev/e", ["content-type: text/plain", "User-Agent: " + ua], HTTPClient.METHOD_POST, cuerpo)
+	var res: Array = await http.request_completed
+	if int(res[0]) == HTTPRequest.RESULT_SUCCESS and int(res[1]) == 200:
+		cfg.set_value("estado", "avisada", true)
+		cfg.save("user://instalacion.cfg")
+	http.queue_free()
 
 
 func _bucle() -> void:
