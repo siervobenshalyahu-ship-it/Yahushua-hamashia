@@ -37,6 +37,9 @@ const LINEAS := {
 	"b_malaj_3": {"q": "Mensajero de Elohim", "idioma": "Arameo", "he": "ודא לכון אתא: תשכחון עולימא מכרך בתכריכין ושכיב באבוסא.", "lat": "Vede lejon ata: tishkejun ulema mejrak bitjrijin veshajiv b'evusa.", "es": "Esta es la señal: hallarán un niño envuelto en pañales y acostado en un pesebre."},
 	"b_malaj_4": {"q": "Mensajero de Elohim", "idioma": "Arameo", "he": "שבחא לאלהא במרומא, ועל ארעא שלמא.", "lat": "Shvaja l'Elaha b'marom, ve'al ar'a shlama.", "es": "Gloria a Elohim en lo alto, y en la tierra paz."},
 	"b_ro_1": {"q": "Pastor", "idioma": "Arameo", "he": "נזל לבית לחם ונחזא מלתא הדא.", "lat": "Nizal l'Bet Lejem venejze milta hada.", "es": "Vayamos a Beit Lejem y veamos esto."},
+	"b_ro_lobo1": {"q": "Pastor", "idioma": "Arameo", "he": "דיבי! דיבי! אגנו על ענא!", "lat": "¡Divei! ¡Divei! ¡Aginu al ana!", "es": "¡Lobos! ¡Lobos! ¡Defiendan el rebaño!"},
+	"b_ro_lobo2": {"q": "Pastor", "idioma": "Arameo", "he": "שבחא לאלהא, ענא שלמין.", "lat": "Shvaja l'Elaha, ana shlemin.", "es": "Gloria a Elohim, el rebaño está a salvo."},
+	"b_ro_corre": {"q": "Pastor", "idioma": "Arameo", "he": "רהטו! נזל לבית לחם!", "lat": "¡Ruhatu! ¡Nizal l'Bet Lejem!", "es": "¡Corran! ¡Vamos a Beit Lejem!"},
 	"b_narr_3": {"q": "Narrador", "idioma": "Arameo", "he": "ומרים נטרת כל מלין אלין ומהרהרא בלבה.", "lat": "U-Miriam netrat kol milin illen u-meharhara b'libah.", "es": "Y Miriam guardaba todas estas palabras, meditándolas en su corazón."},
 }
 

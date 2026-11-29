@@ -10,6 +10,8 @@ var palanca_pos := Vector2.ZERO
 var mirar_id := -1
 var correr_id := -1
 var salto_id := -1
+var ataque_id := -1
+var ataque_visible := false
 
 
 func _ready() -> void:
@@ -20,6 +22,11 @@ func _ready() -> void:
 func _centro_salto() -> Vector2:
 	var s: Vector2 = get_viewport_rect().size
 	return Vector2(s.x - 150.0, s.y - 170.0)
+
+
+func _centro_ataque() -> Vector2:
+	var s: Vector2 = get_viewport_rect().size
+	return Vector2(s.x - 330.0, s.y - 270.0)
 
 
 func _centro_correr() -> Vector2:
@@ -33,7 +40,10 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:
 		var t := ev as InputEventScreenTouch
 		if t.pressed:
-			if t.position.distance_to(_centro_salto()) < 95.0:
+			if ataque_visible and t.position.distance_to(_centro_ataque()) < 80.0:
+				ataque_id = t.index
+				jugador.ataque_pedido = true
+			elif t.position.distance_to(_centro_salto()) < 95.0:
 				salto_id = t.index
 				jugador.salto_pedido = true
 			elif t.position.distance_to(_centro_correr()) < 75.0:
@@ -56,6 +66,8 @@ func _input(ev: InputEvent) -> void:
 				jugador.correr = false
 			elif t.index == salto_id:
 				salto_id = -1
+			elif t.index == ataque_id:
+				ataque_id = -1
 		queue_redraw()
 	elif ev is InputEventScreenDrag:
 		var d := ev as InputEventScreenDrag
@@ -75,6 +87,7 @@ func soltar() -> void:
 	mirar_id = -1
 	correr_id = -1
 	salto_id = -1
+	ataque_id = -1
 	if jugador != null:
 		jugador.move_input = Vector2.ZERO
 		jugador.correr = false
@@ -98,6 +111,10 @@ func _draw() -> void:
 	draw_arc(_centro_salto(), 85.0, 0.0, TAU, 40, borde, 3.0)
 	draw_circle(_centro_correr(), 62.0, Color(0.3, 0.6, 0.9, 0.3 if correr_id < 0 else 0.55))
 	draw_arc(_centro_correr(), 62.0, 0.0, TAU, 40, borde, 3.0)
+	if ataque_visible:
+		draw_circle(_centro_ataque(), 68.0, Color(0.85, 0.2, 0.15, 0.3 if ataque_id < 0 else 0.6))
+		draw_arc(_centro_ataque(), 68.0, 0.0, TAU, 40, borde, 3.0)
+		draw_string(ThemeDB.fallback_font, _centro_ataque() + Vector2(-45, 8), "GOLPE", HORIZONTAL_ALIGNMENT_CENTER, 90.0, 22, Color(1, 1, 1, 0.95))
 	var f: Font = ThemeDB.fallback_font
 	draw_string(f, _centro_salto() + Vector2(-50, 9), "SALTAR", HORIZONTAL_ALIGNMENT_CENTER, 100.0, 24, Color(1, 1, 1, 0.9))
 	draw_string(f, _centro_correr() + Vector2(-40, 8), "CORRER", HORIZONTAL_ALIGNMENT_CENTER, 80.0, 20, Color(1, 1, 1, 0.9))

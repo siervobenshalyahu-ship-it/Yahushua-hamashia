@@ -128,8 +128,9 @@ static func _cuad(c: Dictionary) -> Node3D:
 			oj.position = Vector3(float(sx3) * hw * 0.55, hh * 0.8, hl * 0.1)
 			oj.rotation_degrees.z = float(sx3) * 18.0
 			inc.add_child(oj)
-			_entre(oj, Vector3.ZERO, Vector3(0, 0.3, 0), 0.04, 0.012, col)
-			_entre(oj, Vector3(0, 0.03, 0), Vector3(0, 0.26, 0.0), 0.02, 0.006, osc)
+			var ko: float = float(c.get("oreja", 1.0))
+			_entre(oj, Vector3.ZERO, Vector3(0, 0.3 * ko, 0), 0.04, 0.012, col)
+			_entre(oj, Vector3(0, 0.03, 0), Vector3(0, 0.26 * ko, 0.0), 0.02, 0.006, osc)
 	# Cola
 	var cola := Node3D.new()
 	cola.name = "Cola"
@@ -152,6 +153,27 @@ static func burro(carga: bool = false) -> Node3D:
 		_parte(n, BoxMesh.new(), Color(0.85, 0.7, 0.3), Vector3(0, yc + 0.245, 0.0), Vector3.ZERO, Vector3(0.62, 0.052, 0.12))
 		for sx in [-1.0, 1.0]:
 			_parte(n, _capsula(0.1, 0.4), Color(0.55, 0.42, 0.27), Vector3(float(sx) * 0.34, yc + 0.02, 0.08), Vector3(90, 0, 0))
+	return n
+
+
+## Lobo gris de la noche: cuerpo delgado, orejas cortas y ojos que brillan en la oscuridad.
+static func lobo() -> Node3D:
+	var n: Node3D = _cuad({"col": Color(0.34, 0.33, 0.32), "claro": Color(0.55, 0.53, 0.5), "oscuro": Color(0.08, 0.07, 0.07),
+		"r": 0.2, "l": 0.8, "ap": 0.5, "pr": 0.04, "cuello": 0.3, "hw": 0.085, "hh": 0.1, "hl": 0.34, "oreja": 0.4})
+	var cab: Node = n.find_child("Cabeza", true, false)
+	if cab != null and cab.get_child_count() > 0:
+		var inc: Node3D = cab.get_child(0) as Node3D
+		var brillo := StandardMaterial3D.new()
+		brillo.albedo_color = Color(1.0, 0.8, 0.2)
+		brillo.emission_enabled = true
+		brillo.emission = Color(1.0, 0.7, 0.1)
+		brillo.emission_energy_multiplier = 4.0
+		for sx in [-1.0, 1.0]:
+			var ojo := MeshInstance3D.new()
+			ojo.mesh = _esfera(0.032)
+			ojo.material_override = brillo
+			ojo.position = Vector3(float(sx) * 0.07, 0.04, -0.12)
+			inc.add_child(ojo)
 	return n
 
 

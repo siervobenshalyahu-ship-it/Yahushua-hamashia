@@ -17,6 +17,28 @@ var mensajero: Node3D
 var luz_gloria: OmniLight3D
 var estrella: MeshInstance3D
 var luz_estrella: SpotLight3D
+var luz_fuego: OmniLight3D
+var ovejas: Array = []
+var lobos: Array = []
+var jug: Jugador
+var muros_campo: Array = []
+var perdidas := 0
+var vida_pj := 5
+var ola_n := 0
+var capa_rojo: CanvasLayer
+var rojo: ColorRect
+var cayado_mano: Node3D
+var t_golpe := 0.0
+var t_anim := 0.0
+var fin_carrera := false
+
+const OLAS := [{"n": 2, "alfa": false}, {"n": 3, "alfa": false}, {"n": 3, "alfa": true}]
+const FIN_CARRERA := Vector3(66.0, 0.0, 1.0)
+## Camino de los pastores hacia Beit Lejem: punto y altura del salto
+const RUTA := [[Vector3(96.0, 0.0, 1.0), 0.0], [Vector3(93.0, 1.4, 1.0), 0.6], [Vector3(91.4, 0.0, 1.0), 0.6],
+	[Vector3(88.6, 0.0, 1.0), 0.0], [Vector3(82.6, 0.0, 1.0), 1.7], [Vector3(79.0, 1.4, 1.0), 0.6],
+	[Vector3(76.4, 2.8, 1.0), 0.6], [Vector3(73.2, 0.0, 1.0), 0.9], [Vector3(70.5, 1.4, 1.0), 0.6],
+	[Vector3(68.6, 0.0, 1.0), 0.6], [Vector3(66.0, 0.0, 1.0), 0.0]]
 
 
 func _p(rol: String, pos: Vector3, semilla: int, anim: Array, mira: Vector3) -> Node3D:
@@ -65,7 +87,11 @@ func _cayado(pos: Vector3) -> void:
 func armar() -> void:
 	var piedra: Material = Sombreadores.piedra(Color(0.62, 0.56, 0.45))
 	var madera: Material = _mat(Color(0.32, 0.2, 0.1))
-	_caja(Vector3(400, 1.0, 120), Vector3(60, -0.5, 0), Sombreadores.tierra())
+	# Suelo en dos mitades con un barranco de 4 m en medio (la carrera de los pastores lo salta)
+	var suelo_m: Material = Sombreadores.tierra()
+	_solido(Vector3(223.5, 14.0, 120.0), Vector3(-28.25, -7.0, 0), suelo_m)
+	_solido(Vector3(172.5, 14.0, 120.0), Vector3(173.75, -7.0, 0), suelo_m)
+	_caja(Vector3(40.0, 0.2, 120.0), Vector3(85.5, -14.0, 0), _mat(Color(0.02, 0.02, 0.03)))
 	# Camino: puerta de la ciudad de David al fondo
 	_caja(Vector3(1.4, 5.0, 1.4), CAMINO + Vector3(16, 2.5, -2.5), piedra)
 	_caja(Vector3(1.4, 5.0, 1.4), CAMINO + Vector3(16, 2.5, 2.5), piedra)
@@ -116,6 +142,7 @@ func armar() -> void:
 	# Fuego de los pastores
 	_caja(Vector3(0.5, 0.35, 0.5), CAMPO + Vector3(0, 0.18, 0), _mat(Color(1.0, 0.5, 0.15), 3.0))
 	var fuego := OmniLight3D.new()
+	luz_fuego = fuego
 	fuego.light_color = Color(1.0, 0.6, 0.25)
 	fuego.light_energy = 2.0
 	fuego.omni_range = 10.0
@@ -236,13 +263,16 @@ func reproducir() -> void:
 		var pa: Node3D = _p("Aldeano", CAMPO + Vector3(-1.8 + float(k) * 1.8, 0, 1.6), 30 + k, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], CAMPO)
 		pastores.append(pa)
 	for k in 8:
-		_poner(Animales.carnero() if k == 5 else Animales.oveja(k % 3 == 2), CAMPO + Vector3(-7.0 + float(k) * 1.9, 0, -5.5 + float(k % 2) * 1.6), 40.0 * float(k))
+		ovejas.append(_poner(Animales.carnero() if k == 5 else Animales.oveja(k % 3 == 2), CAMPO + Vector3(-7.0 + float(k) * 1.9, 0, -5.5 + float(k % 2) * 1.6), 40.0 * float(k)))
 	for k in 3:
 		_cayado(CAMPO + Vector3(-2.4 + float(k) * 1.8, 0, 2.4))
 	_camara_a(CAMPO + Vector3(0, 1.8, 7.5), CAMPO + Vector3(0, 1.4, -2.0), 0.1)
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Ro'ei tzon · Pastores que velan su rebaño de noche")
 	await _esperar(2.8)
+	await _defensa()
+	_camara_a(CAMPO + Vector3(0, 1.8, 7.5), CAMPO + Vector3(0, 1.4, -2.0), 0.1)
+	await _esperar(0.6)
 	mensajero = Modelos.persona("Gavriel", 3)
 	if mensajero != null:
 		add_child(mensajero)
@@ -273,6 +303,7 @@ func reproducir() -> void:
 	for pa2 in pastores:
 		Modelos.anim(pa2, ["Idle", "Idle_Loop"], 0.2)
 	await Dialogos.decir(host, subs, "b_ro_1")
+	await _carrera()
 	await ui.fundir(1.0, 0.8)
 	# 5. Los pastores llegan al establo
 	for pa3 in pastores:
@@ -288,3 +319,441 @@ func reproducir() -> void:
 	await _esperar(3.5)
 	await Dialogos.cuento(host, ui, "b_narr_3", "Miriam", "Continuar")
 	await ui.fundir(1.0, 1.0)
+
+
+# ───────────────────────── Noche de los pastores: jugable ─────────────────────────
+
+func _solido(tam: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var mi: MeshInstance3D = _caja(tam, pos, mat)
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = tam
+	cs.shape = bs
+	sb.add_child(cs)
+	mi.add_child(sb)
+	return mi
+
+
+func _muro_invisible(tam: Vector3, pos: Vector3) -> void:
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = tam
+	cs.shape = bs
+	sb.add_child(cs)
+	add_child(sb)
+	sb.position = pos
+	muros_campo.append(sb)
+
+
+func _mando() -> Mando:
+	return host.get("mando") as Mando
+
+
+func _poner_jugador(pos: Vector3, yaw: float) -> void:
+	jug = Jugador.new()
+	jug.rol = "Aldeano"
+	add_child(jug)
+	jug.global_position = pos
+	jug.yaw = yaw
+	var m: Mando = _mando()
+	if m != null:
+		m.jugador = jug
+		m.activo = true
+		m.queue_redraw()
+	jug.control = true
+
+
+func _quitar_jugador() -> void:
+	var m: Mando = _mando()
+	if m != null:
+		m.activo = false
+		m.ataque_visible = false
+		m.soltar()
+		m.jugador = null
+		m.queue_redraw()
+	if jug != null:
+		jug.control = false
+		jug.queue_free()
+		jug = null
+	cayado_mano = null
+	camara.current = true
+
+
+func _dar_cayado() -> void:
+	var madera := _mat(Color(0.35, 0.22, 0.1))
+	cayado_mano = Node3D.new()
+	jug.cuerpo.add_child(cayado_mano)
+	cayado_mano.position = Vector3(0.42, 0.9, -0.1)
+	var vara := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.025
+	cm.bottom_radius = 0.025
+	cm.height = 1.9
+	vara.mesh = cm
+	vara.material_override = madera
+	vara.position = Vector3(0, 0.05, 0)
+	cayado_mano.add_child(vara)
+	var gancho := MeshInstance3D.new()
+	var cg := CylinderMesh.new()
+	cg.top_radius = 0.022
+	cg.bottom_radius = 0.022
+	cg.height = 0.3
+	gancho.mesh = cg
+	gancho.material_override = madera
+	gancho.position = Vector3(-0.1, 1.0, 0)
+	gancho.rotation_degrees.z = 70.0
+	cayado_mano.add_child(gancho)
+
+
+func _ovejas_vivas() -> int:
+	var n := 0
+	for o in ovejas:
+		if is_instance_valid(o) and (o as Node3D).visible:
+			n += 1
+	return n
+
+
+func _hud() -> void:
+	ui.set_objetivo("Defiende el rebaño · Ola %d/3 · Ovejas %d/8 · Vida %d/5" % [ola_n, _ovejas_vivas(), vida_pj])
+
+
+func _destello() -> void:
+	if rojo == null:
+		capa_rojo = CanvasLayer.new()
+		capa_rojo.layer = 8
+		add_child(capa_rojo)
+		rojo = ColorRect.new()
+		rojo.color = Color(0.8, 0.05, 0.03, 0.0)
+		rojo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		rojo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		capa_rojo.add_child(rojo)
+	rojo.color.a = 0.45
+	create_tween().tween_property(rojo, "color:a", 0.0, 0.5)
+
+
+func _lobo(alfa: bool, retraso: float) -> void:
+	var l := Lobo.new()
+	add_child(l)
+	l.iniciar(Animales.lobo(), 1.3 if alfa else 1.0)
+	l.hp = 4 if alfa else 2
+	l.vel = 5.9 if alfa else 5.4
+	l.ovejas = ovejas
+	l.jugador = jug
+	l.fuego = CAMPO
+	var ang: float = randf_range(-2.0, 2.0)
+	var dir := Vector3(cos(ang), 0.0, sin(ang))
+	l.position = CAMPO + dir * randf_range(22.0, 27.0)
+	l.salida = CAMPO + dir * 40.0
+	l.espera = retraso
+	l.oveja_perdida.connect(_al_perder_oveja)
+	l.mordio_jugador.connect(_al_morder)
+	lobos.append(l)
+
+
+func _al_perder_oveja(o: Node3D) -> void:
+	if not is_instance_valid(o):
+		return
+	perdidas += 1
+	var tw := create_tween()
+	tw.tween_property(o, "scale", Vector3.ONE * 0.01, 0.4)
+	tw.tween_callback(_ocultar.bind(o))
+	ui.aviso("¡El lobo se llevó una oveja!")
+	_hud()
+
+
+func _ocultar(o: Node3D) -> void:
+	if is_instance_valid(o):
+		o.visible = false
+
+
+func _al_morder() -> void:
+	if jug == null:
+		return
+	vida_pj -= 1
+	_destello()
+	_hud()
+
+
+func _oveja_corre(o: Node3D, dst: Vector3) -> void:
+	if o is Burro3D:
+		(o as Burro3D).caminando = true
+	await _ir(o, dst, 1.8, [])
+	if is_instance_valid(o) and o is Burro3D:
+		(o as Burro3D).caminando = false
+
+
+func _asustar_ovejas() -> void:
+	for o in ovejas:
+		if is_instance_valid(o) and (o as Node3D).visible:
+			var casa: Vector3 = (o as Node3D).get_meta("casa")
+			_oveja_corre(o as Node3D, casa + Vector3(randf_range(-2.5, 2.5), 0.0, randf_range(-2.0, 1.5)))
+
+
+func _atacar() -> void:
+	t_golpe = 0.55
+	t_anim = 0.45
+	jug.escena = true
+	Modelos.anim(jug.modelo, ["Sword_Attack", "Punch_Jab", "Interact", "Push"], 0.05)
+	if cayado_mano != null:
+		var tw := create_tween()
+		tw.tween_property(cayado_mano, "rotation:x", -1.7, 0.12)
+		tw.tween_property(cayado_mano, "rotation:x", 0.0, 0.3)
+	var f: Vector3 = -jug.cuerpo.global_transform.basis.z
+	f.y = 0.0
+	f = f.normalized()
+	for l in lobos:
+		if is_instance_valid(l):
+			var v: Vector3 = (l as Node3D).global_position - jug.global_position
+			v.y = 0.0
+			if v.length() < 3.3 and (v.length() < 1.0 or f.dot(v.normalized()) > -0.3):
+				(l as Lobo).golpe(jug.global_position)
+
+
+## 0 = ola superada, 1 = se perdieron demasiadas ovejas, 2 = derribaron al pastor
+func _pelea() -> int:
+	var t_pan := 0.0
+	while true:
+		await get_tree().process_frame
+		var dt: float = get_process_delta_time()
+		t_golpe = maxf(t_golpe - dt, 0.0)
+		if t_anim > 0.0:
+			t_anim -= dt
+			if t_anim <= 0.0 and jug != null:
+				jug.escena = false
+		if jug.ataque_pedido:
+			jug.ataque_pedido = false
+			if t_golpe <= 0.0:
+				_atacar()
+		t_pan -= dt
+		if t_pan <= 0.0:
+			t_pan = 3.0
+			_asustar_ovejas()
+		var vivos: Array = []
+		for l in lobos:
+			if is_instance_valid(l):
+				vivos.append(l)
+		lobos = vivos
+		if perdidas >= 3:
+			return 1
+		if vida_pj <= 0:
+			return 2
+		if lobos.is_empty():
+			return 0
+	return 0
+
+
+func _intento_defensa() -> bool:
+	perdidas = 0
+	vida_pj = 5
+	for o in ovejas:
+		var n: Node3D = o as Node3D
+		n.visible = true
+		n.scale = n.get_meta("esc")
+		n.position = n.get_meta("casa")
+	jug.global_position = CAMPO + Vector3(0, 0.2, 3.5)
+	jug.velocity = Vector3.ZERO
+	jug.yaw = 0.0
+	for k in OLAS.size():
+		ola_n = k + 1
+		_hud()
+		ui.aviso("Ola %d de %d · ¡Lobos!" % [ola_n, OLAS.size()])
+		await _esperar(2.5)
+		var cfg: Dictionary = OLAS[k]
+		for j in int(cfg["n"]):
+			_lobo(false, 0.5 + float(j) * 2.4)
+		if bool(cfg["alfa"]):
+			_lobo(true, 4.5)
+		var res: int = await _pelea()
+		if res != 0:
+			for l in lobos:
+				if is_instance_valid(l):
+					(l as Node3D).queue_free()
+			lobos.clear()
+			return false
+		if k < OLAS.size() - 1:
+			ui.aviso("Los lobos huyeron... pero volverán")
+			await _esperar(3.0)
+	return true
+
+
+func _defensa() -> void:
+	for o in ovejas:
+		var n: Node3D = o as Node3D
+		n.set_meta("casa", n.position)
+		n.set_meta("esc", n.scale)
+	# El tercer pastor es el jugador
+	if pastores.size() > 2:
+		(pastores[2] as Node3D).visible = false
+	for pa in pastores:
+		Modelos.anim(pa, ["Idle", "Idle_Loop"], 0.2)
+	var tf := create_tween().set_loops()
+	tf.tween_property(luz_fuego, "light_energy", 2.8, 0.18)
+	tf.tween_property(luz_fuego, "light_energy", 1.7, 0.22)
+	await Dialogos.decir(host, subs, "b_ro_lobo1")
+	# Muros invisibles que mantienen al pastor junto al rebaño
+	_muro_invisible(Vector3(1.0, 6.0, 30.0), CAMPO + Vector3(13.0, 3.0, 0))
+	_muro_invisible(Vector3(1.0, 6.0, 30.0), CAMPO + Vector3(-13.0, 3.0, 0))
+	_muro_invisible(Vector3(30.0, 6.0, 1.0), CAMPO + Vector3(0, 3.0, 15.0))
+	_muro_invisible(Vector3(30.0, 6.0, 1.0), CAMPO + Vector3(0, 3.0, -15.0))
+	_poner_jugador(CAMPO + Vector3(0, 0.2, 3.5), 0.0)
+	_dar_cayado()
+	_mando().ataque_visible = true
+	ui.aviso("GOLPE para espantar a los lobos · el fuego los frena")
+	var gano := false
+	while not gano:
+		gano = await _intento_defensa()
+		if not gano:
+			var m: Mando = _mando()
+			m.activo = false
+			m.soltar()
+			jug.control = false
+			await ui.fundir(1.0, 0.6)
+			await ui.preguntar("El rebaño se dispersó",
+				"Los lobos pudieron más esta vez. En Beit Lejem, los pastores cuidaban su rebaño por turnos, de noche: una oveja perdida era trabajo de todo el año.\n\nVuelve a defenderlo.",
+				["Intentar otra vez"], false)
+			await ui.fundir(0.0, 0.6)
+			m.activo = true
+			m.queue_redraw()
+			jug.control = true
+	tf.kill()
+	luz_fuego.light_energy = 2.0
+	_quitar_jugador()
+	ui.set_objetivo("")
+	for mu in muros_campo:
+		if is_instance_valid(mu):
+			(mu as Node).queue_free()
+	muros_campo.clear()
+	if pastores.size() > 2:
+		(pastores[2] as Node3D).visible = true
+	for o in ovejas:
+		var n2: Node3D = o as Node3D
+		n2.visible = true
+		n2.scale = n2.get_meta("esc")
+		n2.position = n2.get_meta("casa")
+	_camara_a(CAMPO + Vector3(0, 1.8, 7.5), CAMPO + Vector3(0, 1.4, -2.0), 0.1)
+	await _esperar(1.0)
+	await Dialogos.decir(host, subs, "b_ro_lobo2")
+
+
+# ───────────────────── La carrera de los pastores hacia Beit Lejem ─────────────────────
+
+func _olivo(pos: Vector3) -> void:
+	_cilindro(0.22, 2.2, pos + Vector3(0, 1.1, 0), _mat(Color(0.28, 0.2, 0.12)))
+	var copa := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 1.5
+	sm.height = 2.4
+	copa.mesh = sm
+	copa.material_override = _mat(Color(0.17, 0.26, 0.15))
+	copa.position = pos + Vector3(0, 3.0, 0)
+	add_child(copa)
+
+
+func _antorcha(pos: Vector3) -> void:
+	_cilindro(0.05, 1.8, pos + Vector3(0, 0.9, 0), _mat(Color(0.3, 0.2, 0.1)))
+	_caja(Vector3(0.22, 0.22, 0.22), pos + Vector3(0, 1.9, 0), _mat(Color(1.0, 0.55, 0.15), 3.0))
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.65, 0.3)
+	l.light_energy = 1.8
+	l.omni_range = 10.0
+	l.position = pos + Vector3(0, 2.1, 0)
+	add_child(l)
+
+
+func _armar_carrera() -> void:
+	var piedra: Material = Sombreadores.piedra(Color(0.58, 0.52, 0.42))
+	_solido(Vector3(1.0, 1.4, 16.0), Vector3(93.0, 0.7, 0.0), piedra)       # muro bajo
+	_solido(Vector3(2.6, 1.4, 16.0), Vector3(79.0, 0.7, 0.0), piedra)       # primera terraza
+	_solido(Vector3(2.6, 2.8, 16.0), Vector3(76.4, 1.4, 0.0), piedra)       # segunda terraza
+	_solido(Vector3(1.0, 1.4, 40.0), Vector3(70.5, 0.7, 0.0), piedra)       # muro del pueblo
+	for k in 12:
+		var lado: float = -1.0 if k % 2 == 0 else 1.0
+		_olivo(Vector3(68.0 + float(k) * 2.6, 0.0, lado * (11.0 + float(k % 3) * 3.0)))
+	_antorcha(Vector3(93.0, 0.0, 3.0))
+	_antorcha(Vector3(89.2, 0.0, 3.0))
+	_antorcha(Vector3(81.8, 0.0, 3.0))
+	_antorcha(Vector3(77.0, 2.8, 3.0))
+	_antorcha(Vector3(72.0, 0.0, 3.0))
+	_antorcha(Vector3(67.5, 0.0, 3.0))
+
+
+func _mover_arco(n: Node3D, destino: Vector3, secs: float, arco: float) -> void:
+	if not is_instance_valid(n):
+		return
+	var ini: Vector3 = n.position
+	var mira := Vector3(destino.x, ini.y, destino.z)
+	if ini.distance_to(mira) > 0.3:
+		n.look_at(mira, Vector3.UP)
+	var tw := create_tween()
+	tw.tween_method(_arco_paso.bind(n, ini, destino, arco), 0.0, 1.0, secs)
+	await tw.finished
+
+
+func _arco_paso(k: float, n: Node3D, ini: Vector3, destino: Vector3, arco: float) -> void:
+	if is_instance_valid(n):
+		n.position = ini.lerp(destino, k) + Vector3(0.0, sin(k * PI) * arco, 0.0)
+
+
+## Los pastores corren por delante; se detienen a esperar si el jugador se queda atrás.
+func _correr_pastores() -> void:
+	var corredores: Array = []
+	for k in 2:
+		if k < pastores.size():
+			corredores.append(pastores[k])
+			Modelos.anim(pastores[k], ["Sprint", "Sprint_Loop", "Jog_Fwd", "Jog_Fwd_Loop"], 0.15)
+	var dz: Array = [-0.7, 0.9]
+	var actual: Vector3 = CAMPO
+	for punto in RUTA:
+		var p: Vector3 = (punto as Array)[0]
+		var arco: float = float((punto as Array)[1])
+		var espera_t := 0.0
+		while not fin_carrera and is_instance_valid(jug) and jug.global_position.distance_to(actual) > 11.0:
+			for c in corredores:
+				if is_instance_valid(c):
+					Modelos.anim(c, ["Idle", "Idle_Loop"], 0.2)
+			await get_tree().process_frame
+			espera_t += get_process_delta_time()
+		if fin_carrera or not is_instance_valid(jug):
+			return
+		var secs: float = maxf(actual.distance_to(p) / 7.0, 0.3)
+		var movs: Array = []
+		for k2 in corredores.size():
+			var c2: Node3D = corredores[k2] as Node3D
+			Modelos.anim(c2, ["Sprint", "Sprint_Loop", "Jog_Fwd", "Jog_Fwd_Loop"], 0.15)
+			var destino: Vector3 = p + Vector3(0, 0, float(dz[k2]))
+			if arco > 0.0:
+				Modelos.anim(c2, ["Jump", "Jump_Loop", "Sprint"], 0.05)
+			_mover_arco(c2, destino, secs, arco)
+		await _esperar(secs)
+		actual = p
+	for c3 in corredores:
+		if is_instance_valid(c3):
+			Modelos.anim(c3, ["Idle", "Idle_Loop"], 0.2)
+
+
+func _carrera() -> void:
+	await ui.fundir(1.0, 0.5)
+	fin_carrera = false
+	_armar_carrera()
+	if pastores.size() > 2:
+		(pastores[2] as Node3D).visible = false
+	for k in 2:
+		if k < pastores.size():
+			var pa: Node3D = pastores[k] as Node3D
+			pa.position = CAMPO + Vector3(-1.0 - float(k), 0.0, 1.6)
+			pa.look_at(Vector3(CAMPO.x - 20.0, pa.position.y, pa.position.z), Vector3.UP)
+	_poner_jugador(CAMPO + Vector3(2.0, 0.2, 3.0), PI * 0.5)
+	ui.set_objetivo("Sigue a los pastores a Beit Lejem")
+	await ui.fundir(0.0, 0.6)
+	await Dialogos.decir(host, subs, "b_ro_corre")
+	ui.aviso("Mantén CORRER y salta el barranco")
+	_correr_pastores()
+	while true:
+		await get_tree().process_frame
+		if jug != null and jug.global_position.distance_to(FIN_CARRERA) < 3.5:
+			break
+	fin_carrera = true
+	_quitar_jugador()
+	ui.set_objetivo("")

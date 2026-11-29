@@ -10,6 +10,7 @@ const ALCANCE_MIN := 0.7
 var move_input := Vector2.ZERO
 var correr := false
 var salto_pedido := false
+var ataque_pedido := false
 var yaw := 0.0
 var pitch := -0.28
 var control := false
@@ -85,6 +86,8 @@ func _physics_process(delta: float) -> void:
 			mv = Vector2(kx, ky)
 		if Input.is_key_pressed(KEY_SPACE):
 			salta = true
+		if Input.is_key_pressed(KEY_F):
+			ataque_pedido = true
 		if Input.is_key_pressed(KEY_SHIFT):
 			correr = true
 	var dir := Vector3(mv.x, 0.0, mv.y).rotated(Vector3.UP, yaw)
