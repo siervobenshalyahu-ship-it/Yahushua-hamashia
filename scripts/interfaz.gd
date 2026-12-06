@@ -10,6 +10,8 @@ var caja: PanelContainer
 var titulo: Label
 var cuerpo: Label
 var botones: VBoxContainer
+var sello: TextureRect
+var firma: Label
 var objetivo: Label
 var aviso_label: Label
 var negro: ColorRect
@@ -74,6 +76,20 @@ func _ready() -> void:
 	botones = VBoxContainer.new()
 	botones.add_theme_constant_override("separation", 10)
 	vb.add_child(botones)
+	# Sello del creador, siempre visible bajo los botones
+	sello = TextureRect.new()
+	sello.texture = load("res://assets/marca_benshalyahu.png")
+	sello.custom_minimum_size = Vector2(72, 72)
+	sello.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	sello.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	sello.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	vb.add_child(sello)
+	firma = Label.new()
+	firma.text = "BENSHALYAHU · El hebreo de Venezuela"
+	firma.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	firma.add_theme_font_size_override("font_size", 20)
+	firma.add_theme_color_override("font_color", Color(0.78, 0.74, 0.66))
+	vb.add_child(firma)
 
 
 ## Muestra una pantalla de texto (completa) o un diálogo (abajo, sobre el juego) y espera la opción elegida.
@@ -89,6 +105,9 @@ func preguntar(t: String, texto: String, opciones: Array, dialogo: bool = false)
 		bt.custom_minimum_size = Vector2(0, 62)
 		bt.pressed.connect(_pulsar.bind(k))
 		botones.add_child(bt)
+	var en_menu: bool = opciones.has("Créditos")
+	sello.visible = en_menu
+	firma.visible = en_menu
 	var estilo := caja.get_theme_stylebox("panel") as StyleBoxFlat
 	if dialogo:
 		fondo.color = Color(0, 0, 0, 0.0)
