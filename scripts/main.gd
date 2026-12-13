@@ -71,17 +71,20 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.",
-			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
-		if op == 4:
+			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
+		if op == 5:
 			await _templo()
 			continue
-		if op == 3:
+		if op == 4:
 			await ui.creditos()
 			continue
 		if op == 1:
 			await _beit_lejem()
 			continue
 		if op == 2:
+			await _presentacion()
+			continue
+		if op == 3:
 			await ui.preguntar("Cómo se juega",
 				"Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer: hay una escalera de piedra junto a la plaza y tablones entre las azoteas. Desde arriba, los soldados y los fariseos no te ven.",
 				["Volver"], false)
@@ -440,6 +443,20 @@ func _beit_lejem() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := BeitLejem.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+## Capítulo 3: circuncisión, nombre y presentación en el Templo.
+func _presentacion() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Presentacion.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
