@@ -306,8 +306,10 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		var ax: float = 5.0 + float(k) * 9.0
 		var az: float = lado * (ANCHO + 3.0 + float(k % 3) * 2.0)
 		if arboles == "palmas":
-			_cilindro(0.25, 5.0, BASE + Vector3(ax, 2.5, az), _mat(Color(0.45, 0.32, 0.18)))
-			_caja(Vector3(3.2, 0.2, 3.2), BASE + Vector3(ax, 5.1, az), _mat(Color(0.2, 0.5, 0.2)))
+			var pal: Node3D = Palmas.crear(rng.randf_range(4.5, 6.5), k + 5, rng.randf_range(0.3, 1.0))
+			pal.position = BASE + Vector3(ax, 0.0, az)
+			pal.rotation.y = rng.randf_range(0.0, TAU)
+			add_child(pal)
 		elif arboles == "olivos":
 			_olivo(BASE + Vector3(ax, 0.0, az))
 		else:

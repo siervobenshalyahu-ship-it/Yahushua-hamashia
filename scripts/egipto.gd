@@ -36,24 +36,10 @@ func armar() -> void:
 	var piedra: Material = Sombreadores.piedra(Color(0.7, 0.65, 0.55))
 	_caja(Vector3(150.0, 0.2, 50.0), Vector3(30.0, -0.1, 80.0), arena)
 	# Palmera datilera
-	palmera = Node3D.new()
+	palmera = Palmas.crear(6.5, 11, 0.8)
 	add_child(palmera)
 	palmera.position = DESIERTO + Vector3(8.0, 0, 0)
-	var tronco: MeshInstance3D = _cilindro(0.3, 6.0, Vector3(0, 3.0, 0), _mat(Color(0.45, 0.32, 0.18)))
-	tronco.reparent(palmera, false)
-	copa = Node3D.new()
-	palmera.add_child(copa)
-	copa.position = Vector3(0, 6.0, 0)
-	for k in 7:
-		var hoja: MeshInstance3D = _caja(Vector3(3.6, 0.08, 0.5), Vector3(1.6, 0, 0), _mat(Color(0.2, 0.5, 0.2)))
-		hoja.reparent(copa, false)
-		var eje := Node3D.new()
-		copa.add_child(eje)
-		hoja.reparent(eje, false)
-		eje.rotation_degrees = Vector3(0, float(k) * 51.0, -14.0)
-	for k in 5:
-		var d: MeshInstance3D = _cilindro(0.13, 0.3, Vector3(0.5 + float(k % 3) * 0.2, -0.4, float(k) * 0.2 - 0.4), _mat(Color(0.5, 0.25, 0.1)))
-		d.reparent(copa, false)
+	copa = palmera.get_node("copa")
 	# Fuente que brota cuando se inclina la palmera
 	fuente = _cilindro(1.6, 0.05, DESIERTO + Vector3(8.0, 0.03, 1.8), _mat(Color(0.3, 0.6, 0.95), 0.6))
 	fuente.visible = false
