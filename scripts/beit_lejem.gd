@@ -9,6 +9,7 @@ const CUEVA := Vector3(60, 0, 0)
 const CAMPO := Vector3(100, 0, 0)
 
 var yos: Node3D
+var rol_jugador := "Aldeano"
 var partera: Node3D
 var mir: Node3D
 var burro: Node3D
@@ -403,7 +404,7 @@ func _mando() -> Mando:
 
 func _poner_jugador(pos: Vector3, yaw: float) -> void:
 	jug = Jugador.new()
-	jug.rol = "Aldeano"
+	jug.rol = rol_jugador
 	add_child(jug)
 	jug.global_position = pos
 	jug.yaw = yaw

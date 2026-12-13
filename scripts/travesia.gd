@@ -136,8 +136,8 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 	vida_pj = Dificultad.vida()
 	perdidas = 0
 	lobos.clear()
+	rol_jugador = rol
 	_poner_jugador(BASE + Vector3(0.0, 0.3, 0.0), PI * 0.5)
-	jug.rol = rol
 	_dar_cayado()
 	_mando().ataque_visible = true
 	comp = Modelos.persona("Miriam", 5)
