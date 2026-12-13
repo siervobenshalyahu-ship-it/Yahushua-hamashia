@@ -14,6 +14,120 @@ var titulo_viaje := ""
 var modo_viaje := false
 var avisos_hechos: Array = []
 var texto_hud := ""
+var buitres: Array = []
+var mapa_mini: MapaRuta
+var capa_mapa: CanvasLayer
+var ruta_actual: Dictionary = {}
+
+
+func _process(d: float) -> void:
+	super._process(d)
+	for e in buitres:
+		var b: Dictionary = e
+		var n: Node3D = b["nodo"]
+		if not is_instance_valid(n):
+			continue
+		b["ang"] = float(b["ang"]) + d * float(b["vel"])
+		var c: Vector3 = b["centro"]
+		if bool(b["sigue"]) and jug != null and is_instance_valid(jug):
+			c = jug.global_position + Vector3(10.0, 0.0, 0.0)
+			c.y = 0.0
+		var a: float = float(b["ang"])
+		n.position = c + Vector3(cos(a) * float(b["radio"]), float(b["alt"]) + sin(a * 2.0) * 1.2, sin(a) * float(b["radio"]))
+		n.rotation.y = -a
+		n.rotation.z = 0.22
+		var ala_i: Node3D = n.get_node("AlaI") as Node3D
+		var ala_d: Node3D = n.get_node("AlaD") as Node3D
+		var aleteo: float = sin(a * 5.0) * 0.10
+		ala_i.rotation.z = 0.12 + aleteo
+		ala_d.rotation.z = -0.12 - aleteo
+
+
+## Buitre con las alas abiertas que da vueltas en el cielo.
+func _buitre(centro: Vector3, radio: float, alt: float, sigue: bool, semilla: int) -> void:
+	var n := Node3D.new()
+	add_child(n)
+	var oscuro: Material = _mat(Color(0.12, 0.1, 0.09))
+	var cuerpo := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 1.0
+	cuerpo.mesh = sm
+	cuerpo.material_override = oscuro
+	cuerpo.scale = Vector3(1.0, 0.45, 0.5)
+	n.add_child(cuerpo)
+	var cabeza := MeshInstance3D.new()
+	var sm2 := SphereMesh.new()
+	sm2.radius = 0.16
+	sm2.height = 0.32
+	cabeza.mesh = sm2
+	cabeza.material_override = _mat(Color(0.75, 0.5, 0.45))
+	cabeza.position = Vector3(0.0, 0.05, -0.62)
+	n.add_child(cabeza)
+	for lado in [-1.0, 1.0]:
+		var pivote := Node3D.new()
+		pivote.name = "AlaI" if lado < 0.0 else "AlaD"
+		n.add_child(pivote)
+		pivote.position = Vector3(lado * 0.3, 0.1, 0.0)
+		var ala := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.9, 0.05, 0.75)
+		ala.mesh = bm
+		ala.material_override = oscuro
+		ala.position = Vector3(lado * 0.95, 0.0, 0.0)
+		pivote.add_child(ala)
+	n.scale = Vector3.ONE * 2.2
+	buitres.append({"nodo": n, "centro": centro, "radio": radio, "alt": alt, "sigue": sigue, "ang": float(semilla) * 1.7, "vel": 0.35 + float(semilla % 3) * 0.08})
+
+
+## Un animal muerto en el camino: costillar, cráneo y huesos sueltos.
+func _carrona(pos: Vector3, semilla: int) -> Node3D:
+	var n := Node3D.new()
+	add_child(n)
+	n.position = pos
+	n.rotation.y = float(semilla) * 1.3
+	var hueso: Material = _mat(Color(0.88, 0.84, 0.72))
+	var piel: Material = _mat(Color(0.35, 0.28, 0.2))
+	var cuerpo := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.6
+	sm.height = 1.2
+	cuerpo.mesh = sm
+	cuerpo.material_override = piel
+	cuerpo.scale = Vector3(1.6, 0.35, 0.8)
+	cuerpo.position = Vector3(0, 0.2, 0)
+	n.add_child(cuerpo)
+	for k in 6:
+		var costilla := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.025
+		cm.bottom_radius = 0.025
+		cm.height = 1.0
+		costilla.mesh = cm
+		costilla.material_override = hueso
+		costilla.position = Vector3(-0.7 + float(k) * 0.28, 0.45, 0.0)
+		costilla.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+		n.add_child(costilla)
+	var craneo := MeshInstance3D.new()
+	var sm2 := SphereMesh.new()
+	sm2.radius = 0.2
+	sm2.height = 0.4
+	craneo.mesh = sm2
+	craneo.material_override = hueso
+	craneo.position = Vector3(1.25, 0.18, 0.1)
+	n.add_child(craneo)
+	for k in 3:
+		var h := MeshInstance3D.new()
+		var cm2 := CylinderMesh.new()
+		cm2.top_radius = 0.04
+		cm2.bottom_radius = 0.04
+		cm2.height = 0.7
+		h.mesh = cm2
+		h.material_override = hueso
+		h.position = Vector3(-1.4 + float(k) * 0.5, 0.05, 0.9 + float(k) * 0.3)
+		h.rotation_degrees = Vector3(80.0, float(k) * 40.0, 90.0)
+		n.add_child(h)
+	return n
 
 
 func _hud() -> void:
@@ -26,6 +140,8 @@ func _hud() -> void:
 
 ## Muestra los caminos y devuelve el índice elegido.
 func _elegir_camino(titulo: String, rutas: Array) -> int:
+	if (rutas[0] as Dictionary).has("mapa"):
+		return await _elegir_en_mapa(titulo, rutas)
 	var nombres: Array = []
 	var texto := "Hay varios caminos. Ninguno es igual: cambian el largo, los obstáculos y los peligros.\n"
 	for r in rutas:
@@ -34,6 +150,61 @@ func _elegir_camino(titulo: String, rutas: Array) -> int:
 		texto += "\n• %s: %s" % [str(d["nombre"]), str(d["desc"])]
 	texto += "\n\nDificultad: " + Dificultad.nombre()
 	return await ui.preguntar(titulo, texto, nombres, false)
+
+
+## Elegir el camino sobre un mapa: se toca una ruta para verla y luego "Partir por este camino".
+func _elegir_en_mapa(titulo: String, rutas: Array) -> int:
+	var capa := CanvasLayer.new()
+	capa.layer = 12
+	add_child(capa)
+	var fondo := ColorRect.new()
+	fondo.color = Color(0.05, 0.04, 0.03, 0.92)
+	fondo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	capa.add_child(fondo)
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var ancho_mapa: float = vp.x * 0.6
+	var mapa := MapaRuta.new()
+	mapa.rutas = rutas
+	mapa.titulo_mapa = titulo
+	mapa.position = Vector2(30.0, 30.0)
+	mapa.size = Vector2(ancho_mapa, vp.y - 60.0)
+	capa.add_child(mapa)
+	var caja := VBoxContainer.new()
+	caja.position = Vector2(ancho_mapa + 50.0, 30.0)
+	caja.size = Vector2(vp.x - ancho_mapa - 80.0, vp.y - 60.0)
+	caja.add_theme_constant_override("separation", 10)
+	capa.add_child(caja)
+	var desc := Label.new()
+	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	desc.add_theme_font_size_override("font_size", 24)
+	desc.custom_minimum_size = Vector2(caja.size.x, 190.0)
+	caja.add_child(desc)
+	var elegido: Array = [-1]
+	var actualizar := func() -> void:
+		var r: Dictionary = rutas[mapa.activa]
+		desc.text = "%s\n\n%s\n\nDificultad: %s" % [str(r["nombre"]), str(r["desc"]), Dificultad.nombre()]
+		mapa.queue_redraw()
+	for i in rutas.size():
+		var b := Button.new()
+		b.text = str((rutas[i] as Dictionary)["nombre"])
+		b.custom_minimum_size = Vector2(0, 62.0)
+		b.add_theme_font_size_override("font_size", 24)
+		b.pressed.connect(func() -> void:
+			mapa.activa = i
+			actualizar.call())
+		caja.add_child(b)
+	var ir := Button.new()
+	ir.text = "Partir por este camino ▶"
+	ir.custom_minimum_size = Vector2(0, 76.0)
+	ir.add_theme_font_size_override("font_size", 28)
+	ir.pressed.connect(func() -> void: elegido[0] = mapa.activa)
+	caja.add_child(ir)
+	actualizar.call()
+	await ui.fundir(0.0, 0.4)
+	while int(elegido[0]) < 0:
+		await get_tree().process_frame
+	capa.queue_free()
+	return int(elegido[0])
 
 
 func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
@@ -63,6 +234,11 @@ func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 			modelo = Modelos.persona("Soldado", 80 + k)
 			vida_e = 4
 			rapidez = 5.0
+		"chacales":
+			modelo = Animales.lobo()
+			escala = 0.55
+			vida_e = 1
+			rapidez = 6.3
 	if modelo == null:
 		modelo = Animales.lobo()
 	l.iniciar(modelo, escala)
@@ -82,12 +258,24 @@ func _emboscada(ev: Dictionary) -> void:
 	var tipo: String = str(ev["tipo"])
 	var n: int = maxi(1, int(ev["n"]) + Dificultad.lobos_extra())
 	var x0: float = jug.global_position.x + 16.0
+	if tipo == "cobras":
+		for k in n:
+			var c := Cobra.new()
+			add_child(c)
+			curso.append(c)
+			c.armar(1.0)
+			c.jugador = jug
+			c.position = Vector3(x0 + float(k) * 4.5, 0.0, BASE.z + randf_range(-7.0, 7.0))
+			c.mordio_jugador.connect(_al_morder)
+			lobos.append(c)
+		ui.aviso("¡Cobras! Rodéalas o espántalas con el cayado")
+		return
 	for k in n:
 		var z: float = -8.0 + float(k) * (16.0 / float(maxi(n - 1, 1)))
 		if n == 1:
 			z = 0.0
 		_enemigo(tipo, Vector3(x0 + float(k % 2) * 3.0, 0.0, BASE.z + z), k)
-	var nombre: String = {"perros": "¡Perros sueltos!", "lobos": "¡Lobos!", "ladrones": "¡Ladrones en el camino!", "soldados": "¡Soldados de Herodes!"}.get(tipo, "¡Peligro!")
+	var nombre: String = {"perros": "¡Perros sueltos!", "chacales": "¡Chacales!", "lobos": "¡Lobos!", "ladrones": "¡Ladrones en el camino!", "soldados": "¡Soldados de Herodes!"}.get(tipo, "¡Peligro!")
 	ui.aviso(nombre)
 
 
@@ -124,6 +312,14 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 			_olivo(BASE + Vector3(ax, 0.0, az))
 		else:
 			_caja(Vector3(2.0, 1.8, 2.0), BASE + Vector3(ax, 0.9, az), piedra)
+	# Animales muertos y buitres (caminos del desierto)
+	var n_muertos: int = int(ruta.get("muertos", 0))
+	for k in n_muertos:
+		var mx: float = 20.0 + (largo - 40.0) * float(k) / float(maxi(n_muertos, 1)) + rng.randf_range(-4.0, 4.0)
+		_carrona(BASE + Vector3(mx, 0.0, rng.randf_range(-ANCHO + 3.0, ANCHO - 3.0)), k)
+	var n_buitres: int = int(ruta.get("buitres", 0))
+	for k in n_buitres:
+		_buitre(BASE, 22.0 + float(k) * 4.0, 24.0 + float(k % 3) * 3.0, true, k + 1)
 	# Meta: dos pilares de piedra
 	_caja(Vector3(1.0, 5.0, 1.0), BASE + Vector3(largo, 2.5, -3.0), piedra)
 	_caja(Vector3(1.0, 5.0, 1.0), BASE + Vector3(largo, 2.5, 3.0), piedra)
@@ -145,6 +341,20 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		add_child(comp)
 		comp.position = BASE + Vector3(-2.5, 0.0, 1.0)
 		Modelos.anim(comp, ["Idle", "Idle_Loop"], 0.0)
+	ruta_actual = ruta
+	if ruta.has("mapa"):
+		capa_mapa = CanvasLayer.new()
+		capa_mapa.layer = 9
+		add_child(capa_mapa)
+		mapa_mini = MapaRuta.new()
+		mapa_mini.rutas = [ruta]
+		mapa_mini.activa = 0
+		mapa_mini.progreso = 0.0
+		mapa_mini.titulo_mapa = "Mapa"
+		mapa_mini.size = Vector2(300.0, 200.0)
+		mapa_mini.position = Vector2(get_viewport().get_visible_rect().size.x - 320.0, 90.0)
+		mapa_mini.modulate = Color(1, 1, 1, 0.85)
+		capa_mapa.add_child(mapa_mini)
 	var eventos: Array = ruta["eventos"]
 	var hechos: Array = []
 	for e in eventos:
@@ -190,6 +400,9 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		if t_hud <= 0.0:
 			t_hud = 0.4
 			_hud()
+			if mapa_mini != null:
+				mapa_mini.progreso = clampf(rx2 / largo, 0.0, 1.0)
+				mapa_mini.queue_redraw()
 		if vida_pj <= 0:
 			resultado = 2
 		elif rx2 >= largo - 1.5:
@@ -213,6 +426,14 @@ func _limpiar_viaje() -> void:
 	if comp != null and is_instance_valid(comp):
 		comp.queue_free()
 	comp = null
+	for e in buitres:
+		if is_instance_valid((e as Dictionary)["nodo"]):
+			((e as Dictionary)["nodo"] as Node).queue_free()
+	buitres.clear()
+	if capa_mapa != null and is_instance_valid(capa_mapa):
+		capa_mapa.queue_free()
+	capa_mapa = null
+	mapa_mini = null
 	for nd in curso:
 		if is_instance_valid(nd):
 			(nd as Node).queue_free()
