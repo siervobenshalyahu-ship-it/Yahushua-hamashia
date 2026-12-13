@@ -466,7 +466,7 @@ func _ovejas_vivas() -> int:
 
 
 func _hud() -> void:
-	ui.set_objetivo("Defiende el rebaño · Ola %d/3 · Ovejas %d/8 · Vida %d/5" % [ola_n, _ovejas_vivas(), vida_pj])
+	ui.set_objetivo("Defiende el rebaño · Ola %d/3 · Ovejas %d/8 · Vida %d/%d" % [ola_n, _ovejas_vivas(), vida_pj, Dificultad.vida()])
 
 
 func _destello() -> void:
@@ -488,7 +488,7 @@ func _lobo(alfa: bool, retraso: float) -> void:
 	add_child(l)
 	l.iniciar(Animales.lobo(), 1.3 if alfa else 1.0)
 	l.hp = 4 if alfa else 2
-	l.vel = 5.9 if alfa else 5.4
+	l.vel = (5.9 if alfa else 5.4) * Dificultad.rapidez_lobos()
 	l.ovejas = ovejas
 	l.jugador = jug
 	l.fuego = CAMPO
@@ -585,7 +585,7 @@ func _pelea() -> int:
 			if is_instance_valid(l):
 				vivos.append(l)
 		lobos = vivos
-		if perdidas >= 3:
+		if perdidas >= Dificultad.ovejas_perdibles():
 			return 1
 		if vida_pj <= 0:
 			return 2
@@ -596,7 +596,7 @@ func _pelea() -> int:
 
 func _intento_defensa() -> bool:
 	perdidas = 0
-	vida_pj = 5
+	vida_pj = Dificultad.vida()
 	for o in ovejas:
 		var n: Node3D = o as Node3D
 		n.visible = true
@@ -611,7 +611,7 @@ func _intento_defensa() -> bool:
 		ui.aviso("Ola %d de %d · ¡Lobos!" % [ola_n, OLAS.size()])
 		await _esperar(2.5)
 		var cfg: Dictionary = OLAS[k]
-		for j in int(cfg["n"]):
+		for j in maxi(1, int(cfg["n"]) + Dificultad.lobos_extra()):
 			_lobo(false, 0.5 + float(j) * 2.4)
 		if bool(cfg["alfa"]):
 			_lobo(true, 4.5)

@@ -67,27 +67,36 @@ func _avisar_instalacion() -> void:
 	http.queue_free()
 
 
+const COMO_SE_JUEGA := "Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer: hay una escalera de piedra junto a la plaza y tablones entre las azoteas. Desde arriba, los soldados y los fariseos no te ven."
+
+
 func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
-			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.",
-			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
-		if op == 5:
+			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.\n\nLa dificultad no depende del capítulo: puedes jugar cualquiera en el nivel que quieras.\n" + Dificultad.descripcion(),
+			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
+		if op == 7:
 			await _templo()
 			continue
-		if op == 4:
+		if op == 6:
 			await ui.creditos()
 			continue
-		if op == 1:
-			await _beit_lejem()
+		if op == 5:
+			await ui.preguntar("Cómo se juega",
+				COMO_SE_JUEGA,
+				["Volver"], false)
+			continue
+		if op == 4:
+			Dificultad.cambiar()
+			continue
+		if op == 3:
+			await _egipto()
 			continue
 		if op == 2:
 			await _presentacion()
 			continue
-		if op == 3:
-			await ui.preguntar("Cómo se juega",
-				"Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer: hay una escalera de piedra junto a la plaza y tablones entre las azoteas. Desde arriba, los soldados y los fariseos no te ven.",
-				["Volver"], false)
+		if op == 1:
+			await _beit_lejem()
 			continue
 		await _prologo()
 
@@ -355,7 +364,7 @@ func _revisar_retenes() -> void:
 		# Desde las azoteas nadie lo ve: solo lo interrogan si va por la calle
 		if jugador.global_position.y > 2.2:
 			continue
-		if sqrt(dx * dx + dz * dz) > 4.2:
+		if sqrt(dx * dx + dz * dz) > Dificultad.radio_retenes():
 			continue
 		jugador.control = false
 		mando.activo = false
@@ -457,6 +466,20 @@ func _presentacion() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Presentacion.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+## Capítulo 4: los magos, Herodes y la huida a Mitsráyim.
+func _egipto() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Egipto.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
