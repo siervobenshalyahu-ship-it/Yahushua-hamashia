@@ -9,6 +9,7 @@ const CUEVA := Vector3(60, 0, 0)
 const CAMPO := Vector3(100, 0, 0)
 
 var yos: Node3D
+var partera: Node3D
 var mir: Node3D
 var burro: Node3D
 var bebe: Node3D
@@ -53,6 +54,12 @@ func _p(rol: String, pos: Vector3, semilla: int, anim: Array, mira: Vector3) -> 
 	n.look_at(Vector3(mira.x, pos.y, mira.z), Vector3.UP)
 	Modelos.anim(n, anim, 0.0)
 	return n
+
+
+## Detiene las animaciones de un personaje o animal (el mundo detenido del Protoevangelio).
+func _congelar(n: Node) -> void:
+	for ap in n.find_children("*", "AnimationPlayer", true, false):
+		(ap as AnimationPlayer).speed_scale = 0.0
 
 
 func _ir(n: Node3D, destino: Vector3, secs: float, anim: Array) -> void:
@@ -210,54 +217,97 @@ func reproducir() -> void:
 	await _esperar(2.4)
 	await Dialogos.decir(host, subs, "b_yosef_1")
 	await Dialogos.decir(host, subs, "b_miriam_1")
-	await _esperar(1.6)
+	await Dialogos.decir(host, subs, "r_miriam_2")
+	await Dialogos.decir(host, subs, "r_miriam_3")
+	await _esperar(1.0)
 	await ui.fundir(1.0, 0.6)
-	# 2. La posada
-	yos.position = POSADA + Vector3(0, 0, 4)
-	mir.position = POSADA + Vector3(-1.4, 0, 4.4)
-	burro.position = POSADA + Vector3(-2.6, 0, 4.0)
-	yos.look_at(POSADA + Vector3(3, 0, -1.4), Vector3.UP)
-	mir.look_at(POSADA + Vector3(3, 0, -1.4), Vector3.UP)
-	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.0)
-	Modelos.anim(mir, ["Idle", "Idle_Loop"], 0.0)
-	var posadero: Node3D = _p("Aldeano", POSADA + Vector3(3, 0, -0.2), 21, ["Idle_Talking", "Idle_Talking_Loop"], POSADA + Vector3(0, 0, 4))
-	_camara_a(POSADA + Vector3(-2.5, 1.6, 8.0), POSADA + Vector3(1.0, 1.3, 1.5), 0.1)
-	await ui.fundir(0.0, 0.6)
-	ui.aviso("Aliyta · La habitación de huéspedes")
-	await Dialogos.decir(host, subs, "b_yosef_2")
-	await Dialogos.decir(host, subs, "b_posadero_1")
-	await Dialogos.decir(host, subs, "b_posadero_2")
-	posadero.queue_free()
-	await ui.fundir(1.0, 0.7)
-	# 3. El establo y el nacimiento
-	yos.position = CUEVA + Vector3(3.0, 0, 0.4)
+	# 2. La cueva fuera de la ciudad (Protoevangelio de Santiago 17-18): Yosef deja a Miriam y va por una partera
+	yos.position = CUEVA + Vector3(3.0, 0, 1.6)
 	mir.position = CUEVA + Vector3(0.2, 0, -1.2)
+	burro.position = CUEVA + Vector3(-2.6, 0, -1.8)
+	yos.look_at(CUEVA + Vector3(0.2, 0, -1.2), Vector3.UP)
+	mir.look_at(CUEVA + Vector3(2.0, 0, 0.5), Vector3.UP)
+	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.0)
+	Modelos.anim(mir, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], 0.0)
+	_camara_a(CUEVA + Vector3(0.5, 1.7, 5.0), CUEVA + Vector3(1.0, 0.9, -1.0), 0.1)
+	await ui.fundir(0.0, 0.8)
+	ui.aviso("Me'ara · La cueva a las afueras de Beit Lejem")
+	await Dialogos.decir(host, subs, "r_yosef_1")
+	await _ir(yos, CUEVA + Vector3(-14.0, 0, 5.0), 3.0, ["Walk", "Walk_Loop"])
+	await ui.fundir(1.0, 0.5)
+	# 3. El mundo detenido (Protoevangelio 18) y la partera
+	var quietos: Array = []
+	for k in 4:
+		quietos.append(_p("Aldeano", CUEVA + Vector3(-18.0 - float(k) * 2.2, 0, 4.0 + float(k % 2) * 3.0), 50 + k, ["Walk", "Walk_Loop"], CUEVA + Vector3(-40.0, 0, 5.0)))
+	for k in 3:
+		quietos.append(_poner(Animales.oveja(k == 1), CUEVA + Vector3(-20.0 - float(k) * 2.4, 0, 9.6), 90.0))
+	partera = _p("Aldeana", CUEVA + Vector3(-22.0, 0, 5.6), 2, ["Idle", "Idle_Loop"], CUEVA + Vector3(-12.0, 0, 5.6))
+	yos.position = CUEVA + Vector3(-16.0, 0, 5.6)
+	yos.look_at(CUEVA + Vector3(-22.0, 0, 5.6), Vector3.UP)
+	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.0)
+	_camara_a(CUEVA + Vector3(-17.0, 1.7, 12.5), CUEVA + Vector3(-20.0, 1.2, 5.6), 0.1)
+	await ui.fundir(0.0, 0.8)
+	ui.aviso("El mundo se detuvo")
+	for q in quietos:
+		_congelar(q)
+	await Dialogos.decir(host, subs, "r_yosef_vision")
+	for q2 in quietos:
+		(q2 as Node3D).queue_free()
+	Modelos.anim(partera, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.2)
+	await Dialogos.decir(host, subs, "r_partera_1")
+	await Dialogos.decir(host, subs, "r_yosef_2")
+	await ui.fundir(1.0, 0.7)
+	# 4. La nube de luz, el nacimiento y el buey y el asno (Protoevangelio 19; Pseudo-Mateo 14)
+	yos.position = CUEVA + Vector3(3.0, 0, 1.6)
+	partera.position = CUEVA + Vector3(1.4, 0, 0.9)
+	yos.look_at(CUEVA + Vector3(0.2, 0, -1.2), Vector3.UP)
+	partera.look_at(CUEVA + Vector3(0.2, 0, -1.2), Vector3.UP)
+	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.0)
+	Modelos.anim(partera, ["Idle", "Idle_Loop"], 0.0)
 	burro.queue_free()
 	var b4: Burro3D = Burro3D.crear(1)
 	burro = _poner(b4 if b4 != null else Animales.burro(false), CUEVA + Vector3(-2.6, 0, -1.8), -70.0)
 	_poner(Animales.buey(), CUEVA + Vector3(3.2, 0, -2.0), 75.0)
 	_poner(Animales.oveja(false), CUEVA + Vector3(-1.2, 0, -2.4), 20.0)
-	_poner(Animales.oveja(true), CUEVA + Vector3(-0.5, 0, -1.8), 200.0)
-	yos.look_at(CUEVA + Vector3(0.2, 0, -1.2), Vector3.UP)
-	mir.look_at(CUEVA + Vector3(2.0, 0, 0.5), Vector3.UP)
 	Modelos.anim(mir, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], 0.0)
-	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.0)
 	_camara_a(CUEVA + Vector3(0.5, 1.7, 5.0), CUEVA + Vector3(1.0, 0.9, -1.0), 0.1)
 	await ui.fundir(0.0, 0.8)
-	ui.aviso("Dira d'be'ira · Donde duermen los animales")
+	ui.aviso("Ananá d'nuhrá · Una nube de luz cubre la cueva")
+	var tw0 := create_tween().set_parallel(true)
+	tw0.tween_property(luz_gloria, "light_energy", 4.0, 2.5)
 	await _esperar(3.0)
 	await ui.fundir(1.0, 1.2)
 	bebe.visible = true
-	Modelos.anim(mir, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], 0.0)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(luz_gloria, "light_energy", 2.4, 3.0)
 	tw.tween_property(luz_estrella, "light_energy", 6.0, 3.0)
 	_camara_a(CUEVA + Vector3(0.6, 1.5, 3.4), CUEVA + Vector3(1.6, 0.6, -2.2), 0.1)
 	await ui.fundir(0.0, 1.2)
+	await Dialogos.decir(host, subs, "r_partera_2")
 	await Dialogos.cuento(host, ui, "b_narr_2", "Beit Lejem")
 	await Dialogos.decir(host, subs, "b_yosef_3")
+	await Dialogos.cuento(host, ui, "r_narr_buey", "El buey y el asno", "Continuar")
+	# 5. Shlomit duda y su mano se seca (Protoevangelio 20)
+	var salome: Node3D = _p("Aldeana", CUEVA + Vector3(3.6, 0, 3.0), 9, ["Idle", "Idle_Loop"], CUEVA + Vector3(0.2, 0, -1.2))
+	ui.aviso("Shlomit · La que dudó")
+	await Dialogos.decir(host, subs, "r_salome_1")
+	Modelos.anim(salome, ["Hit_Chest", "Hit_Head", "Idle"], 0.1)
+	await Dialogos.decir(host, subs, "r_salome_2")
+	mensajero = Modelos.persona("Gavriel", 3)
+	if mensajero != null:
+		add_child(mensajero)
+		mensajero.position = CUEVA + Vector3(5.0, 0.6, 1.0)
+		mensajero.look_at(CUEVA + Vector3(3.6, 0.6, 3.0), Vector3.UP)
+		Modelos.anim(mensajero, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.0)
+		Modelos.alas_cara(mensajero, true, 0.0)
+	await Dialogos.decir(host, subs, "r_malaj_s")
+	if mensajero != null:
+		mensajero.queue_free()
+		mensajero = null
+	salome.queue_free()
 	await _esperar(1.0)
 	await ui.fundir(1.0, 0.8)
+	partera.queue_free()
 	# 4. El campo: el mensajero de Elohim y los pastores
 	for k in 3:
 		var pa: Node3D = _p("Aldeano", CAMPO + Vector3(-1.8 + float(k) * 1.8, 0, 1.6), 30 + k, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], CAMPO)

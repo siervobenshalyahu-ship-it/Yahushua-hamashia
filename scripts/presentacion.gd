@@ -11,7 +11,6 @@ const PATIO := Vector3(80, 0, 0)
 var kohen: Node3D
 var shimon: Node3D
 var jana: Node3D
-var partera: Node3D
 var fuego_altar: OmniLight3D
 
 
