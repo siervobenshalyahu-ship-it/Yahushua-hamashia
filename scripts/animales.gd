@@ -176,6 +176,36 @@ static func lobo() -> Node3D:
 			inc.add_child(ojo)
 	return n
 
+## Chacal dorado del desierto: delgado, de orejas grandes y ojos que brillan.
+static func chacal() -> Node3D:
+	return _canino({"col": Color(0.68, 0.5, 0.27), "claro": Color(0.88, 0.76, 0.55), "oscuro": Color(0.14, 0.1, 0.07),
+		"r": 0.15, "l": 0.62, "ap": 0.44, "pr": 0.03, "cuello": 0.26, "hw": 0.07, "hh": 0.08, "hl": 0.3, "oreja": 0.75})
+
+
+## Perro callejero de pelo corto.
+static func perro() -> Node3D:
+	return _canino({"col": Color(0.46, 0.32, 0.2), "claro": Color(0.82, 0.74, 0.62), "oscuro": Color(0.1, 0.08, 0.06),
+		"r": 0.18, "l": 0.66, "ap": 0.4, "pr": 0.04, "cuello": 0.24, "hw": 0.08, "hh": 0.09, "hl": 0.28, "oreja": 0.4})
+
+
+static func _canino(c: Dictionary) -> Node3D:
+	var n: Node3D = _cuad(c)
+	var cab: Node = n.find_child("Cabeza", true, false)
+	if cab != null and cab.get_child_count() > 0:
+		var inc: Node3D = cab.get_child(0) as Node3D
+		var brillo := StandardMaterial3D.new()
+		brillo.albedo_color = Color(1.0, 0.8, 0.2)
+		brillo.emission_enabled = true
+		brillo.emission = Color(1.0, 0.7, 0.1)
+		brillo.emission_energy_multiplier = 2.5
+		for sx in [-1.0, 1.0]:
+			var ojo := MeshInstance3D.new()
+			ojo.mesh = _esfera(0.03)
+			ojo.material_override = brillo
+			ojo.position = Vector3(float(sx) * float(c["hw"]) * 0.8, float(c["hh"]) * 0.4, -float(c["hl"]) * 0.35)
+			inc.add_child(ojo)
+	return n
+
 
 static func buey() -> Node3D:
 	var b3 := Burro3D.crear_ruta("res://assets/animales/buey.glb")

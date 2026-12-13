@@ -43,113 +43,104 @@ func _process(d: float) -> void:
 		ala_d.rotation.z = -0.12 - aleteo
 
 
-## Buitre con las alas abiertas que da vueltas en el cielo.
+## Buitre con las alas abiertas que da vueltas en el cielo (alas de plumas largas, cuello pelado y pico ganchudo).
 func _buitre(centro: Vector3, radio: float, alt: float, sigue: bool, semilla: int) -> void:
 	var n := Node3D.new()
 	add_child(n)
-	var oscuro: Material = _mat(Color(0.12, 0.1, 0.09))
+	var oscuro: Material = _mat(Color(0.14, 0.11, 0.09))
+	var pardo: Material = _mat(Color(0.28, 0.2, 0.14))
+	var piel: Material = _mat(Color(0.78, 0.55, 0.5))
 	var cuerpo := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.5
-	sm.height = 1.0
-	cuerpo.mesh = sm
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.28
+	cap.height = 1.1
+	cap.radial_segments = 14
+	cap.rings = 6
+	cuerpo.mesh = cap
 	cuerpo.material_override = oscuro
-	cuerpo.scale = Vector3(1.0, 0.45, 0.5)
+	cuerpo.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	n.add_child(cuerpo)
+	Animales._entre(n, Vector3(0, 0.05, -0.45), Vector3(0, 0.12, -0.8), 0.1, 0.07, piel)
 	var cabeza := MeshInstance3D.new()
-	var sm2 := SphereMesh.new()
-	sm2.radius = 0.16
-	sm2.height = 0.32
-	cabeza.mesh = sm2
-	cabeza.material_override = _mat(Color(0.75, 0.5, 0.45))
-	cabeza.position = Vector3(0.0, 0.05, -0.62)
+	cabeza.mesh = Animales._esfera(0.1)
+	cabeza.material_override = piel
+	cabeza.position = Vector3(0, 0.14, -0.85)
 	n.add_child(cabeza)
+	var pico := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 0.0
+	pm.bottom_radius = 0.05
+	pm.height = 0.18
+	pm.radial_segments = 8
+	pico.mesh = pm
+	pico.material_override = _mat(Color(0.8, 0.7, 0.4))
+	pico.position = Vector3(0, 0.1, -0.97)
+	pico.rotation_degrees = Vector3(-110.0, 0.0, 0.0)
+	n.add_child(pico)
+	Animales._entre(n, Vector3(0, 0.0, 0.5), Vector3(0, -0.05, 0.9), 0.15, 0.05, oscuro)
 	for lado in [-1.0, 1.0]:
 		var pivote := Node3D.new()
 		pivote.name = "AlaI" if lado < 0.0 else "AlaD"
 		n.add_child(pivote)
-		pivote.position = Vector3(lado * 0.3, 0.1, 0.0)
-		var ala := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(1.9, 0.05, 0.75)
-		ala.mesh = bm
-		ala.material_override = oscuro
-		ala.position = Vector3(lado * 0.95, 0.0, 0.0)
-		pivote.add_child(ala)
+		pivote.position = Vector3(lado * 0.2, 0.1, -0.1)
+		# Ala: brazo ancho y plumas largas abiertas como dedos
+		var brazo := MeshInstance3D.new()
+		brazo.mesh = Animales._esfera(0.5)
+		brazo.material_override = pardo
+		brazo.scale = Vector3(1.6, 0.12, 0.8)
+		brazo.position = Vector3(lado * 0.7, 0.0, 0.0)
+		pivote.add_child(brazo)
+		for k in 6:
+			var pluma := MeshInstance3D.new()
+			var pc := CapsuleMesh.new()
+			pc.radius = 0.07
+			pc.height = 0.95
+			pc.radial_segments = 8
+			pc.rings = 3
+			pluma.mesh = pc
+			pluma.material_override = oscuro
+			pluma.position = Vector3(lado * (1.35 + float(k) * 0.1), 0.0, -0.3 + float(k) * 0.16)
+			pluma.rotation_degrees = Vector3(90.0 + float(k - 3) * 4.0, 0.0, float(lado) * -88.0)
+			pivote.add_child(pluma)
 	n.scale = Vector3.ONE * 2.2
 	buitres.append({"nodo": n, "centro": centro, "radio": radio, "alt": alt, "sigue": sigue, "ang": float(semilla) * 1.7, "vel": 0.35 + float(semilla % 3) * 0.08})
 
 
-## Un animal muerto en el camino: costillar, cráneo y huesos sueltos.
+## Un animal muerto en el camino: un burro o un chacal tumbado, costillar al descubierto y huesos sueltos.
 func _carrona(pos: Vector3, semilla: int) -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
 	n.position = pos
 	n.rotation.y = float(semilla) * 1.3
 	var hueso: Material = _mat(Color(0.88, 0.84, 0.72))
-	var piel: Material = _mat(Color(0.35, 0.28, 0.2))
-	var cuerpo := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.6
-	sm.height = 1.2
-	cuerpo.mesh = sm
-	cuerpo.material_override = piel
-	cuerpo.scale = Vector3(1.6, 0.35, 0.8)
-	cuerpo.position = Vector3(0, 0.2, 0)
-	n.add_child(cuerpo)
+	var cuerpo: Node3D = Animales.burro(false) if semilla % 2 == 0 else Animales.oveja(false)
+	if cuerpo != null:
+		n.add_child(cuerpo)
+		cuerpo.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+		cuerpo.position = Vector3(0.0, 0.52 if semilla % 2 == 0 else 0.4, 0.0)
+	# Costillar visible al lado
 	for k in 6:
 		var costilla := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.025
-		cm.bottom_radius = 0.025
-		cm.height = 1.0
-		costilla.mesh = cm
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.025
+		tm.outer_radius = 0.3 - absf(float(k) - 2.5) * 0.03
+		tm.rings = 14
+		tm.ring_segments = 6
+		costilla.mesh = tm
 		costilla.material_override = hueso
-		costilla.position = Vector3(-0.7 + float(k) * 0.28, 0.45, 0.0)
-		costilla.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+		costilla.position = Vector3(1.6 + float(k) * 0.14, 0.12, 0.2)
+		costilla.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+		costilla.scale = Vector3(1.0, 1.0, 0.6)
 		n.add_child(costilla)
 	var craneo := MeshInstance3D.new()
-	var sm2 := SphereMesh.new()
-	sm2.radius = 0.2
-	sm2.height = 0.4
-	craneo.mesh = sm2
+	craneo.mesh = Animales._esfera(0.17)
 	craneo.material_override = hueso
-	craneo.position = Vector3(1.25, 0.18, 0.1)
+	craneo.scale = Vector3(1.0, 0.8, 1.4)
+	craneo.position = Vector3(2.7, 0.12, 0.3)
 	n.add_child(craneo)
 	for k in 3:
-		var h := MeshInstance3D.new()
-		var cm2 := CylinderMesh.new()
-		cm2.top_radius = 0.04
-		cm2.bottom_radius = 0.04
-		cm2.height = 0.7
-		h.mesh = cm2
-		h.material_override = hueso
-		h.position = Vector3(-1.4 + float(k) * 0.5, 0.05, 0.9 + float(k) * 0.3)
-		h.rotation_degrees = Vector3(80.0, float(k) * 40.0, 90.0)
-		n.add_child(h)
+		Animales._entre(n, Vector3(1.2 + float(k) * 0.6, 0.04, 0.9 + float(k) * 0.2), Vector3(1.55 + float(k) * 0.6, 0.06, 1.1 + float(k) * 0.25), 0.04, 0.03, hueso)
 	return n
-
-
-func _hud() -> void:
-	if modo_viaje and jug != null:
-		var falta: int = maxi(int(largo_viaje - (jug.global_position.x - BASE.x)), 0)
-		ui.set_objetivo("%s · Faltan %d m · Vida %d/%d" % [titulo_viaje, falta, vida_pj, Dificultad.vida()])
-	else:
-		super._hud()
-
-
-## Muestra los caminos y devuelve el índice elegido.
-func _elegir_camino(titulo: String, rutas: Array) -> int:
-	if (rutas[0] as Dictionary).has("mapa"):
-		return await _elegir_en_mapa(titulo, rutas)
-	var nombres: Array = []
-	var texto := "Hay varios caminos. Ninguno es igual: cambian el largo, los obstáculos y los peligros.\n"
-	for r in rutas:
-		var d: Dictionary = r
-		nombres.append(str(d["nombre"]))
-		texto += "\n• %s: %s" % [str(d["nombre"]), str(d["desc"])]
-	texto += "\n\nDificultad: " + Dificultad.nombre()
-	return await ui.preguntar(titulo, texto, nombres, false)
 
 
 ## Elegir el camino sobre un mapa: se toca una ruta para verla y luego "Partir por este camino".
@@ -217,8 +208,8 @@ func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 	var rapidez := 5.4
 	match tipo:
 		"perros":
-			modelo = Animales.lobo()
-			escala = 0.7
+			modelo = Animales.perro()
+			escala = 1.0
 			vida_e = 1
 			rapidez = 5.2
 		"lobos":
@@ -235,8 +226,8 @@ func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 			vida_e = 4
 			rapidez = 5.0
 		"chacales":
-			modelo = Animales.lobo()
-			escala = 0.55
+			modelo = Animales.chacal()
+			escala = 1.0
 			vida_e = 1
 			rapidez = 6.3
 	if modelo == null:

@@ -19,13 +19,14 @@ func armar(escala: float = 1.0) -> void:
 	clara.albedo_color = Color(0.7, 0.62, 0.3)
 	for k in 3:
 		var aro := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.5 - float(k) * 0.12
-		cm.bottom_radius = 0.5 - float(k) * 0.12
-		cm.height = 0.14
-		aro.mesh = cm
+		var tm := TorusMesh.new()
+		tm.outer_radius = 0.5 - float(k) * 0.12
+		tm.inner_radius = tm.outer_radius - 0.2
+		tm.rings = 20
+		tm.ring_segments = 10
+		aro.mesh = tm
 		aro.material_override = piel
-		aro.position = Vector3(0, 0.07 + float(k) * 0.12, 0)
+		aro.position = Vector3(0, 0.1 + float(k) * 0.14, 0)
 		cuerpo.add_child(aro)
 	cuello = Node3D.new()
 	cuerpo.add_child(cuello)
