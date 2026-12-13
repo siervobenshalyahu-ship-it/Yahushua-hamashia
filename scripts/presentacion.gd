@@ -1,5 +1,5 @@
 class_name Presentacion
-extends BeitLejem
+extends Travesia
 ## Capítulo 3: Yahushua es circuncidado al octavo día y recibe su nombre (Lucas 2:21; el Evangelio árabe
 ## de la infancia añade a la anciana con el frasco de nardo). A los cuarenta días lo presentan en el Templo:
 ## el rescate del primogénito, Shimon y Janá bat Penuel (Lucas 2:22-39).
@@ -7,6 +7,19 @@ extends BeitLejem
 
 const CASA := Vector3(0, 0, 0)
 const PATIO := Vector3(80, 0, 0)
+
+## Caminos de Beit Lejem a Yerushalayim (Lucas 2:22): cada uno con su largo y sus peligros.
+const RUTAS_TEMPLO := [
+	{"nombre": "Camino real de los peregrinos", "desc": "el más largo y con pocas rocas; perros sueltos en las aldeas y un ladrón al final.",
+		"largo": 240.0, "suelo": Color(0.62, 0.55, 0.4), "arboles": "olivos", "rocas": 5,
+		"eventos": [{"x": 70.0, "tipo": "perros", "n": 2}, {"x": 170.0, "tipo": "ladrones", "n": 1}]},
+	{"nombre": "Valle de Refaim", "desc": "el más corto, pero hay muchas rocas y dos bandas de ladrones.",
+		"largo": 150.0, "suelo": Color(0.55, 0.5, 0.36), "arboles": "rocas", "rocas": 14,
+		"eventos": [{"x": 45.0, "tipo": "ladrones", "n": 2}, {"x": 105.0, "tipo": "ladrones", "n": 3}]},
+	{"nombre": "Senda de los pastores por el monte", "desc": "largo medio, con rocas y subidas; lobos del monte y perros de otro rebaño.",
+		"largo": 195.0, "suelo": Color(0.48, 0.52, 0.34), "arboles": "olivos", "rocas": 10,
+		"eventos": [{"x": 55.0, "tipo": "lobos", "n": 2}, {"x": 110.0, "tipo": "perros", "n": 3}, {"x": 160.0, "tipo": "lobos", "n": 3}]},
+]
 
 var kohen: Node3D
 var shimon: Node3D
@@ -124,6 +137,9 @@ func reproducir() -> void:
 	ui.aviso("Har HaBayit · El Monte del Templo")
 	await Dialogos.decir(host, subs, "c_miriam_1")
 	await Dialogos.cuento(host, ui, "c_narr_2", "Yerushalayim")
+	await _viaje("Camino a Yerushalayim", RUTAS_TEMPLO, "Yosef")
+	camara.current = true
+	await ui.fundir(0.0, 0.8)
 	_ir(yos, PATIO + Vector3(-4.0, 0, 2.0), 5.0, ["Walk", "Walk_Loop"])
 	_ir(mir, PATIO + Vector3(-5.4, 0, 2.6), 5.0, ["Walk", "Walk_Loop"])
 	await _esperar(5.2)

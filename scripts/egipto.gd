@@ -7,6 +7,19 @@ extends Presentacion
 const DESIERTO := Vector3(0, 0, 80)
 const IDOLOS := Vector3(60, 0, 80)
 
+## Caminos de la huida a Mitsráyim (Mateo 2:13-14)
+const RUTAS_EGIPTO := [
+	{"nombre": "Vía Maris, por la costa", "desc": "camino ancho y largo; patrullas de soldados de Herodes y ladrones (Titus y Dumaco).",
+		"largo": 300.0, "suelo": Color(0.82, 0.72, 0.5), "arboles": "palmas", "rocas": 6,
+		"eventos": [{"x": 80.0, "tipo": "soldados", "n": 2}, {"x": 170.0, "tipo": "ladrones", "n": 2}, {"x": 250.0, "tipo": "soldados", "n": 3}]},
+	{"nombre": "Camino del Néguev", "desc": "el más largo y solitario; lobos del desierto, perros salvajes y muchas rocas.",
+		"largo": 340.0, "suelo": Color(0.86, 0.74, 0.46), "arboles": "rocas", "rocas": 16,
+		"eventos": [{"x": 60.0, "tipo": "lobos", "n": 2}, {"x": 130.0, "tipo": "perros", "n": 3}, {"x": 220.0, "tipo": "lobos", "n": 3}]},
+	{"nombre": "Senda de Hebrón y Be'er Sheva", "desc": "el más corto y con muchos peligros: ladrones, perros, soldados y lobos.",
+		"largo": 260.0, "suelo": Color(0.78, 0.66, 0.44), "arboles": "palmas", "rocas": 9,
+		"eventos": [{"x": 70.0, "tipo": "ladrones", "n": 3}, {"x": 140.0, "tipo": "perros", "n": 2}, {"x": 200.0, "tipo": "soldados", "n": 2}, {"x": 235.0, "tipo": "lobos", "n": 2}]},
+]
+
 var palmera: Node3D
 var copa: Node3D
 var fuente: MeshInstance3D
@@ -110,6 +123,10 @@ func reproducir() -> void:
 		mensajero.queue_free()
 		mensajero = null
 	await Dialogos.cuento(host, ui, "d_narr_2", "Beit Lejem", "Continuar")
+	var camino: String = await _viaje("La huida a Mitsráyim", RUTAS_EGIPTO, "Yosef")
+	camara.current = true
+	if camino.begins_with("Vía Maris"):
+		await Dialogos.cuento(host, ui, "d_narr_ladrones", "Titus y Dumaco", "Continuar")
 	await ui.fundir(1.0, 0.6)
 	# 3. La huida por el desierto
 	entorno.ambient_light_energy = 0.7
