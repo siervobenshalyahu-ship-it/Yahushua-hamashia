@@ -33,6 +33,16 @@ var cayado_mano: Node3D
 var t_golpe := 0.0
 var t_anim := 0.0
 var fin_carrera := false
+var buey_c: Node3D
+var oveja_c: Node3D
+var bebe_cuerpo: MeshInstance3D
+var ayudantes: Array = []
+var cayados_suelo: Array = []
+
+## Cuánto se hunde cada animal en el suelo para verse echado (las patas quedan bajo la paja)
+const HUNDE_ASNO := 0.5
+const HUNDE_BUEY := 0.55
+const HUNDE_OVEJA := 0.3
 
 const OLAS := [{"n": 2, "alfa": false}, {"n": 3, "alfa": false}, {"n": 3, "alfa": true}]
 const FIN_CARRERA := Vector3(66.0, 0.0, 1.0)
@@ -83,6 +93,55 @@ func _poner(n: Node3D, pos: Vector3, yaw_grados: float) -> Node3D:
 	return n
 
 
+## Gira a un animal o personaje hacia un punto (solo en el plano).
+func _girar_a(n: Node3D, destino: Vector3, secs: float) -> void:
+	if not is_instance_valid(n):
+		return
+	var d: Vector3 = destino - n.global_position
+	d.y = 0.0
+	if d.length() < 0.05:
+		return
+	var meta: float = lerp_angle(n.rotation.y, atan2(-d.x, -d.z), 1.0)
+	if secs <= 0.0:
+		n.rotation.y = meta
+		return
+	var tw := create_tween()
+	tw.tween_property(n, "rotation:y", meta, secs).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+
+
+## El animal se echa: se hunde hasta que el vientre toca el suelo (las patas quedan bajo la paja).
+func _echar(n: Node3D, hundir: float, secs: float) -> void:
+	if not is_instance_valid(n):
+		return
+	var tw := create_tween()
+	tw.tween_property(n, "position:y", -hundir, secs).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+
+
+## El animal se levanta, se vuelve hacia el pesebre y se postra ante el niño.
+func _adorar(n: Node3D, hundir: float, retraso: float) -> void:
+	if not is_instance_valid(n):
+		return
+	await _esperar(retraso)
+	var tw := create_tween()
+	tw.tween_property(n, "position:y", 0.0, 1.6).set_trans(Tween.TRANS_SINE)
+	await tw.finished
+	await _girar_a(n, CUEVA + Vector3(1.6, 0.0, -2.2), 0.9)
+	var tw2 := create_tween().set_parallel(true)
+	tw2.tween_property(n, "position:y", -hundir * 0.3, 1.4).set_trans(Tween.TRANS_SINE)
+	tw2.tween_property(n, "rotation:x", -0.26, 1.4).set_trans(Tween.TRANS_SINE)
+	if n is Burro3D:
+		tw2.tween_property(n, "postrado", 1.0, 1.4)
+	await tw2.finished
+
+
+func _adorar_animales() -> void:
+	_adorar(burro, HUNDE_ASNO, 0.0)
+	_adorar(buey_c, HUNDE_BUEY, 0.5)
+	await _adorar(oveja_c, HUNDE_OVEJA, 1.0)
+
+
 ## Cayado de pastor clavado junto a un pastor.
 func _cayado(pos: Vector3) -> void:
 	var madera := _mat(Color(0.35, 0.22, 0.1))
@@ -90,6 +149,8 @@ func _cayado(pos: Vector3) -> void:
 	vara.rotation_degrees.z = 4.0
 	var gancho: MeshInstance3D = _cilindro(0.022, 0.3, pos + Vector3(-0.1, 1.72, 0), madera)
 	gancho.rotation_degrees.z = 70.0
+	cayados_suelo.append(vara)
+	cayados_suelo.append(gancho)
 
 
 func armar() -> void:
@@ -131,6 +192,7 @@ func armar() -> void:
 	bebe.position = CUEVA + Vector3(1.6, 0.6, -2.2)
 	var cuerpo: MeshInstance3D = _caja(Vector3(0.18, 0.12, 0.5), Vector3.ZERO, _mat(Color(0.93, 0.9, 0.82)))
 	cuerpo.reparent(bebe, false)
+	bebe_cuerpo = cuerpo
 	var cab := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.09
@@ -204,15 +266,17 @@ func reproducir() -> void:
 	await Dialogos.cuento(host, ui, "b_narr_1", "Beit Lejem, la ciudad de David")
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Capítulo 2 · Beit Lejem")
-	# 1. En el camino, al caer la noche
+	# 1. En el camino, al caer la noche: Miriam va montada en el asno y Yosef lo guía
 	yos = _p("Yosef", CAMINO + Vector3(-8, 0, 0), 1, ["Walk", "Walk_Loop"], CAMINO + Vector3(16, 0, 0))
-	mir = _p("Miriam", CAMINO + Vector3(-9.5, 0, 0.8), 5, ["Walk", "Walk_Loop"], CAMINO + Vector3(16, 0, 0))
 	var b3: Burro3D = Burro3D.crear(2)
 	burro = _poner(b3 if b3 != null else Animales.burro(true), CAMINO + Vector3(-10.5, 0, -0.6), -90.0)
 	if b3 != null:
 		b3.caminando = true
+	mir = _p("Miriam", Vector3.ZERO, 5, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], Vector3(0, 0, -5))
+	mir.reparent(burro, false)
+	mir.position = Vector3(0, 0.52, 0.05)
+	mir.rotation = Vector3.ZERO
 	_camara_a(CAMINO + Vector3(2, 1.7, 6.5), CAMINO + Vector3(-2, 1.2, 0), 0.1)
-	_ir(mir, CAMINO + Vector3(5, 0, 0.8), 6.0, ["Walk", "Walk_Loop"])
 	_ir(burro, CAMINO + Vector3(3.5, 0, -0.6), 6.0, [])
 	_ir(yos, CAMINO + Vector3(6.5, 0, 0), 6.0, ["Walk", "Walk_Loop"])
 	await _esperar(2.4)
@@ -222,17 +286,38 @@ func reproducir() -> void:
 	await Dialogos.decir(host, subs, "r_miriam_3")
 	await _esperar(1.0)
 	await ui.fundir(1.0, 0.6)
-	# 2. La cueva fuera de la ciudad (Protoevangelio de Santiago 17-18): Yosef deja a Miriam y va por una partera
-	yos.position = CUEVA + Vector3(3.0, 0, 1.6)
-	mir.position = CUEVA + Vector3(0.2, 0, -1.2)
-	burro.position = CUEVA + Vector3(-2.6, 0, -1.8)
-	yos.look_at(CUEVA + Vector3(0.2, 0, -1.2), Vector3.UP)
-	mir.look_at(CUEVA + Vector3(2.0, 0, 0.5), Vector3.UP)
-	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.0)
-	Modelos.anim(mir, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], 0.0)
-	_camara_a(CUEVA + Vector3(0.5, 1.7, 5.0), CUEVA + Vector3(1.0, 0.9, -1.0), 0.1)
+	# 2. La cueva fuera de la ciudad (Protoevangelio 17-18): el buey y la oveja ya están echados; llega el asno con Miriam
+	var centro: Vector3 = CUEVA + Vector3(0.2, 0, -1.2)
+	buey_c = _poner(Animales.buey(), CUEVA + Vector3(3.3, 0, -1.0), 0.0)
+	oveja_c = _poner(Animales.oveja(false), CUEVA + Vector3(-1.5, 0, -2.6), 0.0)
+	buey_c.look_at(Vector3(centro.x, 0.0, centro.z), Vector3.UP)
+	oveja_c.look_at(Vector3(centro.x, 0.0, centro.z), Vector3.UP)
+	buey_c.position.y = -HUNDE_BUEY
+	oveja_c.position.y = -HUNDE_OVEJA
+	yos.position = CUEVA + Vector3(-10.5, 0, 1.2)
+	burro.position = CUEVA + Vector3(-13.0, 0, 2.2)
+	Modelos.anim(yos, ["Walk", "Walk_Loop"], 0.0)
+	if b3 != null:
+		b3.caminando = true
+	_camara_a(CUEVA + Vector3(1.5, 1.7, 5.6), CUEVA + Vector3(-1.0, 0.9, -1.0), 0.1)
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Me'ara · La cueva a las afueras de Beit Lejem")
+	_ir(yos, CUEVA + Vector3(-3.8, 0, 0.6), 4.0, ["Walk", "Walk_Loop"])
+	await _ir(burro, CUEVA + Vector3(-2.7, 0, -1.7), 4.0, [])
+	if b3 != null:
+		b3.caminando = false
+	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.2)
+	await _esperar(0.6)
+	# Miriam baja del asno y se sienta sobre la paja; el asno se echa con los demás animales
+	mir.reparent(self, true)
+	await _ir(mir, centro, 1.8, ["Walk", "Walk_Loop"])
+	mir.look_at(CUEVA + Vector3(2.0, 0, 0.5), Vector3.UP)
+	Modelos.anim(mir, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], 0.2)
+	_girar_a(burro, centro, 0.8)
+	await _echar(burro, HUNDE_ASNO, 1.6)
+	await _ir(yos, CUEVA + Vector3(3.0, 0, 1.6), 3.0, ["Walk", "Walk_Loop"])
+	yos.look_at(centro, Vector3.UP)
+	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.2)
 	await Dialogos.decir(host, subs, "r_yosef_1")
 	await _ir(yos, CUEVA + Vector3(-14.0, 0, 5.0), 3.0, ["Walk", "Walk_Loop"])
 	await ui.fundir(1.0, 0.5)
@@ -258,32 +343,91 @@ func reproducir() -> void:
 	await Dialogos.decir(host, subs, "r_partera_1")
 	await Dialogos.decir(host, subs, "r_yosef_2")
 	await ui.fundir(1.0, 0.7)
-	# 4. La nube de luz, el nacimiento y el buey y el asno (Protoevangelio 19; Pseudo-Mateo 14)
-	yos.position = CUEVA + Vector3(3.0, 0, 1.6)
-	partera.position = CUEVA + Vector3(1.4, 0, 0.9)
-	yos.look_at(CUEVA + Vector3(0.2, 0, -1.2), Vector3.UP)
-	partera.look_at(CUEVA + Vector3(0.2, 0, -1.2), Vector3.UP)
+	# 4. La nube de luz y el nacimiento (Protoevangelio 19): la partera asiste, recibe al niño y lo acuesta en el pesebre
+	yos.position = CUEVA + Vector3(3.0, 0, 1.4)
+	yos.look_at(centro, Vector3.UP)
 	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.0)
-	Modelos.anim(partera, ["Idle", "Idle_Loop"], 0.0)
-	burro.queue_free()
-	var b4: Burro3D = Burro3D.crear(1)
-	burro = _poner(b4 if b4 != null else Animales.burro(false), CUEVA + Vector3(-2.6, 0, -1.8), -70.0)
-	_poner(Animales.buey(), CUEVA + Vector3(3.2, 0, -2.0), 75.0)
-	_poner(Animales.oveja(false), CUEVA + Vector3(-1.2, 0, -2.4), 20.0)
+	partera.position = CUEVA + Vector3(-0.8, 0, -0.3)
+	partera.look_at(centro, Vector3.UP)
+	Modelos.anim(partera, ["Crouch_Idle_Loop", "Crouch_Idle", "Idle"], 0.0)
 	Modelos.anim(mir, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], 0.0)
-	_camara_a(CUEVA + Vector3(0.5, 1.7, 5.0), CUEVA + Vector3(1.0, 0.9, -1.0), 0.1)
+	_camara_a(CUEVA + Vector3(0.4, 1.6, 4.4), CUEVA + Vector3(0.6, 0.8, -1.2), 0.1)
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Ananá d'nuhrá · Una nube de luz cubre la cueva")
 	var tw0 := create_tween().set_parallel(true)
 	tw0.tween_property(luz_gloria, "light_energy", 4.0, 2.5)
+	await _esperar(1.8)
+	ui.aviso("La partera asiste a Miriam en el parto")
+	Modelos.anim(partera, ["Interact"], 0.1)
 	await _esperar(3.0)
-	await ui.fundir(1.0, 1.2)
+	# El niño nace: destello de luz y la partera lo recibe en sus manos
+	bebe_cuerpo.material_override = _mat(Color(0.8, 0.6, 0.45))
 	bebe.visible = true
+	bebe.reparent(partera, false)
+	bebe.position = Vector3(0.12, 1.0, -0.42)
+	bebe.rotation_degrees = Vector3(0, 90, 0)
+	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.2)
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(luz_gloria, "light_energy", 2.4, 3.0)
+	tw.tween_property(luz_gloria, "light_energy", 2.4, 3.0).from(9.0)
 	tw.tween_property(luz_estrella, "light_energy", 6.0, 3.0)
-	_camara_a(CUEVA + Vector3(0.6, 1.5, 3.4), CUEVA + Vector3(1.6, 0.6, -2.2), 0.1)
-	await ui.fundir(0.0, 1.2)
+	ui.aviso("La partera recibe al niño en sus manos")
+	await _esperar(2.4)
+	# Le corta el cordón del ombligo
+	ui.aviso("Le corta el cordón del ombligo")
+	var cordon := MeshInstance3D.new()
+	var cmm := CylinderMesh.new()
+	cmm.top_radius = 0.012
+	cmm.bottom_radius = 0.012
+	cmm.height = 0.3
+	cordon.mesh = cmm
+	cordon.material_override = _mat(Color(0.85, 0.7, 0.7))
+	bebe.add_child(cordon)
+	cordon.position = Vector3(0, 0.2, 0.0)
+	var cuchillo: MeshInstance3D = _caja(Vector3(0.12, 0.012, 0.02), Vector3.ZERO, _mat(Color(0.7, 0.72, 0.75)))
+	cuchillo.reparent(partera, false)
+	cuchillo.position = Vector3(0.4, 1.33, -0.42)
+	Modelos.anim(partera, ["Interact"], 0.1)
+	var twc := create_tween()
+	twc.tween_property(cuchillo, "position:x", 0.14, 1.0)
+	await twc.finished
+	cmm.height = 0.06
+	cordon.position = Vector3(0, 0.08, 0.0)
+	await _esperar(0.6)
+	cuchillo.queue_free()
+	# Lo lava y lo limpia con un lienzo
+	ui.aviso("Lo lava y lo limpia con lienzos tibios")
+	var lienzo: MeshInstance3D = _caja(Vector3(0.28, 0.015, 0.2), Vector3.ZERO, _mat(Color(0.95, 0.94, 0.9)))
+	lienzo.reparent(partera, false)
+	lienzo.position = Vector3(0.12, 1.16, -0.42)
+	for k in 3:
+		Modelos.anim(partera, ["Interact"], 0.1)
+		var twl := create_tween()
+		twl.tween_property(lienzo, "position:x", -0.04, 0.55)
+		twl.tween_property(lienzo, "position:x", 0.2, 0.55)
+		await twl.finished
+	lienzo.queue_free()
+	cordon.queue_free()
+	ui.aviso("Lo envuelve en pañales")
+	await _esperar(1.2)
+	bebe_cuerpo.material_override = _mat(Color(0.93, 0.9, 0.82))
+	await _esperar(1.0)
+	# Lo acuesta en el pesebre
+	ui.aviso("Y lo acuesta en un pesebre")
+	_camara_a(CUEVA + Vector3(1.2, 1.5, 3.0), CUEVA + Vector3(1.0, 0.8, -1.6), 1.2)
+	await _ir(partera, CUEVA + Vector3(1.9, 0, -1.2), 2.2, ["Walk", "Walk_Loop"])
+	partera.look_at(CUEVA + Vector3(1.6, 0, -2.2), Vector3.UP)
+	Modelos.anim(partera, ["Interact"], 0.1)
+	await _esperar(0.8)
+	bebe.reparent(self, true)
+	var twb := create_tween().set_parallel(true)
+	twb.tween_property(bebe, "position", CUEVA + Vector3(1.6, 0.6, -2.2), 0.9)
+	twb.tween_property(bebe, "rotation", Vector3.ZERO, 0.9)
+	await twb.finished
+	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.2)
+	# El asno, el buey y la oveja se levantan y se postran ante el niño
+	_adorar_animales()
+	_camara_a(CUEVA + Vector3(0.8, 1.6, 4.2), CUEVA + Vector3(0.8, 0.7, -1.8), 1.5)
+	await _esperar(2.4)
 	await Dialogos.decir(host, subs, "r_partera_2")
 	await Dialogos.cuento(host, ui, "b_narr_2", "Beit Lejem")
 	await Dialogos.decir(host, subs, "b_yosef_3")
@@ -432,11 +576,12 @@ func _quitar_jugador() -> void:
 	camara.current = true
 
 
-func _dar_cayado() -> void:
+## Cayado en la mano de un pastor (el jugador o uno de sus compañeros).
+func _cayado_en(padre: Node3D) -> Node3D:
 	var madera := _mat(Color(0.35, 0.22, 0.1))
-	cayado_mano = Node3D.new()
-	jug.cuerpo.add_child(cayado_mano)
-	cayado_mano.position = Vector3(0.42, 0.9, -0.1)
+	var c := Node3D.new()
+	padre.add_child(c)
+	c.position = Vector3(0.42, 0.9, -0.1)
 	var vara := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 0.025
@@ -445,7 +590,7 @@ func _dar_cayado() -> void:
 	vara.mesh = cm
 	vara.material_override = madera
 	vara.position = Vector3(0, 0.05, 0)
-	cayado_mano.add_child(vara)
+	c.add_child(vara)
 	var gancho := MeshInstance3D.new()
 	var cg := CylinderMesh.new()
 	cg.top_radius = 0.022
@@ -455,7 +600,12 @@ func _dar_cayado() -> void:
 	gancho.material_override = madera
 	gancho.position = Vector3(-0.1, 1.0, 0)
 	gancho.rotation_degrees.z = 70.0
-	cayado_mano.add_child(gancho)
+	c.add_child(gancho)
+	return c
+
+
+func _dar_cayado() -> void:
+	cayado_mano = _cayado_en(jug.cuerpo)
 
 
 func _ovejas_vivas() -> int:
@@ -577,6 +727,7 @@ func _pelea() -> int:
 			jug.ataque_pedido = false
 			if t_golpe <= 0.0:
 				_atacar()
+		_ayudantes_paso(dt)
 		t_pan -= dt
 		if t_pan <= 0.0:
 			t_pan = 3.0
@@ -595,6 +746,56 @@ func _pelea() -> int:
 	return 0
 
 
+func _plano_v(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)
+
+
+## Los otros dos pastores ayudan: corren al lobo más cercano y lo golpean con el cayado.
+func _ayudantes_paso(dt: float) -> void:
+	for h in ayudantes:
+		if not is_instance_valid(h):
+			continue
+		var n: Node3D = h as Node3D
+		var cd: float = maxf(float(n.get_meta("cd", 0.0)) - dt, 0.0)
+		var mejor: Lobo = null
+		var dm := 1.0e9
+		for l in lobos:
+			if is_instance_valid(l) and (l as Lobo).estado != "espera" and (l as Lobo).estado != "huye":
+				var dl: float = _plano_v((l as Node3D).global_position - n.global_position).length()
+				if dl < dm:
+					dm = dl
+					mejor = l as Lobo
+		var meta: Vector3 = n.get_meta("casa")
+		if mejor != null:
+			meta = mejor.global_position
+		var v: Vector3 = _plano_v(meta - n.position)
+		var dist: float = v.length()
+		var alcance: float = 1.9 if mejor != null else 0.5
+		if dist > alcance:
+			n.position += v / dist * minf(5.0 * dt, dist - alcance)
+			n.position.x = clampf(n.position.x, CAMPO.x - 12.0, CAMPO.x + 12.0)
+			n.position.z = clampf(n.position.z, CAMPO.z - 13.0, CAMPO.z + 13.0)
+			n.position.y = 0.0
+			n.look_at(Vector3(meta.x, 0.0, meta.z), Vector3.UP)
+			Modelos.anim(n, ["Jog_Fwd", "Jog_Fwd_Loop", "Walk", "Walk_Loop"], 0.15)
+		elif mejor != null:
+			n.look_at(Vector3(mejor.global_position.x, 0.0, mejor.global_position.z), Vector3.UP)
+			if cd <= 0.0:
+				cd = 1.5
+				Modelos.anim(n, ["Sword_Attack", "Punch_Jab", "Interact"], 0.05)
+				var cay: Node3D = n.get_meta("cayado", null) as Node3D
+				if cay != null and is_instance_valid(cay):
+					var twh := create_tween()
+					twh.tween_property(cay, "rotation:x", -1.7, 0.12)
+					twh.tween_property(cay, "rotation:x", 0.0, 0.3)
+				for l2 in lobos:
+					if is_instance_valid(l2) and _plano_v((l2 as Node3D).global_position - n.global_position).length() < 3.0:
+						(l2 as Lobo).golpe(n.global_position)
+		else:
+			Modelos.anim(n, ["Idle", "Idle_Loop"], 0.2)
+		n.set_meta("cd", cd)
+
+
 func _intento_defensa() -> bool:
 	perdidas = 0
 	vida_pj = Dificultad.vida()
@@ -603,6 +804,10 @@ func _intento_defensa() -> bool:
 		n.visible = true
 		n.scale = n.get_meta("esc")
 		n.position = n.get_meta("casa")
+	for h in ayudantes:
+		if is_instance_valid(h):
+			(h as Node3D).position = (h as Node3D).get_meta("casa")
+			(h as Node3D).set_meta("cd", 0.0)
 	jug.global_position = CAMPO + Vector3(0, 0.2, 3.5)
 	jug.velocity = Vector3.ZERO
 	jug.yaw = 0.0
@@ -639,6 +844,18 @@ func _defensa() -> void:
 		(pastores[2] as Node3D).visible = false
 	for pa in pastores:
 		Modelos.anim(pa, ["Idle", "Idle_Loop"], 0.2)
+	# Los tres pastores defienden el rebaño: tú manejas a uno y los otros dos pelean solos
+	for cs in cayados_suelo:
+		if is_instance_valid(cs):
+			(cs as Node3D).visible = false
+	ayudantes.clear()
+	for k in 2:
+		if k < pastores.size():
+			var hp_: Node3D = pastores[k] as Node3D
+			hp_.set_meta("casa", hp_.position)
+			hp_.set_meta("cd", 0.0)
+			hp_.set_meta("cayado", _cayado_en(hp_))
+			ayudantes.append(hp_)
 	var tf := create_tween().set_loops()
 	tf.tween_property(luz_fuego, "light_energy", 2.8, 0.18)
 	tf.tween_property(luz_fuego, "light_energy", 1.7, 0.22)
@@ -651,7 +868,7 @@ func _defensa() -> void:
 	_poner_jugador(CAMPO + Vector3(0, 0.2, 3.5), 0.0)
 	_dar_cayado()
 	_mando().ataque_visible = true
-	ui.aviso("GOLPE para espantar a los lobos · el fuego los frena")
+	ui.aviso("Los tres pastores defienden el rebaño · tú manejas a uno · GOLPE para espantar a los lobos")
 	var gano := false
 	while not gano:
 		gano = await _intento_defensa()
@@ -678,6 +895,19 @@ func _defensa() -> void:
 	muros_campo.clear()
 	if pastores.size() > 2:
 		(pastores[2] as Node3D).visible = true
+	for h2 in ayudantes:
+		if is_instance_valid(h2):
+			var nh: Node3D = h2 as Node3D
+			var cay2: Node3D = nh.get_meta("cayado", null) as Node3D
+			if cay2 != null and is_instance_valid(cay2):
+				cay2.queue_free()
+			nh.position = nh.get_meta("casa")
+			nh.look_at(Vector3(CAMPO.x, 0.0, CAMPO.z), Vector3.UP)
+			Modelos.anim(nh, ["Idle", "Idle_Loop"], 0.2)
+	ayudantes.clear()
+	for cs2 in cayados_suelo:
+		if is_instance_valid(cs2):
+			(cs2 as Node3D).visible = true
 	for o in ovejas:
 		var n2: Node3D = o as Node3D
 		n2.visible = true

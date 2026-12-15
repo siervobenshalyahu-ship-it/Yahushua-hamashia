@@ -13,6 +13,7 @@ var t := randf() * 10.0
 var comer := 0.0
 var proximo_comer := randf_range(2.0, 6.0)
 var cargado := false
+var postrado := 0.0   ## 0 a 1: baja la cabeza hasta el suelo (se postra)
 var raiz_modelo: Node3D
 
 
@@ -90,11 +91,13 @@ func _process(d: float) -> void:
 			comer = 3.2
 			proximo_comer = randf_range(6.0, 12.0)
 		var baja: float = 0.0
+		if postrado > 0.0:
+			comer = 0.0
 		if comer > 0.0:
 			comer -= d
 			baja = sin(clampf(1.0 - comer / 3.2, 0.0, 1.0) * PI)
-		_giro("cuello", "lat", resp + baja * 0.55)
-		_giro("cabeza", "lat", baja * 0.25)
+		_giro("cuello", "lat", resp + baja * 0.55 + postrado * 0.7)
+		_giro("cabeza", "lat", baja * 0.25 + postrado * 0.3)
 	# Cola y orejas
 	_giro("cola", "vert", sin(t * 2.2) * 0.4)
 	_giro("oreja_i", "lat", maxf(0.0, sin(t * 0.9 + 1.0) - 0.8) * 1.6)

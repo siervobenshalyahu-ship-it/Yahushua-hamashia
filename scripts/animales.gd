@@ -156,8 +156,17 @@ static func burro(carga: bool = false) -> Node3D:
 	return n
 
 
-## Lobo gris de la noche: cuerpo delgado, orejas cortas y ojos que brillan en la oscuridad.
+## Lobo gris de la noche: modelo 3D con esqueleto (patas que caminan); si falta el archivo, el de formas simples.
 static func lobo() -> Node3D:
+	var b3 := Burro3D.crear_ruta("res://assets/animales/lobo.glb")
+	if b3 != null:
+		b3.vel_paso = 13.0
+		return b3
+	return _lobo_simple()
+
+
+## Lobo de formas simples: cuerpo delgado, orejas cortas y ojos que brillan en la oscuridad.
+static func _lobo_simple() -> Node3D:
 	var n: Node3D = _cuad({"col": Color(0.34, 0.33, 0.32), "claro": Color(0.55, 0.53, 0.5), "oscuro": Color(0.08, 0.07, 0.07),
 		"r": 0.2, "l": 0.8, "ap": 0.5, "pr": 0.04, "cuello": 0.3, "hw": 0.085, "hh": 0.1, "hl": 0.34, "oreja": 0.4})
 	var cab: Node = n.find_child("Cabeza", true, false)

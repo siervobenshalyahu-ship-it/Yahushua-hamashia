@@ -58,6 +58,8 @@ func _process(d: float) -> void:
 	position.y = 0.0
 	if cuerpo != null:
 		var trote: bool = estado != "come"
+		if cuerpo is Burro3D:
+			(cuerpo as Burro3D).caminando = trote
 		cuerpo.position.y = absf(sin(t * 13.0)) * 0.05 if trote else 0.0
 		cuerpo.rotation.z = sin(t * 13.0) * 0.05 if trote else 0.0
 		cuerpo.rotation.x = 0.18 if estado == "come" else 0.0
