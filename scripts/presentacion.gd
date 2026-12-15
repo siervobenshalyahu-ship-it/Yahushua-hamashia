@@ -1,6 +1,6 @@
 class_name Presentacion
 extends Travesia
-## Minijuego (fuera de la secuencia de capítulos): Yahushua es circuncidado al octavo día y recibe su nombre (Lucas 2:21; el Evangelio árabe
+## Capítulo 3: Yahushua es circuncidado al octavo día y recibe su nombre (Lucas 2:21; el Evangelio árabe
 ## de la infancia añade a la anciana con el frasco de nardo). A los cuarenta días lo presentan en el Templo:
 ## el rescate del primogénito, Shimon y Janá bat Penuel (Lucas 2:22-39).
 ## Los magos, Herodes y la huida a Egipto vienen en el capítulo siguiente.
@@ -113,7 +113,7 @@ func reproducir() -> void:
 	bebe.position = CASA + Vector3(-0.5, 1.15, 0.4)
 	_camara_a(CASA + Vector3(0.6, 1.7, 4.6), CASA + Vector3(-0.8, 1.0, -0.4), 0.1)
 	await ui.fundir(0.0, 0.8)
-	ui.aviso("Minijuego · Brit Milá y Pidión HaBen")
+	ui.aviso("Capítulo 3 · Brit Milá y Pidión HaBen")
 	await _esperar(2.4)
 	await Dialogos.decir(host, subs, "b_yosef_3")
 	await Dialogos.decir(host, subs, "c_partera_1")

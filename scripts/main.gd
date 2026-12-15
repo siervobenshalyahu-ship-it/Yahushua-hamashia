@@ -74,26 +74,26 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.\n\nLa dificultad no depende del capítulo: puedes jugar cualquiera en el nivel que quieras.\n" + Dificultad.descripcion(),
-			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Minijuego · Yerushalayim, recorrer el Segundo Templo", "Minijuego · La presentación en el Templo"], false)
+			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
 		if op == 7:
-			await _presentacion()
-			continue
-		if op == 6:
 			await _templo()
 			continue
-		if op == 5:
+		if op == 6:
 			await ui.creditos()
 			continue
-		if op == 4:
+		if op == 5:
 			await ui.preguntar("Cómo se juega",
 				COMO_SE_JUEGA,
 				["Volver"], false)
 			continue
-		if op == 3:
+		if op == 4:
 			Dificultad.cambiar()
 			continue
-		if op == 2:
+		if op == 3:
 			await _egipto()
+			continue
+		if op == 2:
+			await _presentacion()
 			continue
 		if op == 1:
 			await _beit_lejem()

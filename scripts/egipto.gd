@@ -1,6 +1,6 @@
 class_name Egipto
 extends Presentacion
-## Capítulo 3: los magos, Herodes y la huida a Mitsráyim.
+## Capítulo 4: los magos, Herodes y la huida a Mitsráyim.
 ## Mateo 2; el Protoevangelio de Santiago (21-22), el Evangelio árabe de la infancia (7-10)
 ## y el Pseudo-Mateo (20-22: la palmera y la caída de los ídolos).
 
@@ -80,7 +80,7 @@ func reproducir() -> void:
 		magos.append(m)
 	_camara_a(CASA + Vector3(0.6, 1.7, 8.0), CASA + Vector3(-0.6, 1.2, -0.4), 0.1)
 	await ui.fundir(0.0, 0.8)
-	ui.aviso("Capítulo 3 · Mitsráyim")
+	ui.aviso("Capítulo 4 · Mitsráyim")
 	await Dialogos.decir(host, subs, "d_mago_1")
 	await Dialogos.decir(host, subs, "d_horodos")
 	await _esperar(0.6)
