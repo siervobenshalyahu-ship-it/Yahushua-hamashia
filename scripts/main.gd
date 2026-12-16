@@ -244,8 +244,8 @@ func _casa() -> void:
 
 
 func _final() -> void:
-	await Dialogos.cuento(self, ui, "narr_fin", "Al amanecer", "Ver los créditos")
-	await ui.creditos()
+	# Los créditos van al final del último capítulo; aquí solo cierra el capítulo 1.
+	await Dialogos.cuento(self, ui, "narr_fin", "Al amanecer", "Continuar")
 
 
 ## Recorrido libre por el Segundo Templo (Har HaBayit) con las medidas de Middot.

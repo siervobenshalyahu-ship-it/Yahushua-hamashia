@@ -566,25 +566,55 @@ static func _poner_ala(skel: Skeleton3D, hueso: String, ala: Node3D, pos: Vector
 	ala.transform = Transform3D(inv_b * Basis(Quaternion(Vector3.UP, dir.normalized())), rest.affine_inverse() * pos)
 
 
-## Un ala: plumas redondeadas en dos filas, abiertas en abanico a lo largo de +Y.
+## Una pluma facetada (como de papel doblado): punta afilada y caras planas. Mide 1 de largo y 1 de ancho; se escala al usarla.
+static var _pluma_cache: ArrayMesh = null
+
+
+static func _pluma_malla() -> ArrayMesh:
+	if _pluma_cache != null:
+		return _pluma_cache
+	# Tira ancha con un pliegue al centro y la punta cortada en diagonal, como las plumas de papel doblado
+	var a1 := Vector3(-0.5, 0, 0)
+	var b1 := Vector3(0.5, 0, 0)
+	var c1 := Vector3(0.5, 0.86, 0)
+	var e1 := Vector3(-0.5, 0.93, 0)
+	var r0 := Vector3(0, 0, 0.18)
+	var r1 := Vector3(0.05, 1.0, 0.18)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_smooth_group(-1)
+	for tri in [[a1, r0, r1], [a1, r1, e1], [r0, b1, c1], [r0, c1, r1],
+			[a1, e1, r1], [a1, r1, c1], [a1, c1, b1]]:
+		for v in tri:
+			st.add_vertex(v)
+	st.generate_normals()
+	_pluma_cache = st.commit()
+	return _pluma_cache
+
+
+## Un ala: plumas largas y angulosas en tres capas, abiertas en abanico a lo largo de +Y (estilo papel doblado).
 static func _ala(mat: Material, largo_max: float, abanico: float) -> Node3D:
 	var ala := Node3D.new()
-	for fila in 2:
-		var n: int = 7 if fila == 0 else 6
+	var tonos: Array = []
+	for g in [1.0, 0.9, 0.8]:
+		var m2 := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+		m2.albedo_color = Color(0.99 * g, 0.98 * g, 0.96 * g)
+		m2.emission_energy_multiplier = 0.3
+		m2.cull_mode = BaseMaterial3D.CULL_DISABLED
+		tonos.append(m2)
+	var malla := _pluma_malla()
+	for fila in 3:
+		var n: int = 7 if fila == 0 else (6 if fila == 1 else 5)
+		var f_largo: float = 1.0 if fila == 0 else (0.7 if fila == 1 else 0.4)
 		for i2 in n:
 			var t: float = float(i2) / float(n - 1)
-			var largo: float = largo_max * (0.62 + 0.38 * sin(t * PI * 0.9 + 0.3)) * (1.0 if fila == 0 else 0.62)
+			var largo: float = largo_max * (0.62 + 0.38 * sin(t * PI * 0.9 + 0.3)) * f_largo
 			var ang: float = deg_to_rad(-abanico * 0.5 + t * abanico)
 			var f := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 0.5
-			sm.height = 1.0
-			sm.radial_segments = 10
-			sm.rings = 6
-			f.mesh = sm
-			f.scale = Vector3(0.18, largo, 0.04)
-			f.material_override = mat
-			f.position = Basis(Vector3(0, 0, 1), ang) * Vector3(0, largo * 0.5 + 0.04, 0.012 * float(fila))
+			f.mesh = malla
+			f.scale = Vector3(0.3 if fila < 2 else 0.26, largo, 0.08)
+			f.material_override = tonos[(i2 + fila) % 3]
+			f.position = Basis(Vector3(0, 0, 1), ang) * Vector3(0, 0.03, 0.012 * float(fila))
 			f.rotation.z = ang
 			ala.add_child(f)
 	return ala
