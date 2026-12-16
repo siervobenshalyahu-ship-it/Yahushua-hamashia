@@ -1071,7 +1071,9 @@ func _nacimiento() -> void:
 	frente.y = 0.0
 	frente = frente.normalized()
 	var costado: Vector3 = frente.cross(Vector3.UP).normalized()
-	# Miriam queda cubierta con una manta de la cintura a los pies
+	await ui.fundir(1.0, 0.4)
+	var rodillas: Vector3 = await _acostar(centro, frente, costado)
+	# Manta café sobre muslos y rodillas
 	var manta := MeshInstance3D.new()
 	var bm := SphereMesh.new()
 	bm.radius = 0.5
@@ -1079,16 +1081,17 @@ func _nacimiento() -> void:
 	manta.mesh = bm
 	manta.material_override = _mat(Color(0.5, 0.22, 0.08))
 	add_child(manta)
-	manta.global_position = centro + frente * 0.34 + Vector3(0, 0.52, 0)
+	manta.global_position = (rodillas + centro + Vector3(0, 0.42, 0)) * 0.5 + Vector3(0, 0.06, 0)
 	manta.look_at(manta.global_position + frente, Vector3.UP)
-	manta.scale = Vector3(0.5, 0.2, 0.78)
+	manta.scale = Vector3(0.88, 0.46, 0.8)
 	var panos: Node3D = _objeto("panos", centro + frente * 1.05 + costado * 0.55 + Vector3(0, 0.07, 0))
 	# La partera se agacha frente a ella
 	partera.position = centro + frente * 1.22
 	partera.look_at(centro, Vector3.UP)
 	Modelos.anim(partera, ["Crouch_Idle_Loop", "Idle_Loop"], 0.0)
-	var objetivo: Vector3 = centro + frente * 0.75 + Vector3(0, 0.65, 0)
-	_camara_a(objetivo + costado * 1.45 + frente * 0.55 + Vector3(0, 0.6, 0), objetivo, 1.0)
+	var objetivo: Vector3 = centro + frente * 0.45 + Vector3(0, 0.55, 0)
+	_camara_a(objetivo + costado * 2.05 + frente * 0.25 + Vector3(0, 0.5, 0), objetivo, 0.1)
+	await ui.fundir(0.0, 0.4)
 	ui.aviso("La partera asiste a Miriam en el parto")
 	await _esperar(1.4)
 	var skel := partera.find_child("Skeleton3D", true, false) as Skeleton3D
@@ -1168,7 +1171,6 @@ func _nacimiento() -> void:
 	await _esperar(2.2)
 	# Lo lleva al pesebre, siempre en brazos, y lo acuesta
 	await ui.fundir(1.0, 0.5)
-	manta.queue_free()
 	var pesebre: Vector3 = CUEVA + Vector3(1.6, 0.5, -2.2)
 	if ap != null:
 		ap.play()
@@ -1247,3 +1249,57 @@ func _objeto(nombre: String, pos: Vector3) -> Node3D:
 	add_child(n)
 	n.position = pos
 	return n
+
+
+## Miriam recostada sobre un montón de paja, con la espalda en alto y las rodillas dobladas. Devuelve el punto entre las rodillas.
+func _acostar(centro: Vector3, frente: Vector3, costado: Vector3) -> Vector3:
+	var paja: Material = _mat(Color(0.86, 0.68, 0.27))
+	for d in [[-0.55, 0.16, 1.15, 0.62, 1.25], [0.05, 0.08, 1.2, 0.5, 1.3], [-0.95, 0.28, 1.0, 0.95, 0.9]]:
+		var m := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.5
+		sm.height = 1.0
+		sm.radial_segments = 11
+		sm.rings = 6
+		m.mesh = sm
+		m.material_override = paja
+		add_child(m)
+		m.global_position = centro + frente * float(d[0]) + Vector3(0, float(d[1]), 0)
+		m.look_at(m.global_position + frente, Vector3.UP)
+		m.scale = Vector3(float(d[2]), float(d[3]), float(d[4]))
+	var skel := mir.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		return centro + frente * 0.45 + Vector3(0, 0.75, 0)
+	Modelos.anim(mir, ["Idle_Loop", "Idle"], 0.0)
+	await _esperar(0.3)
+	var ap := mir.get_meta("anim") as AnimationPlayer
+	if ap != null:
+		ap.pause()
+	mir.rotate_object_local(Vector3.RIGHT, 1.0)
+	mir.global_position += centro + Vector3(0, 0.45, 0) - _hueso_pos(skel, "pelvis")
+	var a_skel: Basis = skel.global_transform.basis.orthonormalized().inverse()
+	var sx: float = signf(skel.get_bone_global_rest(skel.find_bone("thigh_l")).origin.x)
+	for lado in ["l", "r"]:
+		var s: float = sx if lado == "l" else -sx
+		var fuera: Vector3 = skel.global_transform.basis.orthonormalized() * Vector3(s, 0, 0)
+		fuera.y = 0.0
+		fuera = fuera.normalized()
+		Modelos._apuntar(skel, "thigh_" + lado, "calf_" + lado, a_skel * (frente * 0.62 + Vector3.UP * 0.72 + fuera * 0.36))
+		Modelos._apuntar(skel, "calf_" + lado, "foot_" + lado, a_skel * (frente * 0.42 - Vector3.UP * 0.9 + fuera * 0.08))
+		Modelos._apuntar(skel, "upperarm_" + lado, "lowerarm_" + lado, a_skel * (frente * 0.15 - Vector3.UP * 0.85 + fuera * 0.5))
+		Modelos._apuntar(skel, "lowerarm_" + lado, "hand_" + lado, a_skel * (frente * 0.7 - Vector3.UP * 0.6 + fuera * 0.3))
+	_pujar(skel)
+	return (_hueso_pos(skel, "calf_l") + _hueso_pos(skel, "calf_r")) * 0.5
+
+
+## Se incorpora un poco al pujar, tres veces, y luego descansa.
+func _pujar(skel: Skeleton3D) -> void:
+	var i: int = skel.find_bone("spine_02")
+	if i < 0:
+		return
+	var base: Quaternion = skel.get_bone_pose_rotation(i)
+	var tw := create_tween()
+	tw.tween_interval(1.5)
+	for k in 3:
+		tw.tween_method(func(f: float) -> void: skel.set_bone_pose_rotation(i, base * Quaternion(Vector3.RIGHT, f)), 0.0, 0.32, 0.9).set_trans(Tween.TRANS_SINE)
+		tw.tween_method(func(f: float) -> void: skel.set_bone_pose_rotation(i, base * Quaternion(Vector3.RIGHT, f)), 0.32, 0.0, 0.8).set_trans(Tween.TRANS_SINE)

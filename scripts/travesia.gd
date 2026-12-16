@@ -18,6 +18,27 @@ var buitres: Array = []
 var mapa_mini: MapaRuta
 var capa_mapa: CanvasLayer
 var ruta_actual: Dictionary = {}
+## Los caminos se recorren en TRAMOS partes; al pasar cada una se guarda un punto de descanso.
+const TRAMOS := 5
+var descanso := 0
+
+
+## El camino cinco veces más largo. Los peligros se repiten en cada tramo y aumentan hacia el final.
+func _alargar(ruta: Dictionary) -> Dictionary:
+	var r: Dictionary = ruta.duplicate(true)
+	var base: float = float(ruta["largo"])
+	r["largo"] = base * float(TRAMOS)
+	for clave in ["rocas", "muertos"]:
+		r[clave] = int(ruta.get(clave, 0)) * TRAMOS
+	var lista: Array = []
+	for t in TRAMOS:
+		for e in ruta["eventos"]:
+			var ev: Dictionary = (e as Dictionary).duplicate()
+			ev["x"] = float(ev["x"]) + base * float(t)
+			ev["n"] = int(ev["n"]) + int((t + 1) / 2)
+			lista.append(ev)
+	r["eventos"] = lista
+	return r
 
 
 func _process(d: float) -> void:
@@ -260,7 +281,10 @@ func _emboscada(ev: Dictionary) -> void:
 
 ## Recorre un camino. Devuelve true si llegó al final con vida.
 func _recorrer(ruta: Dictionary, rol: String) -> bool:
+	ruta = _alargar(ruta)
 	var largo: float = float(ruta["largo"])
+	var tramo: float = largo / float(TRAMOS)
+	var inicio: float = tramo * float(descanso)
 	largo_viaje = largo
 	titulo_viaje = str(ruta["nombre"])
 	var antes: Array = get_children()
@@ -280,9 +304,9 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		var rz: float = rng.randf_range(-ANCHO + 3.0, ANCHO - 3.0)
 		_solido(Vector3(rng.randf_range(1.6, 3.0), rng.randf_range(0.9, 1.5), rng.randf_range(2.0, 4.0)), BASE + Vector3(rx, 0.5, rz), piedra)
 	var arboles: String = str(ruta["arboles"])
-	for k in int(largo / 9.0):
+	for k in int(largo / 18.0):
 		var lado: float = -1.0 if k % 2 == 0 else 1.0
-		var ax: float = 5.0 + float(k) * 9.0
+		var ax: float = 5.0 + float(k) * 18.0
 		var az: float = lado * (ANCHO + 3.0 + float(k % 3) * 2.0)
 		if arboles == "palmas":
 			var pal: Node3D = Palmas.crear(rng.randf_range(4.5, 6.5), k + 5, rng.randf_range(0.3, 1.0))
@@ -314,13 +338,13 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 	perdidas = 0
 	lobos.clear()
 	rol_jugador = rol
-	_poner_jugador(BASE + Vector3(0.0, 0.3, 0.0), PI * 0.5)
+	_poner_jugador(BASE + Vector3(inicio, 0.3, 0.0), PI * 0.5)
 	_dar_cayado()
 	_mando().ataque_visible = true
 	comp = Modelos.persona("Miriam", 5)
 	if comp != null:
 		add_child(comp)
-		comp.position = BASE + Vector3(-2.5, 0.0, 1.0)
+		comp.position = BASE + Vector3(inicio - 2.5, 0.0, 1.0)
 		Modelos.anim(comp, ["Idle", "Idle_Loop"], 0.0)
 	ruta_actual = ruta
 	if ruta.has("mapa"):
@@ -339,7 +363,7 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 	var eventos: Array = ruta["eventos"]
 	var hechos: Array = []
 	for e in eventos:
-		hechos.append(false)
+		hechos.append(float((e as Dictionary)["x"]) < inicio)
 	_hud()
 	var resultado := 0  ## 1 = llegó, 2 = cayó
 	var t_hud := 0.0
@@ -356,6 +380,10 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 			if t_golpe <= 0.0:
 				_atacar()
 		var rx2: float = jug.global_position.x - BASE.x
+		if descanso < TRAMOS - 1 and vida_pj > 0 and rx2 >= tramo * float(descanso + 1):
+			descanso += 1
+			vida_pj = Dificultad.vida()
+			ui.aviso("Punto de descanso %d de %d" % [descanso, TRAMOS - 1])
 		for i in eventos.size():
 			if not bool(hechos[i]) and rx2 >= float((eventos[i] as Dictionary)["x"]):
 				hechos[i] = true
@@ -432,6 +460,7 @@ func _limpiar_viaje() -> void:
 func _viaje(titulo: String, rutas: Array, rol: String) -> String:
 	await ui.fundir(1.0, 0.5)
 	var i: int = await _elegir_camino(titulo, rutas)
+	descanso = 0
 	while true:
 		var ruta: Dictionary = rutas[i]
 		await ui.fundir(0.0, 0.5)
@@ -444,4 +473,5 @@ func _viaje(titulo: String, rutas: Array, rol: String) -> String:
 			["Intentar este camino otra vez", "Elegir otro camino"], false)
 		if op == 1:
 			i = await _elegir_camino(titulo, rutas)
+			descanso = 0
 	return ""
