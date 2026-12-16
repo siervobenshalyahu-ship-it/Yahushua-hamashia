@@ -1,0 +1,35 @@
+name: Prueba bebe 3D
+on:
+  push:
+    branches: [prueba-bebe]
+permissions:
+  contents: write
+jobs:
+  convertir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Instalar
+        run: |
+          sudo apt-get update && sudo apt-get install -y cmake build-essential
+          pip install torch==2.1.2 torchvision --index-url https://download.pytorch.org/whl/cpu
+          git clone --depth 1 https://github.com/VAST-AI-Research/TripoSR.git
+          pip install "numpy<2" omegaconf==2.3.0 Pillow==10.1.0 einops==0.7.0 "transformers==4.35.0" "huggingface-hub<0.26" trimesh==4.0.5 rembg onnxruntime imageio[ffmpeg] xatlas scikit-image
+          pip install setuptools wheel scikit-build-core pybind11 ninja
+          pip install --no-build-isolation git+https://github.com/tatsy/torchmcubes.git
+      - name: Convertir
+        run: python tools/camello3d/convertir.py tools/camello3d/bebe_ref.png bebe.glb 0.26 192
+      - name: Devolver
+        run: |
+          mkdir /tmp/out && cp bebe.glb recorte_*.png /tmp/out/
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git checkout --orphan bebe-salida
+          git rm -rfq --cached .
+          mkdir _b && cp /tmp/out/* _b/
+          git add -f _b
+          git commit -qm "bebe"
+          git push -f origin bebe-salida
