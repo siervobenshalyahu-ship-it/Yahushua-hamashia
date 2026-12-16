@@ -1,0 +1,23 @@
+name: Prueba paca Blender
+on:
+  push:
+    branches: [prueba-paca]
+permissions:
+  contents: write
+jobs:
+  modelar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq blender python3-numpy xvfb libgl1-mesa-dri >/dev/null
+          mkdir /tmp/out
+          xvfb-run -a blender -b --python-exit-code 1 -P tools/camello3d/paca.py -- /tmp/out/paca.glb /tmp/out/paca.png > /tmp/out/log.txt 2>&1 || true
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git checkout --orphan paca-salida
+          git rm -rfq --cached .
+          mkdir _p && cp /tmp/out/* _p/
+          git add -f _p
+          git commit -qm "paca"
+          git push -f origin paca-salida
