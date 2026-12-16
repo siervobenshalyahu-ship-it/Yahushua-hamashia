@@ -39,7 +39,7 @@ var bebe_cuerpo: MeshInstance3D
 var bebe_cabeza: MeshInstance3D
 var bebe_envuelto: Node3D
 ## Giro del modelo del niño envuelto (assets/bebe.glb) para que la cabeza quede hacia -Z
-const GIRO_BEBE := Vector3(0, 90, 0)
+const GIRO_BEBE := Vector3.ZERO
 var ayudantes: Array = []
 var cayados_suelo: Array = []
 
@@ -210,11 +210,6 @@ func armar() -> void:
 	# Ya envuelto se ve como el niño de papel doblado (hecho de la imagen de referencia)
 	bebe_envuelto = Modelos.cargar("res://assets/bebe.glb")
 	if bebe_envuelto != null:
-		var mb := StandardMaterial3D.new()
-		mb.vertex_color_use_as_albedo = true
-		mb.roughness = 0.95
-		for mi in bebe_envuelto.find_children("*", "MeshInstance3D", true, false):
-			(mi as MeshInstance3D).material_override = mb
 		bebe_envuelto.rotation_degrees = GIRO_BEBE
 		bebe_envuelto.visible = false
 		bebe.add_child(bebe_envuelto)
@@ -1194,7 +1189,7 @@ func _nacimiento() -> void:
 	var t5 := create_tween().set_parallel(true)
 	t5.tween_method(_mover_brazos.bind(skel, false), 1.0, 0.0, 1.8).set_trans(Tween.TRANS_SINE)
 	t5.tween_property(bebe, "global_position", pesebre, 1.8).set_trans(Tween.TRANS_SINE)
-	t5.tween_property(bebe, "rotation", Vector3.ZERO, 1.8)
+	t5.tween_property(bebe, "rotation", Vector3(0, PI / 2.0, 0), 1.8)
 	await t5.finished
 	await _esperar(0.8)
 	if ap != null:
