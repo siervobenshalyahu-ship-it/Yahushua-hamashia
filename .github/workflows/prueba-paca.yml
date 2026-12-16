@@ -13,7 +13,7 @@ jobs:
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq blender python3-numpy xvfb libgl1-mesa-dri >/dev/null
           mkdir /tmp/out
-          xvfb-run -a blender -b --python-exit-code 1 -P tools/camello3d/pesebre.py -- /tmp/out > /tmp/out/log.txt 2>&1 || true
+          xvfb-run -a blender -b --python-exit-code 1 -P tools/camello3d/bebe.py -- /tmp/out > /tmp/out/log.txt 2>&1 || true
           git config user.name Claude; git config user.email noreply@anthropic.com
           git checkout --orphan paca-salida
           git rm -rfq --cached .
