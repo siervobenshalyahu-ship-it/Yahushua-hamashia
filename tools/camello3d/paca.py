@@ -17,7 +17,7 @@ bmesh.ops.create_cube(bm, size=1)
 bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=4, use_grid_fill=True)
 for v in bm.verts:
     edge = sum(1 for x in v.co if abs(abs(x) - .5) < 1e-4)
-    k = {1: 1.0, 2: .94, 3: .88}.get(edge, 1.0)
+    k = {1: 1.0, 2: .985, 3: .97}.get(edge, 1.0)
     v.co = Vector((v.co.x * L * k, v.co.y * A * k, v.co.z * H * k)) + Vector([random.uniform(-.012, .012) for _ in range(3)])
     v.co.z += H / 2
 bmesh.ops.triangulate(bm, faces=bm.faces[:])
@@ -49,7 +49,7 @@ def cuerda(pts):
         ring = [e1 * r * math.cos(k * math.pi / 3) + e2 * r * math.sin(k * math.pi / 3) for k in range(6)]
         for k in range(6):
             quad([p + ring[k], p + ring[(k + 1) % 6], q + ring[(k + 1) % 6], q + ring[k]], 4)
-g = .022
+g = .004
 for x in (-.25, .25):
     y, b, t_ = A / 2 + g, -0.0, H + g
     cuerda([Vector((x, -y, b)), Vector((x, y, b)), Vector((x, y, t_)), Vector((x, -y, t_))])
