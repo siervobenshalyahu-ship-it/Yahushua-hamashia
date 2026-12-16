@@ -189,12 +189,12 @@ func armar() -> void:
 	_caja(Vector3(8.0, 0.05, 5.0), CUEVA + Vector3(0, 0.03, -1.0), _mat(Color(0.7, 0.58, 0.25)))
 	_ambientar_cueva(piedra)
 	# Pesebre (evús) con paja
-	_caja(Vector3(1.3, 0.5, 0.6), CUEVA + Vector3(1.6, 0.25, -2.2), madera)
-	_caja(Vector3(1.1, 0.08, 0.45), CUEVA + Vector3(1.6, 0.52, -2.2), _mat(Color(0.85, 0.72, 0.3)))
+	_objeto("pesebre", CUEVA + Vector3(1.6, 0.0, -2.2))
+	_objeto("mantas", CUEVA + Vector3(2.75, 0.06, -2.55))
 	# El niño envuelto en pañales (vive escondido hasta que nace)
 	bebe = Node3D.new()
 	add_child(bebe)
-	bebe.position = CUEVA + Vector3(1.6, 0.6, -2.2)
+	bebe.position = CUEVA + Vector3(1.6, 0.5, -2.2)
 	var cuerpo: MeshInstance3D = _caja(Vector3(0.18, 0.12, 0.5), Vector3.ZERO, _mat(Color(0.93, 0.9, 0.82)))
 	cuerpo.reparent(bebe, false)
 	bebe_cuerpo = cuerpo
@@ -1082,11 +1082,12 @@ func _nacimiento() -> void:
 	bm.radius = 0.5
 	bm.height = 1.0
 	manta.mesh = bm
-	manta.material_override = _mat(Color(0.62, 0.5, 0.38))
+	manta.material_override = _mat(Color(0.5, 0.22, 0.08))
 	add_child(manta)
-	manta.global_position = centro + frente * 0.36 + Vector3(0, 0.4, 0)
+	manta.global_position = centro + frente * 0.34 + Vector3(0, 0.52, 0)
 	manta.look_at(manta.global_position + frente, Vector3.UP)
-	manta.scale = Vector3(0.72, 0.62, 1.0)
+	manta.scale = Vector3(0.5, 0.2, 0.78)
+	var panos: Node3D = _objeto("panos", centro + frente * 1.05 + costado * 0.55 + Vector3(0, 0.07, 0))
 	# La partera se agacha frente a ella
 	partera.position = centro + frente * 1.22
 	partera.look_at(centro, Vector3.UP)
@@ -1173,7 +1174,7 @@ func _nacimiento() -> void:
 	# Lo lleva al pesebre, siempre en brazos, y lo acuesta
 	await ui.fundir(1.0, 0.5)
 	manta.queue_free()
-	var pesebre: Vector3 = CUEVA + Vector3(1.6, 0.6, -2.2)
+	var pesebre: Vector3 = CUEVA + Vector3(1.6, 0.5, -2.2)
 	if ap != null:
 		ap.play()
 	partera.position = CUEVA + Vector3(1.6, 0, -1.5)
@@ -1241,3 +1242,13 @@ func _paca_bajo(quien: Node3D) -> void:
 	var n: Node3D = _paca(Vector3(cadera.x, piso, cadera.z) - frente * 0.06, rad_to_deg(quien.global_rotation.y))
 	if n != null:
 		n.scale = Vector3(0.9, alto / 0.46, 0.95)
+
+
+## Objetos de la cueva modelados en Blender (tools/camello3d/pesebre.py): pesebre, mantas y panos.
+func _objeto(nombre: String, pos: Vector3) -> Node3D:
+	var n: Node3D = Modelos.cargar("res://assets/%s.glb" % nombre)
+	if n == null:
+		return null
+	add_child(n)
+	n.position = pos
+	return n
