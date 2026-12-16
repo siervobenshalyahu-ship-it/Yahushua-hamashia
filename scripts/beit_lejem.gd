@@ -36,6 +36,10 @@ var fin_carrera := false
 var buey_c: Node3D
 var oveja_c: Node3D
 var bebe_cuerpo: MeshInstance3D
+var bebe_cabeza: MeshInstance3D
+var bebe_envuelto: Node3D
+## Giro del modelo del niño envuelto (assets/bebe.glb) para que la cabeza quede hacia -Z
+const GIRO_BEBE := Vector3(0, 90, 0)
 var ayudantes: Array = []
 var cayados_suelo: Array = []
 
@@ -183,6 +187,7 @@ func armar() -> void:
 	_caja(Vector3(1.0, 4.0, 5.0), CUEVA + Vector3(4.5, 2.0, -1.0), piedra)
 	_caja(Vector3(10.0, 0.8, 6.0), CUEVA + Vector3(0, 4.2, -1.0), piedra)
 	_caja(Vector3(8.0, 0.05, 5.0), CUEVA + Vector3(0, 0.03, -1.0), _mat(Color(0.7, 0.58, 0.25)))
+	_ambientar_cueva(piedra)
 	# Pesebre (evús) con paja
 	_caja(Vector3(1.3, 0.5, 0.6), CUEVA + Vector3(1.6, 0.25, -2.2), madera)
 	_caja(Vector3(1.1, 0.08, 0.45), CUEVA + Vector3(1.6, 0.52, -2.2), _mat(Color(0.85, 0.72, 0.3)))
@@ -201,6 +206,18 @@ func armar() -> void:
 	cab.material_override = _mat(Color(0.72, 0.52, 0.36))
 	bebe.add_child(cab)
 	cab.position = Vector3(0, 0.03, -0.27)
+	bebe_cabeza = cab
+	# Ya envuelto se ve como el niño de papel doblado (hecho de la imagen de referencia)
+	bebe_envuelto = Modelos.cargar("res://assets/bebe.glb")
+	if bebe_envuelto != null:
+		var mb := StandardMaterial3D.new()
+		mb.vertex_color_use_as_albedo = true
+		mb.roughness = 0.95
+		for mi in bebe_envuelto.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = mb
+		bebe_envuelto.rotation_degrees = GIRO_BEBE
+		bebe_envuelto.visible = false
+		bebe.add_child(bebe_envuelto)
 	bebe.visible = false
 	# Luz del niño (suave)
 	luz_gloria = OmniLight3D.new()
@@ -274,8 +291,9 @@ func reproducir() -> void:
 		b3.caminando = true
 	mir = _p("Miriam", Vector3.ZERO, 5, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], Vector3(0, 0, -5))
 	mir.reparent(burro, false)
-	mir.position = Vector3(0, 0.52, 0.05)
-	mir.rotation = Vector3.ZERO
+	# Sentada de lado, a mujeriegas: las dos piernas caen por el mismo costado
+	mir.position = Vector3(0.2, 0.52, 0.05)
+	mir.rotation = Vector3(0, -PI / 2.0, 0)
 	_camara_a(CAMINO + Vector3(2, 1.7, 6.5), CAMINO + Vector3(-2, 1.2, 0), 0.1)
 	_ir(burro, CAMINO + Vector3(3.5, 0, -0.6), 6.0, [])
 	_ir(yos, CAMINO + Vector3(6.5, 0, 0), 6.0, ["Walk", "Walk_Loop"])
@@ -313,6 +331,7 @@ func reproducir() -> void:
 	await _ir(mir, centro, 1.8, ["Walk", "Walk_Loop"])
 	mir.look_at(CUEVA + Vector3(2.0, 0, 0.5), Vector3.UP)
 	Modelos.anim(mir, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], 0.2)
+	_paca_bajo(mir)
 	_girar_a(burro, centro, 0.8)
 	await _echar(burro, HUNDE_ASNO, 1.6)
 	await _ir(yos, CUEVA + Vector3(3.0, 0, 1.6), 3.0, ["Walk", "Walk_Loop"])
@@ -357,73 +376,7 @@ func reproducir() -> void:
 	var tw0 := create_tween().set_parallel(true)
 	tw0.tween_property(luz_gloria, "light_energy", 4.0, 2.5)
 	await _esperar(1.8)
-	ui.aviso("La partera asiste a Miriam en el parto")
-	Modelos.anim(partera, ["Interact"], 0.1)
-	await _esperar(3.0)
-	# El niño nace: destello de luz y la partera lo recibe en sus manos
-	bebe_cuerpo.material_override = _mat(Color(0.8, 0.6, 0.45))
-	bebe.visible = true
-	bebe.reparent(partera, false)
-	bebe.position = Vector3(0.12, 1.0, -0.42)
-	bebe.rotation_degrees = Vector3(0, 90, 0)
-	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.2)
-	var tw := create_tween().set_parallel(true)
-	tw.tween_property(luz_gloria, "light_energy", 2.4, 3.0).from(9.0)
-	tw.tween_property(luz_estrella, "light_energy", 6.0, 3.0)
-	ui.aviso("La partera recibe al niño en sus manos")
-	await _esperar(2.4)
-	# Le corta el cordón del ombligo
-	ui.aviso("Le corta el cordón del ombligo")
-	var cordon := MeshInstance3D.new()
-	var cmm := CylinderMesh.new()
-	cmm.top_radius = 0.012
-	cmm.bottom_radius = 0.012
-	cmm.height = 0.3
-	cordon.mesh = cmm
-	cordon.material_override = _mat(Color(0.85, 0.7, 0.7))
-	bebe.add_child(cordon)
-	cordon.position = Vector3(0, 0.2, 0.0)
-	var cuchillo: MeshInstance3D = _caja(Vector3(0.12, 0.012, 0.02), Vector3.ZERO, _mat(Color(0.7, 0.72, 0.75)))
-	cuchillo.reparent(partera, false)
-	cuchillo.position = Vector3(0.4, 1.33, -0.42)
-	Modelos.anim(partera, ["Interact"], 0.1)
-	var twc := create_tween()
-	twc.tween_property(cuchillo, "position:x", 0.14, 1.0)
-	await twc.finished
-	cmm.height = 0.06
-	cordon.position = Vector3(0, 0.08, 0.0)
-	await _esperar(0.6)
-	cuchillo.queue_free()
-	# Lo lava y lo limpia con un lienzo
-	ui.aviso("Lo lava y lo limpia con lienzos tibios")
-	var lienzo: MeshInstance3D = _caja(Vector3(0.28, 0.015, 0.2), Vector3.ZERO, _mat(Color(0.95, 0.94, 0.9)))
-	lienzo.reparent(partera, false)
-	lienzo.position = Vector3(0.12, 1.16, -0.42)
-	for k in 3:
-		Modelos.anim(partera, ["Interact"], 0.1)
-		var twl := create_tween()
-		twl.tween_property(lienzo, "position:x", -0.04, 0.55)
-		twl.tween_property(lienzo, "position:x", 0.2, 0.55)
-		await twl.finished
-	lienzo.queue_free()
-	cordon.queue_free()
-	ui.aviso("Lo envuelve en pañales")
-	await _esperar(1.2)
-	bebe_cuerpo.material_override = _mat(Color(0.93, 0.9, 0.82))
-	await _esperar(1.0)
-	# Lo acuesta en el pesebre
-	ui.aviso("Y lo acuesta en un pesebre")
-	_camara_a(CUEVA + Vector3(1.2, 1.5, 3.0), CUEVA + Vector3(1.0, 0.8, -1.6), 1.2)
-	await _ir(partera, CUEVA + Vector3(1.9, 0, -1.2), 2.2, ["Walk", "Walk_Loop"])
-	partera.look_at(CUEVA + Vector3(1.6, 0, -2.2), Vector3.UP)
-	Modelos.anim(partera, ["Interact"], 0.1)
-	await _esperar(0.8)
-	bebe.reparent(self, true)
-	var twb := create_tween().set_parallel(true)
-	twb.tween_property(bebe, "position", CUEVA + Vector3(1.6, 0.6, -2.2), 0.9)
-	twb.tween_property(bebe, "rotation", Vector3.ZERO, 0.9)
-	await twb.finished
-	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.2)
+	await _nacimiento()
 	# El asno, el buey y la oveja se levantan y se postran ante el niño
 	_adorar_animales()
 	_camara_a(CUEVA + Vector3(0.8, 1.6, 4.2), CUEVA + Vector3(0.8, 0.7, -1.8), 1.5)
@@ -457,6 +410,7 @@ func reproducir() -> void:
 	for k in 3:
 		var pa: Node3D = _p("Aldeano", CAMPO + Vector3(-1.8 + float(k) * 1.8, 0, 1.6), 30 + k, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], CAMPO)
 		pastores.append(pa)
+		_paca_bajo(pa)
 	for k in 8:
 		ovejas.append(_poner(Animales.carnero() if k == 5 else Animales.oveja(k % 3 == 2), CAMPO + Vector3(-7.0 + float(k) * 1.9, 0, -5.5 + float(k % 2) * 1.6), 40.0 * float(k)))
 	for k in 3:
@@ -1038,3 +992,252 @@ func _carrera() -> void:
 	fin_carrera = true
 	_quitar_jugador()
 	ui.set_objetivo("")
+
+
+# ───────────────────────── La cueva y el nacimiento ─────────────────────────
+
+## Tierra roja en el suelo, paja suelta, pacas y piedras.
+func _ambientar_cueva(piedra: Material) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 77
+	_caja(Vector3(15.0, 0.04, 11.0), CUEVA + Vector3(0, 0.02, 0.6), _mat(Color(0.55, 0.19, 0.09)))
+	for k in 26:
+		var r: float = rng.randf_range(0.2, 0.55)
+		var mancha: MeshInstance3D = _cilindro(r, 0.012, CUEVA + Vector3(rng.randf_range(-7.0, 7.0), 0.046, rng.randf_range(2.0, 5.8)), _mat(Color(rng.randf_range(0.42, 0.66), rng.randf_range(0.13, 0.25), 0.07)))
+		mancha.scale.z = rng.randf_range(0.5, 1.2)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var brizna := BoxMesh.new()
+	brizna.size = Vector3(0.012, 0.008, 0.26)
+	brizna.material = _mat(Color(0.88, 0.73, 0.32))
+	mm.mesh = brizna
+	mm.instance_count = 1800
+	for k in 1800:
+		var bs := Basis.from_euler(Vector3(rng.randf_range(-0.25, 0.25), rng.randf() * TAU, 0.0))
+		mm.set_instance_transform(k, Transform3D(bs, CUEVA + Vector3(rng.randf_range(-3.9, 3.9), rng.randf_range(0.065, 0.13), rng.randf_range(-2.85, 1.45))))
+	var paja := MultiMeshInstance3D.new()
+	paja.multimesh = mm
+	add_child(paja)
+	for d in [[-3.6, 0.22, -2.5, 0.0], [-3.6, 0.66, -2.5, 8.0], [-2.6, 0.22, -2.75, -6.0], [3.7, 0.22, -2.6, 12.0]]:
+		_paca(CUEVA + Vector3(d[0], d[1] - 0.22, d[2]), d[3])
+	for k in 34:
+		var roca := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = rng.randf_range(0.12, 0.42)
+		sm.height = sm.radius * 2.0
+		sm.radial_segments = 7
+		sm.rings = 4
+		roca.mesh = sm
+		roca.material_override = piedra
+		var x: float = rng.randf_range(-7.0, 7.0)
+		var z: float = rng.randf_range(2.6, 5.8)
+		if k < 16:
+			x = (-3.9 if k % 2 == 0 else 3.9) + rng.randf_range(-0.25, 0.25)
+			z = rng.randf_range(-2.7, 1.3)
+		elif absf(x) < 2.8:
+			x += 3.6 * (1.0 if x >= 0.0 else -1.0)
+		roca.position = CUEVA + Vector3(x, sm.radius * 0.35, z)
+		roca.scale = Vector3(1.0, rng.randf_range(0.5, 0.8), rng.randf_range(0.7, 1.2))
+		roca.rotation.y = rng.randf() * TAU
+		add_child(roca)
+
+
+func _hueso_pos(skel: Skeleton3D, nombre: String) -> Vector3:
+	return skel.global_transform * skel.get_bone_global_pose(skel.find_bone(nombre)).origin
+
+
+## Brazos de la partera. f = 0: manos abajo y al frente, para recibir. f = 1: el niño acunado contra el pecho.
+func _brazos(skel: Skeleton3D, f: float) -> void:
+	var sx: float = signf(skel.get_bone_global_rest(skel.find_bone("upperarm_l")).origin.x)
+	for lado in ["l", "r"]:
+		var lr: float = sx if lado == "l" else -sx
+		var alto: Vector3 = Vector3(0.05 * lr, -0.55, 0.83).lerp(Vector3(0.14 * lr, -0.9, 0.3), f)
+		var ante: Vector3 = Vector3(-0.22 * lr, -0.3, 0.93).lerp(Vector3(-0.72 * lr, 0.12, 0.68), f)
+		Modelos._apuntar(skel, "upperarm_" + lado, "lowerarm_" + lado, alto)
+		Modelos._apuntar(skel, "lowerarm_" + lado, "hand_" + lado, ante)
+
+
+## Dónde descansa el niño: sobre las dos manos y los antebrazos.
+func _cuna(skel: Skeleton3D) -> Vector3:
+	var manos: Vector3 = (_hueso_pos(skel, "hand_l") + _hueso_pos(skel, "hand_r")) * 0.5
+	var codos: Vector3 = (_hueso_pos(skel, "lowerarm_l") + _hueso_pos(skel, "lowerarm_r")) * 0.5
+	return manos.lerp(codos, 0.3) + Vector3(0, 0.075, 0)
+
+
+func _mover_brazos(f: float, skel: Skeleton3D, con_nino: bool) -> void:
+	_brazos(skel, f)
+	if con_nino:
+		bebe.global_position = _cuna(skel)
+
+
+func _nacimiento() -> void:
+	var centro: Vector3 = CUEVA + Vector3(0.2, 0, -1.2)
+	var frente: Vector3 = -mir.global_transform.basis.z
+	frente.y = 0.0
+	frente = frente.normalized()
+	var costado: Vector3 = frente.cross(Vector3.UP).normalized()
+	# Miriam queda cubierta con una manta de la cintura a los pies
+	var manta := MeshInstance3D.new()
+	var bm := SphereMesh.new()
+	bm.radius = 0.5
+	bm.height = 1.0
+	manta.mesh = bm
+	manta.material_override = _mat(Color(0.62, 0.5, 0.38))
+	add_child(manta)
+	manta.global_position = centro + frente * 0.36 + Vector3(0, 0.4, 0)
+	manta.look_at(manta.global_position + frente, Vector3.UP)
+	manta.scale = Vector3(0.72, 0.62, 1.0)
+	# La partera se agacha frente a ella
+	partera.position = centro + frente * 1.22
+	partera.look_at(centro, Vector3.UP)
+	Modelos.anim(partera, ["Crouch_Idle_Loop", "Idle_Loop"], 0.0)
+	var objetivo: Vector3 = centro + frente * 0.75 + Vector3(0, 0.65, 0)
+	_camara_a(objetivo + costado * 1.45 + frente * 0.55 + Vector3(0, 0.6, 0), objetivo, 1.0)
+	ui.aviso("La partera asiste a Miriam en el parto")
+	await _esperar(1.4)
+	var skel := partera.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null:
+		return
+	var ap := partera.get_meta("anim") as AnimationPlayer
+	if ap != null:
+		ap.pause()
+	_brazos(skel, 0.0)
+	await _esperar(1.6)
+	# Sale primero la cabeza, sostenida hacia las manos, y luego el cuerpo
+	bebe_cuerpo.material_override = _mat(Color(0.8, 0.55, 0.45))
+	bebe.global_basis = Basis.looking_at(frente, Vector3.UP)
+	var destino: Vector3 = _cuna(skel)
+	bebe.global_position = destino - frente * 0.55
+	bebe.visible = true
+	ui.aviso("Sale la cabeza… la partera la sostiene")
+	var t1 := create_tween()
+	t1.tween_property(bebe, "global_position", destino - frente * 0.3, 2.8).set_trans(Tween.TRANS_SINE)
+	t1.tween_interval(0.8)
+	await t1.finished
+	ui.aviso("La partera recibe al niño en sus manos")
+	create_tween().tween_property(luz_gloria, "light_energy", 2.4, 3.0).from(9.0)
+	create_tween().tween_property(luz_estrella, "light_energy", 6.0, 3.0)
+	var t2 := create_tween()
+	t2.tween_property(bebe, "global_position", destino, 1.8).set_trans(Tween.TRANS_SINE)
+	await t2.finished
+	# Lo levanta: el niño va sobre sus brazos
+	bebe.global_basis = Basis.looking_at(costado, Vector3.UP)
+	var t3 := create_tween()
+	t3.tween_method(_mover_brazos.bind(skel, true), 0.0, 1.0, 2.0).set_trans(Tween.TRANS_SINE)
+	await t3.finished
+	await _esperar(1.0)
+	# Le corta el cordón
+	ui.aviso("Le corta el cordón del ombligo")
+	var cordon := MeshInstance3D.new()
+	var cmm := CylinderMesh.new()
+	cmm.top_radius = 0.012
+	cmm.bottom_radius = 0.012
+	cmm.height = 0.18
+	cordon.mesh = cmm
+	cordon.material_override = _mat(Color(0.85, 0.7, 0.7))
+	bebe.add_child(cordon)
+	cordon.position = Vector3(0, 0.14, 0.0)
+	await _esperar(1.6)
+	cmm.height = 0.05
+	cordon.position = Vector3(0, 0.08, 0.0)
+	await _esperar(1.0)
+	# Lo limpia: el paño está en su mano y la mano va sobre el niño
+	ui.aviso("Lo limpia con un paño tibio")
+	var sujeta := BoneAttachment3D.new()
+	sujeta.bone_name = "hand_r"
+	skel.add_child(sujeta)
+	var lienzo := MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(0.17, 0.035, 0.14)
+	lienzo.mesh = lm
+	lienzo.material_override = _mat(Color(0.95, 0.94, 0.9))
+	sujeta.add_child(lienzo)
+	await get_tree().process_frame
+	lienzo.global_transform = Transform3D(Basis.IDENTITY, _hueso_pos(skel, "hand_r").lerp(_hueso_pos(skel, "middle_02_r"), 0.8))
+	var largo_nino: Vector3 = -bebe.global_basis.z
+	var sobre: Vector3 = bebe.global_position + Vector3(0, 0.1, 0)
+	var t4 := create_tween()
+	t4.tween_method(_limpiar.bind(skel, sobre, largo_nino), 0.0, 1.0, 6.0)
+	await t4.finished
+	sujeta.queue_free()
+	cordon.queue_free()
+	_brazos(skel, 1.0)
+	ui.aviso("Lo envuelve en pañales")
+	if bebe_envuelto != null:
+		bebe_cuerpo.visible = false
+		bebe_cabeza.visible = false
+		bebe_envuelto.visible = true
+	else:
+		bebe_cuerpo.material_override = _mat(Color(0.93, 0.9, 0.82))
+	await _esperar(2.2)
+	# Lo lleva al pesebre, siempre en brazos, y lo acuesta
+	await ui.fundir(1.0, 0.5)
+	manta.queue_free()
+	var pesebre: Vector3 = CUEVA + Vector3(1.6, 0.6, -2.2)
+	if ap != null:
+		ap.play()
+	partera.position = CUEVA + Vector3(1.6, 0, -1.5)
+	partera.look_at(CUEVA + Vector3(1.6, 0, -2.2), Vector3.UP)
+	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.0)
+	await _esperar(0.3)
+	if ap != null:
+		ap.pause()
+	_brazos(skel, 1.0)
+	bebe.global_basis = Basis.IDENTITY
+	bebe.global_basis = Basis(Vector3.UP, PI / 2.0)
+	bebe.global_position = _cuna(skel)
+	_camara_a(CUEVA + Vector3(3.6, 1.6, 0.6), CUEVA + Vector3(1.6, 0.9, -1.8), 0.1)
+	await ui.fundir(0.0, 0.5)
+	ui.aviso("Y lo acuesta en un pesebre")
+	await _esperar(1.6)
+	var t5 := create_tween().set_parallel(true)
+	t5.tween_method(_mover_brazos.bind(skel, false), 1.0, 0.0, 1.8).set_trans(Tween.TRANS_SINE)
+	t5.tween_property(bebe, "global_position", pesebre, 1.8).set_trans(Tween.TRANS_SINE)
+	t5.tween_property(bebe, "rotation", Vector3.ZERO, 1.8)
+	await t5.finished
+	await _esperar(0.8)
+	if ap != null:
+		ap.play()
+	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.3)
+
+
+## La mano derecha (con el paño) va y viene sobre el niño: se doblan hombro y codo hasta que la mano llega.
+func _limpiar(f: float, skel: Skeleton3D, sobre: Vector3, largo: Vector3) -> void:
+	var punto: Vector3 = sobre + largo * (-0.04 + 0.14 * sin(f * TAU * 3.0))
+	var meta: Vector3 = skel.global_transform.affine_inverse() * punto
+	for vuelta in 6:
+		for hueso in ["lowerarm_r", "upperarm_r"]:
+			var o: Vector3 = skel.get_bone_global_pose(skel.find_bone(hueso)).origin
+			var ahora: Vector3 = skel.get_bone_global_pose(skel.find_bone("hand_r")).origin - o
+			var quiero: Vector3 = meta - o
+			if ahora.length() < 0.001 or quiero.length() < 0.001:
+				continue
+			Modelos._girar_global(skel, hueso, Basis(Quaternion(ahora.normalized(), quiero.normalized())))
+
+
+## Bulto de paja amarrado (assets/paca.glb, modelado en Blender con tools/camello3d/paca.py).
+func _paca(pos: Vector3, yaw_grados: float) -> Node3D:
+	var n: Node3D = Modelos.cargar("res://assets/paca.glb")
+	if n == null:
+		return null
+	add_child(n)
+	n.position = pos
+	n.rotation_degrees.y = yaw_grados
+	return n
+
+
+## Pone un bulto de paja debajo de alguien sentado. La altura se mide desde su cadera, así no queda en el aire.
+func _paca_bajo(quien: Node3D) -> void:
+	await _esperar(0.45)
+	if not is_instance_valid(quien):
+		return
+	var skel := quien.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null or skel.find_bone("pelvis") < 0:
+		return
+	var cadera: Vector3 = _hueso_pos(skel, "pelvis")
+	var piso: float = quien.global_position.y
+	var alto: float = maxf(cadera.y - piso - 0.1, 0.15)
+	var frente: Vector3 = -quien.global_transform.basis.z
+	var n: Node3D = _paca(Vector3(cadera.x, piso, cadera.z) - frente * 0.06, rad_to_deg(quien.global_rotation.y))
+	if n != null:
+		n.scale = Vector3(0.9, alto / 0.46, 0.95)
