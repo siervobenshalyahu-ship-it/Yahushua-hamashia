@@ -249,18 +249,6 @@ func _emboscada(ev: Dictionary) -> void:
 	var tipo: String = str(ev["tipo"])
 	var n: int = maxi(1, int(ev["n"]) + Dificultad.lobos_extra())
 	var x0: float = jug.global_position.x + 16.0
-	if tipo == "cobras":
-		for k in n:
-			var c := Cobra.new()
-			add_child(c)
-			curso.append(c)
-			c.armar(1.0)
-			c.jugador = jug
-			c.position = Vector3(x0 + float(k) * 4.5, 0.0, BASE.z + randf_range(-7.0, 7.0))
-			c.mordio_jugador.connect(_al_morder)
-			lobos.append(c)
-		ui.aviso("¡Cobras! Rodéalas o espántalas con el cayado")
-		return
 	for k in n:
 		var z: float = -8.0 + float(k) * (16.0 / float(maxi(n - 1, 1)))
 		if n == 1:

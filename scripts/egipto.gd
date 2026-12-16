@@ -13,14 +13,14 @@ const RUTAS_EGIPTO := [
 		"largo": 300.0, "suelo": Color(0.82, 0.72, 0.5), "arboles": "palmas", "rocas": 6, "muertos": 3, "buitres": 3,
 		"mapa": [Vector2(0.62, 0.24), Vector2(0.5, 0.32), Vector2(0.36, 0.4), Vector2(0.24, 0.55), Vector2(0.18, 0.84)],
 		"eventos": [{"x": 80.0, "tipo": "soldados", "n": 2}, {"x": 140.0, "tipo": "chacales", "n": 2}, {"x": 190.0, "tipo": "ladrones", "n": 2}, {"x": 255.0, "tipo": "soldados", "n": 3}]},
-	{"nombre": "Camino del Néguev", "desc": "el más largo y solitario, por el corazón del desierto: lobos, chacales, cobras, animales muertos y buitres sobre tu cabeza.",
+	{"nombre": "Camino del Néguev", "desc": "el más largo y solitario, por el corazón del desierto: lobos, chacales, animales muertos y buitres sobre tu cabeza.",
 		"largo": 340.0, "suelo": Color(0.86, 0.74, 0.46), "arboles": "rocas", "rocas": 16, "muertos": 8, "buitres": 6,
 		"mapa": [Vector2(0.62, 0.24), Vector2(0.68, 0.4), Vector2(0.56, 0.56), Vector2(0.4, 0.7), Vector2(0.18, 0.84)],
-		"eventos": [{"x": 55.0, "tipo": "cobras", "n": 3}, {"x": 110.0, "tipo": "chacales", "n": 3}, {"x": 170.0, "tipo": "lobos", "n": 2}, {"x": 230.0, "tipo": "cobras", "n": 4}, {"x": 285.0, "tipo": "chacales", "n": 3}]},
-	{"nombre": "Senda de Hebrón y Be'er Sheva", "desc": "el más corto y con muchos peligros: ladrones, perros, soldados, cobras y lobos.",
+		"eventos": [{"x": 110.0, "tipo": "chacales", "n": 3}, {"x": 170.0, "tipo": "lobos", "n": 2}, {"x": 285.0, "tipo": "chacales", "n": 3}]},
+	{"nombre": "Senda de Hebrón y Be'er Sheva", "desc": "el más corto y con muchos peligros: ladrones, perros, soldados y lobos.",
 		"largo": 260.0, "suelo": Color(0.78, 0.66, 0.44), "arboles": "palmas", "rocas": 9, "muertos": 5, "buitres": 4,
 		"mapa": [Vector2(0.62, 0.24), Vector2(0.58, 0.34), Vector2(0.48, 0.44), Vector2(0.34, 0.6), Vector2(0.18, 0.84)],
-		"eventos": [{"x": 60.0, "tipo": "ladrones", "n": 3}, {"x": 115.0, "tipo": "cobras", "n": 3}, {"x": 165.0, "tipo": "perros", "n": 2}, {"x": 205.0, "tipo": "soldados", "n": 2}, {"x": 235.0, "tipo": "lobos", "n": 2}]},
+		"eventos": [{"x": 60.0, "tipo": "ladrones", "n": 3}, {"x": 165.0, "tipo": "perros", "n": 2}, {"x": 205.0, "tipo": "soldados", "n": 2}, {"x": 235.0, "tipo": "lobos", "n": 2}]},
 ]
 
 var palmera: Node3D
