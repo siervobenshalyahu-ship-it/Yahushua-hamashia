@@ -1,0 +1,14 @@
+/home/runner/work/Yahushua-hamashia/Yahushua-hamashia/tools/camello3d/bebe.py:7: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(n); m.use_nodes = True
+ERROR Draco mesh compression is not available because library could not be found at /usr/lib/blender/scripts/addons_core/io_scene_gltf2/libextern_draco.so
+12:09:13 | INFO: Starting glTF 2.0 export
+12:09:13 | INFO: Extracting primitive: Icosphere
+12:09:13 | INFO: Primitives created: 5
+12:09:13 | INFO: Finished glTF 2.0 export in 0.015099048614501953 s
+/home/runner/work/Yahushua-hamashia/Yahushua-hamashia/tools/camello3d/bebe.py:40: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True
+00:03.410  render           | Saved: '/tmp/out/vista.png'
+
+Blender 5.0.1
+
+Blender quit
