@@ -1,0 +1,44 @@
+CAMINO natzrat perros 16 palomas 32
+CAMINO Vía Maris, por la costa | largo 300 -> 1500 | eventos 4 -> 24
+CAMINO Camino del Néguev | largo 340 -> 1700 | eventos 5 -> 29
+CAMINO Senda de Hebrón y Be'er Sheva | largo 260 -> 1300 | eventos 5 -> 29
+CAMINO guardian true
+ERROR: Node origin and target are in the same position, look_at() failed.
+   at: look_at_from_position (scene/3d/node_3d.cpp:946)
+CAMINO vida enemigos 3 -> 0
+CAMINO bandada volando true enemigos 2
+CAMINO cobras 3
+CAMINO chacales 4
+DESCANSO tras 530 m: 2
+ERROR: 1 shaders of type SceneShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:835)
+ERROR: 1 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+== animales
+== beit_lejem
+== burro3d
+== casa_yosef
+== cobra
+== dialogos
+== dificultad
+== egipto
+== encuentros
+== interfaz
+== jugador
+== lobo
+== main
+== mando
+== mapa_ruta
+== minimapa
+== modelos
+== musica
+== natzrat
+== palmas
+== paloma3d
+== perro3d
+== presentacion
+== sombreadores
+== subtitulos
+== taller_yosef
+== templo
+== travesia
+== voz
