@@ -32,6 +32,20 @@ func construir(es_noche: bool) -> void:
 	_gente()
 	_mas_gente()
 	_colinas()
+	_perros_y_palomas()
+
+
+## Perros callejeros por toda la aldea y palomas picoteando en la plaza.
+func _perros_y_palomas() -> void:
+	for k in 8:
+		var a: float = TAU * float(k) / 8.0 + 0.4
+		Perro3D.suelto(self, Vector3(cos(a), 0.0, sin(a)) * 11.5, k % 4 + 1, 4.0)
+	var calles: Array = [Vector3(7.5, 0, 22), Vector3(-7.5, 0, 25), Vector3(22, 0, 7.5), Vector3(-23, 0, -7.5), Vector3(7.5, 0, -24), Vector3(-7.5, 0, -38), Vector3(37, 0, 7.5), Vector3(-37, 0, 7.5)]
+	for k in calles.size():
+		Perro3D.suelto(self, calles[k], (k + 2) % 4 + 1, 5.0)
+	for k in 14:
+		var a2: float = float(k) * 2.4
+		Paloma3D.poner(self, Vector3(cos(a2), 0.0, sin(a2)) * (2.2 + float(k % 4) * 0.8) + Vector3(0, 0.06, 0), k % 3 + 1, false, 1.15)
 
 
 # ------------------------------------------------------------------ helpers
@@ -366,12 +380,13 @@ func persona(rol: String, pos: Vector3, semilla: int, anim: Array, mirar_a: Vect
 const PUESTOS := [
 	["Tzon", "Ovejas y cabras", "animal_oveja"],
 	["Chamorim", "Burros", "animal_burro"],
-	["Yonim", "Palomas y gallinas", "animal_ave"],
+	["Yonim", "Palomas", "animal_ave"],
 	["Bdim", "Telas de lino y lana", "telas"],
 	["Lechem", "Pan de cebada e higos", "pan"],
 	["Dagim", "Pescado del Kineret", "pescado"],
 	["Shemen v'Yayin", "Aceite y vino", "jarras"],
-	["Kelei Jeres", "Vasijas de barro", "barro"]]
+	["Kelei Jeres", "Vasijas de barro", "barro"],
+	["Torim", "Tórtolas y pichones para ofrenda", "animal_ave"]]
 
 
 func _mercado() -> void:
@@ -481,9 +496,24 @@ func _corral(pu: Node3D, tipo: String) -> void:
 				_bicho(pu, Vector3(-0.6, 0.0, 0.0), 0.5, Vector3(0.55, 0.6, 1.2), Color(0.5, 0.45, 0.4), 0.6)
 				_bicho(pu, Vector3(0.8, 0.0, 0.2), 2.4, Vector3(0.5, 0.55, 1.05), Color(0.35, 0.3, 0.26), 0.55)
 		_:
-			for q in 6:
-				var col: Color = Color(0.93, 0.93, 0.9) if q % 2 == 0 else Color(0.6, 0.4, 0.25)
-				_bicho(pu, Vector3(-1.0 + float(q % 3) * 1.0, 0.0, -0.5 + float(q / 3) * 1.0), 0.9 * float(q), Vector3(0.18, 0.18, 0.28), col, 0.12)
+			# Mesa con jaulas de mimbre llenas de palomas
+			var mimbre := _mat(Color(0.62, 0.46, 0.22))
+			_en(pu, _caja(Vector3(2.8, 0.08, 1.0), Vector3(0, 0.76, 0.3), _mat(Color(0.4, 0.28, 0.16)), false))
+			for sx in [-1.3, 1.3]:
+				_en(pu, _caja(Vector3(0.1, 0.76, 0.9), Vector3(sx, 0.38, 0.3), _mat(Color(0.4, 0.28, 0.16)), false))
+			for j in 3:
+				var cx: float = -0.9 + float(j) * 0.9
+				_en(pu, _caja(Vector3(0.78, 0.03, 0.62), Vector3(cx, 0.815, 0.3), mimbre, false))
+				_en(pu, _caja(Vector3(0.8, 0.03, 0.64), Vector3(cx, 1.33, 0.3), mimbre, false))
+				for b in 7:
+					for zz in [0.0, 0.6]:
+						_en(pu, _cilindro(0.009, 0.51, Vector3(cx - 0.38 + float(b) * 0.127, 1.07, zz), mimbre, false))
+				for b in 3:
+					for xx in [-0.38, 0.38]:
+						_en(pu, _cilindro(0.009, 0.51, Vector3(cx + xx, 1.07, 0.15 + float(b) * 0.15), mimbre, false))
+				for q in 2:
+					Paloma3D.poner(pu, Vector3(cx - 0.17 + float(q) * 0.34, 0.83, 0.3), (j + q) % 3 + 1, true)
+				Paloma3D.poner(pu, Vector3(cx, 1.345, 0.3), (j + 2) % 3 + 1, true)
 
 
 func _bicho(pu: Node3D, pos: Vector3, yaw: float, cuerpo: Vector3, col: Color, patas: float) -> void:

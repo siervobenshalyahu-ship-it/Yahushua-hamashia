@@ -325,6 +325,8 @@ func _cambistas() -> void:
 		_b(188.0, 194.0, 0.0, 2.0, zz - 2.0, zz + 2.0, madera, false)
 		for q in 3:
 			_b(189.0 + float(q) * 1.6, 190.4 + float(q) * 1.6, 2.0, 3.4, zz - 1.0, zz + 1.0, _mat(Color(0.8, 0.72, 0.55)), false)
+			for w in 2:
+				Paloma3D.poner(self, Vector3(189.7 + float(q) * 1.6, 3.4, zz - 0.5 + float(w)) * A, (q + w + k) % 3 + 1, true, 1.1)
 		_persona("Aldeano", Vector3(197.0, 0.0, zz), 90 + k, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], Vector3(150.0, 0.0, zz))
 
 

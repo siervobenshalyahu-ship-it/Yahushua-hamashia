@@ -158,6 +158,8 @@ func _cayado(pos: Vector3) -> void:
 
 
 func armar() -> void:
+	for k in 4:
+		Perro3D.suelto(self, POSADA + Vector3(-6.0 + float(k) * 4.0, 0.0, 6.0 + float(k % 2) * 2.0), k + 1, 2.5)
 	var piedra: Material = Sombreadores.piedra(Color(0.62, 0.56, 0.45))
 	var madera: Material = _mat(Color(0.32, 0.2, 0.1))
 	# Suelo en dos mitades con un barranco de 4 m en medio (la carrera de los pastores lo salta)

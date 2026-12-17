@@ -30,6 +30,7 @@ var en_aire_antes := false
 
 
 func _ready() -> void:
+	add_to_group("jugador")
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.35

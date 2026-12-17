@@ -21,6 +21,9 @@ var ruta_actual: Dictionary = {}
 ## Los caminos se recorren en TRAMOS partes; al pasar cada una se guarda un punto de descanso.
 const TRAMOS := 5
 var descanso := 0
+## El perro de pastor que acompaña y defiende en el camino.
+var guardian: Perro3D
+var t_guardian := 0.0
 
 
 ## El camino cinco veces más largo. Los peligros se repiten en cada tramo y aumentan hacia el final.
@@ -37,6 +40,9 @@ func _alargar(ruta: Dictionary) -> Dictionary:
 			ev["x"] = float(ev["x"]) + base * float(t)
 			ev["n"] = int(ev["n"]) + int((t + 1) / 2)
 			lista.append(ev)
+		# Una bandada en medio del tramo: si la espantan, el ruido atrae a los perros
+		if t > 0:
+			lista.append({"x": base * (float(t) + 0.5), "tipo": "palomas", "n": 2})
 	r["eventos"] = lista
 	return r
 
@@ -233,7 +239,9 @@ func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 	var rapidez := 5.4
 	match tipo:
 		"perros":
-			modelo = Animales.perro()
+			modelo = Perro3D.crear([2, 1, 4][k % 3])
+			if modelo == null:
+				modelo = Animales.perro()
 			escala = 1.0
 			vida_e = 1
 			rapidez = 5.2
@@ -270,8 +278,74 @@ func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 	lobos.append(l)
 
 
+## Bandada posada en el camino. Se puede rodear; si el jugador se acerca, levanta el vuelo y vienen perros.
+func _bandada(ev: Dictionary) -> void:
+	var x0: float = jug.global_position.x + 22.0
+	var z0: float = randf_range(-6.0, 6.0)
+	var dado: Array = [false]
+	for k in 9:
+		var p: Paloma3D = Paloma3D.poner(self, Vector3(x0 + randf_range(-2.0, 2.0), 0.06, BASE.z + z0 + randf_range(-2.0, 2.0)), k % 3 + 1, false, 1.2)
+		if p == null:
+			return
+		p.alcance = 4.0
+		curso.append(p)
+		p.espantada.connect(func() -> void:
+			if bool(dado[0]) or not modo_viaje:
+				return
+			dado[0] = true
+			ui.aviso("¡Las palomas los delataron!")
+			_emboscada({"tipo": "perros", "n": int(ev["n"])}))
+	ui.aviso("Palomas en el camino: no las espantes")
+
+
+## Una paloma levanta el vuelo por delante para avisar que hay peligro.
+func _aviso_paloma() -> void:
+	var p: Paloma3D = Paloma3D.poner(self, jug.global_position + Vector3(6.0, -0.2, 0.0), 3, false, 1.3)
+	if p == null:
+		return
+	p.alcance = 0.0
+	curso.append(p)
+	p.volar()
+	ui.aviso("La paloma avisa: hay peligro adelante")
+
+
+## El perro guardián sigue al jugador y corre a espantar al enemigo más cercano.
+func _mover_guardian(dt: float) -> void:
+	if guardian == null or not is_instance_valid(guardian):
+		return
+	t_guardian = maxf(t_guardian - dt, 0.0)
+	var blanco: Lobo = null
+	var mejor := 11.0
+	for l in lobos:
+		if is_instance_valid(l) and (l as Lobo).estado == "acecha":
+			var dd: float = (l as Lobo).global_position.distance_to(jug.global_position)
+			if dd < mejor:
+				mejor = dd
+				blanco = l as Lobo
+	var destino: Vector3 = jug.global_position + Vector3(-1.2, 0.0, -1.6)
+	var cerca := 0.6
+	if blanco != null and t_guardian <= 0.0:
+		destino = blanco.global_position
+		cerca = 1.2
+	destino.y = 0.0
+	var v: Vector3 = destino - guardian.position
+	v.y = 0.0
+	guardian.caminando = v.length() > cerca
+	guardian.sentado = false
+	if guardian.caminando:
+		var dir: Vector3 = v.normalized()
+		guardian.position += dir * minf(7.5 * dt, v.length())
+		guardian.rotation.y = atan2(-dir.x, -dir.z)
+	elif blanco != null and t_guardian <= 0.0:
+		blanco.golpe(guardian.global_position)
+		t_guardian = 3.5
+
+
 func _emboscada(ev: Dictionary) -> void:
 	var tipo: String = str(ev["tipo"])
+	if tipo == "palomas":
+		_bandada(ev)
+		return
 	var n: int = maxi(1, int(ev["n"]) + Dificultad.lobos_extra())
 	var x0: float = jug.global_position.x + 16.0
 	for k in n:
@@ -350,6 +424,16 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		add_child(comp)
 		comp.position = BASE + Vector3(inicio - 2.5, 0.0, 1.0)
 		Modelos.anim(comp, ["Idle", "Idle_Loop"], 0.0)
+	guardian = Perro3D.crear(3)
+	if guardian != null:
+		add_child(guardian)
+		guardian.position = BASE + Vector3(inicio - 1.5, 0.0, -1.6)
+		curso.append(guardian)
+	for k in int(largo / 90.0):
+		var suelto: Perro3D = Perro3D.suelto(self, BASE + Vector3(45.0 + float(k) * 90.0, 0.0, (1.0 if k % 2 == 0 else -1.0) * (ANCHO - 4.0)), [1, 4, 2][k % 3], 3.0)
+		if suelto != null:
+			curso.append(suelto)
+	var avisados: Array = []
 	ruta_actual = ruta
 	if ruta.has("mapa"):
 		capa_mapa = CanvasLayer.new()
@@ -388,7 +472,12 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 			descanso += 1
 			vida_pj = Dificultad.vida()
 			ui.aviso("Punto de descanso %d de %d" % [descanso, TRAMOS - 1])
+		_mover_guardian(dt)
 		for i in eventos.size():
+			var evx: float = float((eventos[i] as Dictionary)["x"])
+			if str((eventos[i] as Dictionary)["tipo"]) != "palomas" and not bool(hechos[i]) and not avisados.has(i) and rx2 >= evx - 25.0:
+				avisados.append(i)
+				_aviso_paloma()
 			if not bool(hechos[i]) and rx2 >= float((eventos[i] as Dictionary)["x"]):
 				hechos[i] = true
 				_emboscada(eventos[i] as Dictionary)
