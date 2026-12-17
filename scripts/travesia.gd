@@ -41,6 +41,10 @@ func _alargar(ruta: Dictionary) -> Dictionary:
 	return r
 
 
+static func _entre_mat(padre: Node3D, a: Vector3, b: Vector3, r1: float, r2: float, m: Material) -> void:
+	Animales._entre(padre, a, b, r1, r2, Color.WHITE).material_override = m
+
+
 func _process(d: float) -> void:
 	super._process(d)
 	for e in buitres:
@@ -81,7 +85,7 @@ func _buitre(centro: Vector3, radio: float, alt: float, sigue: bool, semilla: in
 	cuerpo.material_override = oscuro
 	cuerpo.rotation_degrees = Vector3(90.0, 0.0, 0.0)
 	n.add_child(cuerpo)
-	Animales._entre(n, Vector3(0, 0.05, -0.45), Vector3(0, 0.12, -0.8), 0.1, 0.07, piel)
+	_entre_mat(n, Vector3(0, 0.05, -0.45), Vector3(0, 0.12, -0.8), 0.1, 0.07, piel)
 	var cabeza := MeshInstance3D.new()
 	cabeza.mesh = Animales._esfera(0.1)
 	cabeza.material_override = piel
@@ -98,7 +102,7 @@ func _buitre(centro: Vector3, radio: float, alt: float, sigue: bool, semilla: in
 	pico.position = Vector3(0, 0.1, -0.97)
 	pico.rotation_degrees = Vector3(-110.0, 0.0, 0.0)
 	n.add_child(pico)
-	Animales._entre(n, Vector3(0, 0.0, 0.5), Vector3(0, -0.05, 0.9), 0.15, 0.05, oscuro)
+	_entre_mat(n, Vector3(0, 0.0, 0.5), Vector3(0, -0.05, 0.9), 0.15, 0.05, oscuro)
 	for lado in [-1.0, 1.0]:
 		var pivote := Node3D.new()
 		pivote.name = "AlaI" if lado < 0.0 else "AlaD"
@@ -160,7 +164,7 @@ func _carrona(pos: Vector3, semilla: int) -> Node3D:
 	craneo.position = Vector3(2.7, 0.12, 0.3)
 	n.add_child(craneo)
 	for k in 3:
-		Animales._entre(n, Vector3(1.2 + float(k) * 0.6, 0.04, 0.9 + float(k) * 0.2), Vector3(1.55 + float(k) * 0.6, 0.06, 1.1 + float(k) * 0.25), 0.04, 0.03, hueso)
+		_entre_mat(n, Vector3(1.2 + float(k) * 0.6, 0.04, 0.9 + float(k) * 0.2), Vector3(1.55 + float(k) * 0.6, 0.06, 1.1 + float(k) * 0.25), 0.04, 0.03, hueso)
 	return n
 
 
@@ -459,7 +463,7 @@ func _limpiar_viaje() -> void:
 ## Devuelve el nombre del camino con el que se llegó.
 func _viaje(titulo: String, rutas: Array, rol: String) -> String:
 	await ui.fundir(1.0, 0.5)
-	var i: int = await _elegir_camino(titulo, rutas)
+	var i: int = await _elegir_en_mapa(titulo, rutas)
 	descanso = 0
 	while true:
 		var ruta: Dictionary = rutas[i]
@@ -472,6 +476,6 @@ func _viaje(titulo: String, rutas: Array, rol: String) -> String:
 			"Los peligros del camino pudieron más esta vez. Puedes probar este mismo camino o elegir otro.",
 			["Intentar este camino otra vez", "Elegir otro camino"], false)
 		if op == 1:
-			i = await _elegir_camino(titulo, rutas)
+			i = await _elegir_en_mapa(titulo, rutas)
 			descanso = 0
 	return ""
