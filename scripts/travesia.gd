@@ -259,7 +259,9 @@ func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 			vida_e = 4
 			rapidez = 5.0
 		"chacales":
-			modelo = Animales.chacal()
+			modelo = Perro3D.crear(k % 4 + 1, "chacal")
+			if modelo == null:
+				modelo = Animales.chacal()
 			escala = 1.0
 			vida_e = 1
 			rapidez = 6.3
@@ -442,7 +444,9 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		guardian.position = BASE + Vector3(inicio - 1.5, 0.0, -1.6)
 		curso.append(guardian)
 	for k in int(largo / 90.0):
-		var suelto: Perro3D = Perro3D.suelto(self, BASE + Vector3(45.0 + float(k) * 90.0, 0.0, (1.0 if k % 2 == 0 else -1.0) * (ANCHO - 4.0)), [1, 4, 2][k % 3], 3.0)
+		# En el desierto (caminos con animales muertos) merodean chacales; en los demás, perros
+		var desierto: bool = ruta.has("muertos")
+		var suelto: Perro3D = Perro3D.suelto(self, BASE + Vector3(45.0 + float(k) * 90.0, 0.0, (1.0 if k % 2 == 0 else -1.0) * (ANCHO - 4.0)), k % 4 + 1 if desierto else [1, 4, 2][k % 3], 3.0, "chacal" if desierto else "perro")
 		if suelto != null:
 			curso.append(suelto)
 	var avisados: Array = []

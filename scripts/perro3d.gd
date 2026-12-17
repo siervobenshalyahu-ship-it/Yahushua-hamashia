@@ -1,7 +1,7 @@
 class_name Perro3D
 extends Node3D
 ## Perro de papel facetado (assets/animales3d/perroN.glb), armado por piezas y animado por código. Mira hacia -Z.
-## 1 canela, 2 negro, 3 blanco, 4 manchado.
+## Perros: 1 canela, 2 negro, 3 blanco, 4 manchado. Chacales (tipo "chacal"): 1 gris, 2 naranja, 3 dorado, 4 canela.
 
 var caminando := false
 var sentado := false
@@ -15,8 +15,8 @@ var meta := Vector3.ZERO
 var pausa := randf_range(0.5, 3.0)
 
 
-static func crear(n: int) -> Perro3D:
-	var ps: PackedScene = load("res://assets/animales3d/perro%d.glb" % n) as PackedScene
+static func crear(n: int, tipo: String = "perro") -> Perro3D:
+	var ps: PackedScene = load("res://assets/animales3d/%s%d.glb" % [tipo, n]) as PackedScene
 	if ps == null:
 		return null
 	var p := Perro3D.new()
@@ -32,8 +32,8 @@ static func crear(n: int) -> Perro3D:
 
 
 ## Un perro callejero que da vueltas alrededor de «pos», se para y se sienta.
-static func suelto(padre: Node3D, pos: Vector3, n: int, r: float) -> Perro3D:
-	var p := crear(n)
+static func suelto(padre: Node3D, pos: Vector3, n: int, r: float, tipo: String = "perro") -> Perro3D:
+	var p := crear(n, tipo)
 	if p == null:
 		return null
 	padre.add_child(p)
