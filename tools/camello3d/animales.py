@@ -101,6 +101,60 @@ def perro(v):
         p.objeto(nom + '_2', k, sup, h)
     return raiz
 
+def chacal(v):
+    pelo, osc, claro, pata = v['pelo'], v['osc'], v['claro'], v['pata']
+    raiz = bpy.data.objects.new('chacal', None); bpy.context.collection.objects.link(raiz)
+    O = (0, 0, .45)
+    p = Pieza()
+    def ccuerpo(c):
+        if c.z < .405 or (c.y > .22 and c.z < .52): return random.choice(claro)
+        return random.choice(pelo if random.random() < .72 else osc)
+    p.loft([((0,-.33,.47),.055,.065), ((0,-.25,.465),.1,.12), ((0,-.07,.465),.085,.1), ((0,.1,.45),.108,.14), ((0,.23,.47),.105,.14), ((0,.31,.51),.065,.09)], 'y', ccuerpo)
+    cuerpo = p.objeto('cuerpo', O, raiz, (0,0,0))
+    N = (0, .26, .54)
+    p = Pieza()
+    p.loft([((0,.23,.5),.075,.105), ((0,.32,.63),.056,.075), ((0,.37,.71),.056,.066)], 'y', lambda c: random.choice(claro if c.z < .6 or random.random() < .45 else pelo))
+    p.loft([((0,.33,.735),.065,.065), ((0,.40,.755),.092,.085), ((0,.47,.74),.082,.072), ((0,.53,.705),.047,.043), ((0,.62,.68),.033,.032), ((0,.68,.672),.024,.025)], 'y',
+           lambda c: random.choice(claro if c.z < (.7 if c.y > .5 else .71) else pelo))
+    p.loft([((0,.675,.684),.027,.023), ((0,.708,.68),.017,.015)], 'y', '2e1d18', 6)
+    for s in (-1, 1):
+        p.cara([(s*.084,.467,.764), (s*.088,.492,.78), (s*.077,.517,.758), (s*.087,.492,.746)], '120b06')
+        bi, bf, bo = Vector((s*.028,.415,.815)), Vector((s*.082,.455,.79)), Vector((s*.095,.375,.785))
+        tip = Vector((s*.14,.39,1.045)); mi = Vector((s*.048,.43,.93)); mo = Vector((s*.155,.405,.91))
+        fondo = Vector((s*.092,.375,.875))
+        borde = [bi, mi, tip, mo, bf]
+        for a, b in zip(borde, borde[1:]):
+            p.cara([a, b, fondo], random.choice(v['oreja_in']))
+        atras = Vector((s*.098,.335,.89))
+        for a, b in zip([bi, mi, tip, mo, bo], [mi, tip, mo, bo, bi]):
+            p.cara([a, b, atras], random.choice(v['oreja']))
+    p.objeto('cabeza', N, cuerpo, O)
+    T = (0, -.31, .49)
+    p = Pieza()
+    punta = v['punta']
+    p.loft([((0,-.29,.5),.035,.035), ((0,-.39,.43),.062,.065), ((0,-.51,.33),.078,.08), ((0,-.63,.24),.06,.062), ((0,-.75,.17),.006,.006)], 'y',
+           lambda c: random.choice(punta if c.y < -.64 else pelo + osc), 6)
+    p.objeto('cola', T, cuerpo, O)
+    for nom, x, y, atras_ in (('pata_di',-.075,.21,False), ('pata_dd',.075,.21,False), ('pata_ti',-.078,-.24,True), ('pata_td',.078,-.24,True)):
+        dy = -.07 if atras_ else 0
+        h = (x, y, .43); k = (x, y + dy, .22)
+        p = Pieza()
+        g = .068 if atras_ else .042
+        p.loft([((x,y+dy,.19),.023,.028), ((x,y+dy*.5,.31),.032,g*.8), ((x,y,.43),.04,g), ((x,y,.49),.031,g*.8)], 'z', elegir(*(pata + pelo)), 6)
+        sup = p.objeto(nom, h, cuerpo, O)
+        p = Pieza()
+        p.loft([((x,y+dy*.2,.022),.03,.05), ((x,y+dy*.2,.058),.021,.028), ((x,y+dy*.6,.15),.018,.021), ((x,y+dy,.25),.023,.027)], 'z',
+               lambda c: random.choice(v['pie'] if c.z < .08 else pata + claro[:1]), 6)
+        p.objeto(nom + '_2', k, sup, h)
+    return raiz
+
+CHACALES = [
+  dict(pelo=['9d9189','b7aaa0','c9b394'], osc=['857a73'], claro=['f3eadc','e2d4be'], pata=['c48a50','e0ab72'], pie=['a9713f'], oreja=['a9754c','6b4b3a'], oreja_in=['ead9bd','a9754c','5e2c0c'], punta=['e5dccd']),
+  dict(pelo=['e59a4e','d2823b','f2ab5e'], osc=['a95f30'], claro=['f8e3bb','e6cda4'], pata=['c47231','d98f4a'], pie=['9d5526','f3dfb5'], oreja=['8d4512','c9702c'], oreja_in=['e7cf9f','9a5018','5c2208'], punta=['f8e3b4']),
+  dict(pelo=['f0c97a','e0b35f','f8dc97'], osc=['bd8a33'], claro=['f4e7cf','e3ceaa'], pata=['d9a94f','e8c27a'], pie=['c4913c'], oreja=['b8761c','e6a02f'], oreja_in=['ecdcbc','b9741c','6e3304'], punta=['e6d8bf']),
+  dict(pelo=['e0a060','c4884e','eab274'], osc=['8d5230'], claro=['fce9c6','ecd3a8'], pata=['b9713a','d8924c'], pie=['a2622f'], oreja=['8a4a27','b96b32'], oreja_in=['f0dab3','9b551d','4d1b05'], punta=['4a2618','2e160d']),
+]
+
 def paloma(v):
     B, S, pecho, pl, pie = v['blanco'], v['sombra'], v['pecho'], v['plumas'], v['pie']
     raiz = bpy.data.objects.new('paloma', None); bpy.context.collection.objects.link(raiz)
@@ -175,7 +229,7 @@ def guardar(nombre, fn, v, escala_vista):
     sc = bpy.context.scene
     cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); sc.collection.objects.link(cam); sc.camera = cam
     cam.location = Vector((-1.35, 1.5, .95)) * escala_vista
-    cam.rotation_euler = (Vector((0, .05, .38 if fn is perro else .14)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
+    cam.rotation_euler = (Vector((0, .05, .14 if fn is paloma else .45)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
     sol = bpy.data.objects.new('sol', bpy.data.lights.new('sol', 'SUN')); sc.collection.objects.link(sol)
     sol.data.energy = 3; sol.rotation_euler = (.6, -.5, 0)
     sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True
@@ -186,4 +240,5 @@ def guardar(nombre, fn, v, escala_vista):
     sc.render.filepath = f'{vis}/{nombre}.png'; bpy.ops.render.render(write_still=True)
 
 for i, v in enumerate(PERROS): guardar(f'perro{i+1}', perro, v, .95)
+for i, v in enumerate(CHACALES): guardar(f'chacal{i+1}', chacal, v, 1.15)
 for i, v in enumerate(PALOMAS): guardar(f'paloma{i+1}', paloma, v, .42)

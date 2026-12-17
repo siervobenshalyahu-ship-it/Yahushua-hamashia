@@ -1,0 +1,24 @@
+name: Animales blender
+on:
+  push:
+    branches: [prueba-animales]
+permissions:
+  contents: write
+jobs:
+  b:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (sudo apt-get update -qq; sudo apt-get install -y -qq blender python3-numpy >/dev/null) 
+          mkdir -p /tmp/out/_a
+          blender -b -P tools/camello3d/animales.py -- /tmp/out/_a /tmp/out/_a > /tmp/log.txt 2>&1 || true
+          grep -i -A6 -E "error|Traceback" /tmp/log.txt | tail -40 > /tmp/out/_a/log.txt || true
+          git config user.name Claude; git config user.email noreply@anthropic.com
+          git checkout --orphan animales-salida
+          git rm -rfq --cached .
+          cp -r /tmp/out/_a ./_a
+          git add -f _a
+          git commit -qm "salida"
+          git push -f origin animales-salida
