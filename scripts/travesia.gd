@@ -317,7 +317,7 @@ func _mover_guardian(dt: float) -> void:
 	var blanco: Lobo = null
 	var mejor := 11.0
 	for l in lobos:
-		if is_instance_valid(l) and (l as Lobo).estado == "acecha":
+		if is_instance_valid(l) and ((l as Lobo).estado == "acecha" or l is Cobra):
 			var dd: float = (l as Lobo).global_position.distance_to(jug.global_position)
 			if dd < mejor:
 				mejor = dd
