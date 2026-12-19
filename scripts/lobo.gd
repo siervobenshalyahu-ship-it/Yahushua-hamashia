@@ -62,9 +62,19 @@ func _process(d: float) -> void:
 			(cuerpo as Burro3D).caminando = trote
 		elif cuerpo is Perro3D:
 			(cuerpo as Perro3D).caminando = trote
-		cuerpo.position.y = absf(sin(t * 13.0)) * 0.05 if trote else 0.0
-		cuerpo.rotation.z = sin(t * 13.0) * 0.05 if trote else 0.0
-		cuerpo.rotation.x = 0.18 if estado == "come" else 0.0
+		if cuerpo.has_meta("anim"):
+			# Persona (ladrón, soldado): corre con las piernas y los brazos en movimiento, no se desliza con los brazos abiertos
+			if trote:
+				Modelos.anim(cuerpo, ["Sprint", "Sprint_Loop", "Jog_Fwd", "Jog_Fwd_Loop", "Walk", "Walk_Loop"], 0.12)
+			else:
+				Modelos.anim(cuerpo, ["Idle", "Idle_Loop"], 0.15)
+			cuerpo.position.y = 0.0
+			cuerpo.rotation.z = 0.0
+			cuerpo.rotation.x = 0.0
+		else:
+			cuerpo.position.y = absf(sin(t * 13.0)) * 0.05 if trote else 0.0
+			cuerpo.rotation.z = sin(t * 13.0) * 0.05 if trote else 0.0
+			cuerpo.rotation.x = 0.18 if estado == "come" else 0.0
 
 
 func _ir(p: Vector3, rapidez: float, d: float) -> void:

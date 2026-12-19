@@ -24,20 +24,37 @@ var descanso := 0
 ## El perro de pastor que acompaña y defiende en el camino.
 var guardian: Perro3D
 var t_guardian := 0.0
+## Qué tan largo es el camino (1.0 = completo). El capítulo 4 lo acorta a la mitad.
+var escala_ruta := 1.0
+## Vida de Yosef en porcentaje (100 = llena). Baja con cada golpe y sube con frutas y agua.
+var vida_f := 100.0
+## Poder de fe (Koaj Emuná), de 0 a 100: sube al superar peligros y con los milagros.
+var fe := 0.0
+var capa_barras: CanvasLayer
+var barra_vida: ColorRect
+var barra_fe: ColorRect
+var txt_vida: Label
+var txt_fe: Label
+var frutales: Array = []
+var oasis: Array = []
+var combate_activo := false
+var gabriel_tramo := -1
+var t_protegido := 0.0
+const ANCHO_BARRA := 330.0
 
 
 ## El camino cinco veces más largo. Los peligros se repiten en cada tramo y aumentan hacia el final.
 func _alargar(ruta: Dictionary) -> Dictionary:
 	var r: Dictionary = ruta.duplicate(true)
-	var base: float = float(ruta["largo"])
+	var base: float = float(ruta["largo"]) * escala_ruta
 	r["largo"] = base * float(TRAMOS)
 	for clave in ["rocas", "muertos"]:
-		r[clave] = int(ruta.get(clave, 0)) * TRAMOS
+		r[clave] = maxi(1, int(round(float(int(ruta.get(clave, 0)) * TRAMOS) * escala_ruta))) if int(ruta.get(clave, 0)) > 0 else 0
 	var lista: Array = []
 	for t in TRAMOS:
 		for e in ruta["eventos"]:
 			var ev: Dictionary = (e as Dictionary).duplicate()
-			ev["x"] = float(ev["x"]) + base * float(t)
+			ev["x"] = float(ev["x"]) * escala_ruta + base * float(t)
 			ev["n"] = int(ev["n"]) + int((t + 1) / 2)
 			lista.append(ev)
 		# Una bandada en medio del tramo: si la espantan, el ruido atrae a los perros
@@ -229,6 +246,203 @@ func _elegir_en_mapa(titulo: String, rutas: Array) -> int:
 	return int(elegido[0])
 
 
+## Barras de vida (porcentaje) y de poder de fe (Koaj Emuná), abajo a la izquierda.
+func _crear_barras() -> void:
+	if capa_barras != null and is_instance_valid(capa_barras):
+		capa_barras.queue_free()
+	capa_barras = CanvasLayer.new()
+	capa_barras.layer = 9
+	add_child(capa_barras)
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var filas := [["vida", Color(0.85, 0.15, 0.12)], ["fe", Color(0.95, 0.8, 0.25)]]
+	for k in 2:
+		var y: float = 24.0 + float(k) * 40.0
+		var fondo := ColorRect.new()
+		fondo.color = Color(0, 0, 0, 0.55)
+		fondo.position = Vector2(vp.x * 0.5 - ANCHO_BARRA * 0.5 - 3.0, y - 3.0)
+		fondo.size = Vector2(ANCHO_BARRA + 6.0, 30.0)
+		capa_barras.add_child(fondo)
+		var relleno := ColorRect.new()
+		relleno.color = filas[k][1]
+		relleno.position = Vector2(vp.x * 0.5 - ANCHO_BARRA * 0.5, y)
+		relleno.size = Vector2(ANCHO_BARRA, 24.0)
+		capa_barras.add_child(relleno)
+		var txt := Label.new()
+		txt.position = Vector2(vp.x * 0.5 - ANCHO_BARRA * 0.5 + 8.0, y - 4.0)
+		txt.add_theme_font_size_override("font_size", 20)
+		txt.add_theme_color_override("font_color", Color.WHITE)
+		txt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		txt.add_theme_constant_override("outline_size", 6)
+		capa_barras.add_child(txt)
+		if k == 0:
+			barra_vida = relleno
+			txt_vida = txt
+		else:
+			barra_fe = relleno
+			txt_fe = txt
+	_hud()
+
+
+func _hud() -> void:
+	vida_f = clampf(vida_f, 0.0, 100.0)
+	fe = clampf(fe, 0.0, 100.0)
+	if barra_vida != null and is_instance_valid(barra_vida):
+		barra_vida.size.x = ANCHO_BARRA * vida_f / 100.0
+		txt_vida.text = "Vida %d%%" % int(round(vida_f))
+	if barra_fe != null and is_instance_valid(barra_fe):
+		barra_fe.size.x = ANCHO_BARRA * fe / 100.0
+		txt_fe.text = "Koaj Emuná (poder de fe) %d%%" % int(round(fe))
+	ui.set_objetivo("%s · %d m de %d m" % [titulo_viaje, int(maxf(jug.global_position.x - BASE.x, 0.0)) if jug != null else 0, int(largo_viaje)])
+
+
+func _sumar_fe(c: float) -> void:
+	fe = clampf(fe + c, 0.0, 100.0)
+	if modo_viaje:
+		_hud()
+
+
+## Un golpe: baja la vida (cada nivel de dificultad aguanta más o menos golpes).
+func _al_morder() -> void:
+	if jug == null:
+		return
+	if t_protegido > 0.0:
+		return
+	vida_f -= 100.0 / float(maxi(Dificultad.vida(), 1))
+	vida_pj = int(ceil(vida_f / (100.0 / float(maxi(Dificultad.vida(), 1)))))
+	if vida_f <= 0.0:
+		vida_f = 0.0
+		vida_pj = 0
+	_destello()
+	_hud()
+
+
+func _curar(c: float) -> void:
+	vida_f = minf(vida_f + c, 100.0)
+	vida_pj = maxi(int(ceil(vida_f / (100.0 / float(maxi(Dificultad.vida(), 1))))), 1)
+	_hud()
+
+
+## Árboles con fruta junto al camino y oasis con agua: dan vida al comer y al beber.
+func _poner_frutales_y_oasis(ruta: Dictionary, largo: float) -> void:
+	var tipo: String = str(ruta["arboles"])
+	var nombre_fruta: String = {"palmas": "dátiles", "olivos": "aceitunas"}.get(tipo, "higos silvestres")
+	var color_fruta: Color = {"palmas": Color(0.55, 0.32, 0.1), "olivos": Color(0.25, 0.3, 0.12)}.get(tipo, Color(0.45, 0.18, 0.3))
+	var n: int = maxi(int(largo / 70.0), 2)
+	for k in n:
+		var x: float = 40.0 + float(k) * ((largo - 80.0) / float(maxi(n - 1, 1)))
+		var z: float = (-1.0 if k % 2 == 0 else 1.0) * (ANCHO - 5.0)
+		var pos: Vector3 = BASE + Vector3(x, 0.0, z)
+		var arbol: Node3D
+		if tipo == "palmas":
+			arbol = Palmas.crear(5.0, k + 21, 0.4)
+			arbol.position = pos
+			add_child(arbol)
+		else:
+			_olivo(pos)
+			arbol = Node3D.new()
+			arbol.position = pos
+			add_child(arbol)
+		var m_fruta: Material = _mat(color_fruta, 0.5)
+		var racimo := Node3D.new()
+		arbol.add_child(racimo)
+		racimo.position = Vector3(0.0, 2.4 if tipo != "palmas" else 4.2, 0.0)
+		for j in 7:
+			var f := MeshInstance3D.new()
+			f.mesh = Animales._esfera(0.17)
+			f.material_override = m_fruta
+			f.position = Vector3(cos(float(j) * 0.9) * 0.7, sin(float(j) * 1.7) * 0.3, sin(float(j) * 0.9) * 0.7)
+			racimo.add_child(f)
+		frutales.append({"pos": pos, "racimo": racimo, "nombre": nombre_fruta, "hecho": false})
+	# Oasis: un charco de agua con dos palmas, a un tercio y a dos tercios del camino
+	for k in 2:
+		var ox: float = largo * (0.36 + 0.34 * float(k))
+		var op: Vector3 = BASE + Vector3(ox, 0.0, (4.0 if k == 0 else -4.0))
+		_cilindro(3.2, 0.06, op + Vector3(0, 0.04, 0), _mat(Color(0.2, 0.55, 0.9), 0.7))
+		for j in 2:
+			var pal: Node3D = Palmas.crear(5.5, 40 + k * 2 + j, 0.5)
+			pal.position = op + Vector3(-3.6 + float(j) * 7.2, 0.0, -2.0)
+			add_child(pal)
+		oasis.append({"pos": op, "hecho": false})
+
+
+func _revisar_comida(_dt: float) -> void:
+	if jug == null or not is_instance_valid(jug):
+		return
+	var p: Vector3 = jug.global_position
+	for f in frutales:
+		var d: Dictionary = f
+		if bool(d["hecho"]):
+			continue
+		var q: Vector3 = d["pos"]
+		if Vector2(p.x - q.x, p.z - q.z).length() < 3.2:
+			d["hecho"] = true
+			var rc: Node3D = d["racimo"]
+			if is_instance_valid(rc):
+				rc.visible = false
+			var antes: float = vida_f
+			_curar(18.0)
+			ui.aviso("Comes %s: vida +%d%%" % [str(d["nombre"]), int(round(vida_f - antes))])
+	for o in oasis:
+		var od: Dictionary = o
+		if bool(od["hecho"]):
+			continue
+		var oq: Vector3 = od["pos"]
+		if Vector2(p.x - oq.x, p.z - oq.z).length() < 4.2:
+			od["hecho"] = true
+			var a2: float = vida_f
+			_curar(45.0)
+			ui.aviso("Bebes agua del oasis: vida +%d%%" % int(round(vida_f - a2)))
+
+
+## Peligro inminente (vida muy baja): Gavriel, el mensajero de Elohim, se presenta y los protege. Una vez por tramo.
+func _revisar_gabriel(rx: float, tramo: float) -> void:
+	if jug == null or not is_instance_valid(jug) or vida_f <= 0.0 or vida_f > maxf(25.0, 100.0 / float(maxi(Dificultad.vida(), 1)) + 0.5):
+		return
+	var t_actual: int = int(rx / maxf(tramo, 1.0))
+	if gabriel_tramo == t_actual:
+		return
+	gabriel_tramo = t_actual
+	_aparece_gabriel()
+
+
+func _aparece_gabriel() -> void:
+	t_protegido = 5.0
+	var pos: Vector3 = jug.global_position + Vector3(2.4, 0.0, -1.6)
+	var g: Node3D = Modelos.persona("Gavriel", 3)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0, 0.95, 0.75)
+	luz.light_energy = 3.0
+	luz.omni_range = 16.0
+	if g != null:
+		add_child(g)
+		g.position = pos
+		g.look_at(Vector3(jug.global_position.x, pos.y, jug.global_position.z), Vector3.UP)
+		Modelos.anim(g, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.0)
+		Modelos.alas_cara(g, true, 0.0)
+		g.add_child(luz)
+		luz.position = Vector3(0.0, 2.2, 0.0)
+		curso.append(g)
+	else:
+		add_child(luz)
+		luz.position = pos + Vector3(0.0, 2.2, 0.0)
+	ui.aviso("Gavriel: «Al tira, Yosef. Elohim está con ustedes»")
+	# Los enemigos huyen
+	for l in lobos:
+		if is_instance_valid(l):
+			var e: Lobo = l as Lobo
+			e.hp = 1
+			e.golpe(g.global_position if g != null else pos)
+	_curar(60.0)
+	_sumar_fe(12.0)
+	var t := get_tree().create_timer(5.0)
+	t.timeout.connect(func() -> void:
+		if g != null and is_instance_valid(g):
+			g.queue_free()
+		if is_instance_valid(luz):
+			luz.queue_free())
+
+
+
 func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 	var l := Lobo.new()
 	add_child(l)
@@ -360,8 +574,10 @@ func _emboscada(ev: Dictionary) -> void:
 			c.position = Vector3(x0 + float(k) * 4.5, 0.0, BASE.z + randf_range(-7.0, 7.0))
 			c.mordio_jugador.connect(_al_morder)
 			lobos.append(c)
+		combate_activo = true
 		ui.aviso("¡Cobras! Rodéalas o espántalas con el cayado")
 		return
+	combate_activo = true
 	for k in n:
 		var z: float = -8.0 + float(k) * (16.0 / float(maxi(n - 1, 1)))
 		if n == 1:
@@ -421,18 +637,26 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 	_caja(Vector3(1.0, 5.0, 1.0), BASE + Vector3(largo, 2.5, -3.0), piedra)
 	_caja(Vector3(1.0, 5.0, 1.0), BASE + Vector3(largo, 2.5, 3.0), piedra)
 	_caja(Vector3(1.2, 0.8, 7.0), BASE + Vector3(largo, 5.2, 0.0), piedra)
+	_poner_frutales_y_oasis(ruta, largo)
 	for nd in get_children():
 		if not antes.has(nd):
 			curso.append(nd)
 	# Jugador y compañera
 	modo_viaje = true
 	vida_pj = Dificultad.vida()
+	vida_f = 100.0
+	t_protegido = 0.0
+	combate_activo = false
+	gabriel_tramo = -1
+	frutales.clear()
+	oasis.clear()
 	perdidas = 0
 	lobos.clear()
 	rol_jugador = rol
 	_poner_jugador(BASE + Vector3(inicio, 0.3, 0.0), PI * 0.5)
 	_dar_cayado()
 	_mando().ataque_visible = true
+	_crear_barras()
 	comp = Modelos.persona("Miriam", 5)
 	if comp != null:
 		add_child(comp)
@@ -487,8 +711,17 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		if descanso < TRAMOS - 1 and vida_pj > 0 and rx2 >= tramo * float(descanso + 1):
 			descanso += 1
 			vida_pj = Dificultad.vida()
-			ui.aviso("Punto de descanso %d de %d" % [descanso, TRAMOS - 1])
+			vida_f = 100.0
+			_sumar_fe(5.0)
+			ui.aviso("Punto de descanso %d de %d · vida al 100%%" % [descanso, TRAMOS - 1])
 		_mover_guardian(dt)
+		t_protegido = maxf(t_protegido - dt, 0.0)
+		_revisar_comida(dt)
+		_revisar_gabriel(rx2, tramo)
+		if combate_activo and lobos.is_empty():
+			combate_activo = false
+			_sumar_fe(6.0)
+			ui.aviso("¡Peligro superado! Poder de fe +6%")
 		for i in eventos.size():
 			var evx: float = float((eventos[i] as Dictionary)["x"])
 			if str((eventos[i] as Dictionary)["tipo"]) != "palomas" and not bool(hechos[i]) and not avisados.has(i) and rx2 >= evx - 25.0:
@@ -560,6 +793,11 @@ func _limpiar_viaje() -> void:
 		if is_instance_valid(mu):
 			(mu as Node).queue_free()
 	muros_campo.clear()
+	frutales.clear()
+	oasis.clear()
+	if capa_barras != null and is_instance_valid(capa_barras):
+		capa_barras.queue_free()
+	capa_barras = null
 	_quitar_jugador()
 	ui.set_objetivo("")
 

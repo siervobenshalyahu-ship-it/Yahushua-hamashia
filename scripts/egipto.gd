@@ -28,10 +28,12 @@ var copa: Node3D
 var fuente: MeshInstance3D
 var idolos: Array = []
 var magos: Array = []
+var cayado_yosef: Node3D
 
 
 func armar() -> void:
 	super.armar()
+	escala_ruta = 0.5  # El camino del capítulo 4 es la mitad de largo
 	var arena: Material = _mat(Color(0.86, 0.74, 0.5))
 	var piedra: Material = Sombreadores.piedra(Color(0.7, 0.65, 0.55))
 	_caja(Vector3(150.0, 0.2, 50.0), Vector3(30.0, -0.1, 80.0), arena)
@@ -127,6 +129,9 @@ func reproducir() -> void:
 	mir.position = DESIERTO + Vector3(-21.4, 0, 0.6)
 	bebe.reparent(mir, true)
 	bebe.position = Vector3(0.1, 1.2, 0.35)
+	# Yosef camina con su bastón por el desierto
+	if cayado_yosef == null or not is_instance_valid(cayado_yosef):
+		cayado_yosef = _cayado_en(yos)
 	Modelos.anim(yos, ["Walk", "Walk_Loop"], 0.0)
 	Modelos.anim(mir, ["Walk", "Walk_Loop"], 0.0)
 	yos.look_at(DESIERTO + Vector3(0, 0, 0), Vector3.UP)
@@ -150,6 +155,8 @@ func reproducir() -> void:
 	tw.tween_property(palmera, "rotation_degrees:z", -48.0, 3.0).set_trans(Tween.TRANS_SINE)
 	await tw.finished
 	fuente.visible = true
+	ui.aviso("Milagro de la palmera · Poder de fe +25%")
+	_sumar_fe(25.0)
 	await Dialogos.cuento(host, ui, "d_narr_3", "Midbar", "Continuar")
 	await ui.fundir(1.0, 0.8)
 	# 5. Los ídolos de Mitsráyim caen (Pseudo-Mateo 22)
@@ -172,6 +179,8 @@ func reproducir() -> void:
 		tc.tween_property(f, "rotation_degrees:x", 88.0, 0.9).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		await _esperar(0.5)
 	await _esperar(1.2)
+	ui.aviso("Caen los ídolos de Mitsráyim · Poder de fe +25%")
+	_sumar_fe(25.0)
 	await Dialogos.cuento(host, ui, "d_narr_4", "Mitsráyim", "Continuar")
 	await Dialogos.cuento(host, ui, "d_narr_5", "Natzrat", "Continuar")
 	await ui.fundir(1.0, 1.0)
