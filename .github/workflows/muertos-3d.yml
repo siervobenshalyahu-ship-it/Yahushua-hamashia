@@ -1,0 +1,23 @@
+name: Animales muertos 3D (Blender)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  muertos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Blender
+        run: sudo apt-get update && sudo apt-get install -y blender xvfb libegl1 libgl1 libgl1-mesa-dri libglx-mesa0
+      - name: Generar
+        run: xvfb-run -a blender -b -P tools/camello3d/muertos.py -- assets/animales3d tools/camello3d/vistas_muertos 2>&1 | tail -40
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add assets/animales3d/muerto_*.glb tools/camello3d/vistas_muertos
+          git commit -m "Animales muertos 3D generados con Blender" || echo "sin cambios"
+          git pull --rebase origin main
+          git push origin HEAD:main
