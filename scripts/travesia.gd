@@ -154,13 +154,13 @@ func _buitre(centro: Vector3, radio: float, alt: float, sigue: bool, semilla: in
 	buitres.append({"nodo": n, "centro": centro, "radio": radio, "alt": alt, "sigue": sigue, "ang": float(semilla) * 1.7, "vel": 0.35 + float(semilla % 3) * 0.08})
 
 
-## Un animal muerto en el camino: vaca flaca, burro u oveja tumbados (modelos hechos en Blender), con las costillas a la vista.
+## Un animal muerto en el camino: vaca flaca tumbada (modelo hecho en Blender), con las costillas a la vista.
 func _carrona(pos: Vector3, semilla: int) -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
 	n.position = pos
 	n.rotation.y = float(semilla) * 1.3
-	var nombres: Array = ["muerto_vaca1", "muerto_burro", "muerto_vaca2", "muerto_oveja"]
+	var nombres: Array = ["muerto_vaca1", "muerto_vaca2"]
 	var cuerpo: Node3D = Modelos.cargar("res://assets/animales3d/%s.glb" % str(nombres[semilla % nombres.size()]))
 	if cuerpo != null:
 		n.add_child(cuerpo)

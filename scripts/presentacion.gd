@@ -12,12 +12,15 @@ const PATIO := Vector3(80, 0, 0)
 const RUTAS_TEMPLO := [
 	{"nombre": "Camino real de los peregrinos", "desc": "el más largo y con pocas rocas; perros sueltos en las aldeas y un ladrón al final.",
 		"largo": 240.0, "suelo": Color(0.62, 0.55, 0.4), "arboles": "olivos", "rocas": 5,
+		"mapa": [Vector2(0.62, 0.24), Vector2(0.66, 0.2), Vector2(0.66, 0.16), Vector2(0.64, 0.14)],
 		"eventos": [{"x": 70.0, "tipo": "perros", "n": 2}, {"x": 170.0, "tipo": "ladrones", "n": 1}]},
 	{"nombre": "Valle de Refaim", "desc": "el más corto, pero hay muchas rocas y dos bandas de ladrones.",
 		"largo": 150.0, "suelo": Color(0.55, 0.5, 0.36), "arboles": "rocas", "rocas": 14,
+		"mapa": [Vector2(0.62, 0.24), Vector2(0.6, 0.19), Vector2(0.62, 0.15), Vector2(0.64, 0.14)],
 		"eventos": [{"x": 45.0, "tipo": "ladrones", "n": 2}, {"x": 105.0, "tipo": "ladrones", "n": 3}]},
 	{"nombre": "Senda de los pastores por el monte", "desc": "largo medio, con rocas y subidas; lobos del monte y perros de otro rebaño.",
 		"largo": 195.0, "suelo": Color(0.48, 0.52, 0.34), "arboles": "olivos", "rocas": 10,
+		"mapa": [Vector2(0.62, 0.24), Vector2(0.57, 0.2), Vector2(0.58, 0.14), Vector2(0.64, 0.14)],
 		"eventos": [{"x": 55.0, "tipo": "lobos", "n": 2}, {"x": 110.0, "tipo": "perros", "n": 3}, {"x": 160.0, "tipo": "lobos", "n": 3}]},
 ]
 

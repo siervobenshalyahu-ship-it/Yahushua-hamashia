@@ -160,8 +160,6 @@ def cadaver(v):
 ANIMALES = {
     'muerto_vaca1': dict(escala=1.0, largo=1.9, alto=.62, cuernos=True, piel=['d8d0bf', 'cfc5b1', 'e2dac8'], sombra=['a89d89', '8f8574'], hueso=['efe9da', 'ddd5c0'], oscuro=['2a211a', '3d3028']),
     'muerto_vaca2': dict(escala=1.0, largo=1.8, alto=.6, cuernos=False, piel=['b79a74', 'a8896a', 'c4a984'], sombra=['7d6648', '6b563d'], hueso=['e8e0cc', 'd6ccb4'], oscuro=['2a1f17', '40322a']),
-    'muerto_burro': dict(escala=.75, largo=1.4, alto=.5, cuernos=False, piel=['9a948a', '8d877d', 'aaa497'], sombra=['6e695f', '5b574f'], hueso=['e6dfcf', 'd5ccb8'], oscuro=['1f1a16', '32291f']),
-    'muerto_oveja': dict(escala=.5, largo=1.0, alto=.38, cuernos=True, piel=['e6e0d2', 'd9d2c0', 'cfc7b3'], sombra=['aaa28e', '8e866f'], hueso=['f0ead9', 'dcd3bc'], oscuro=['2b221c', '3f332a']),
 }
 
 def guardar(nombre, v):

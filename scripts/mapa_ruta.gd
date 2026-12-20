@@ -47,7 +47,9 @@ func _draw() -> void:
 	draw_string(fuente, _p(Vector2(0.4, 0.72)), "Midbar (desierto)", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.5, 0.38, 0.2, 0.9))
 	# Los caminos
 	for i in rutas.size():
-		var pts: Array = (rutas[i] as Dictionary)["mapa"]
+		var pts: Array = (rutas[i] as Dictionary).get("mapa", [])
+		if pts.size() < 2:
+			continue
 		var arr := PackedVector2Array()
 		for q in pts:
 			arr.append(_p(q as Vector2))
@@ -65,7 +67,9 @@ func _draw() -> void:
 	draw_string(fuente, egi + Vector2(16, 6), "Mitsráyim", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.2, 0.1, 0.05))
 	# Avance
 	if progreso >= 0.0 and rutas.size() > 0:
-		var pa: Array = (rutas[activa] as Dictionary)["mapa"]
+		var pa: Array = (rutas[activa] as Dictionary).get("mapa", [])
+		if pa.size() < 2:
+			return
 		var pos: Vector2 = _p(_punto_en(pa, progreso))
 		draw_circle(pos, 9.0, Color(1, 1, 1))
 		draw_circle(pos, 6.0, Color(0.1, 0.3, 0.8))
