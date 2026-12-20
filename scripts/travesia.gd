@@ -154,40 +154,17 @@ func _buitre(centro: Vector3, radio: float, alt: float, sigue: bool, semilla: in
 	buitres.append({"nodo": n, "centro": centro, "radio": radio, "alt": alt, "sigue": sigue, "ang": float(semilla) * 1.7, "vel": 0.35 + float(semilla % 3) * 0.08})
 
 
-## Un animal muerto en el camino: un burro o un chacal tumbado, costillar al descubierto y huesos sueltos.
+## Un animal muerto en el camino: vaca flaca, burro u oveja tumbados (modelos hechos en Blender), con las costillas a la vista.
 func _carrona(pos: Vector3, semilla: int) -> Node3D:
 	var n := Node3D.new()
 	add_child(n)
 	n.position = pos
 	n.rotation.y = float(semilla) * 1.3
-	var hueso: Material = _mat(Color(0.88, 0.84, 0.72))
-	var cuerpo: Node3D = Animales.burro(false) if semilla % 2 == 0 else Animales.oveja(false)
+	var nombres: Array = ["muerto_vaca1", "muerto_burro", "muerto_vaca2", "muerto_oveja"]
+	var cuerpo: Node3D = Modelos.cargar("res://assets/animales3d/%s.glb" % str(nombres[semilla % nombres.size()]))
 	if cuerpo != null:
 		n.add_child(cuerpo)
-		cuerpo.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-		cuerpo.position = Vector3(0.0, 0.52 if semilla % 2 == 0 else 0.4, 0.0)
-	# Costillar visible al lado
-	for k in 6:
-		var costilla := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.025
-		tm.outer_radius = 0.3 - absf(float(k) - 2.5) * 0.03
-		tm.rings = 14
-		tm.ring_segments = 6
-		costilla.mesh = tm
-		costilla.material_override = hueso
-		costilla.position = Vector3(1.6 + float(k) * 0.14, 0.12, 0.2)
-		costilla.rotation_degrees = Vector3(0.0, 0.0, 90.0)
-		costilla.scale = Vector3(1.0, 1.0, 0.6)
-		n.add_child(costilla)
-	var craneo := MeshInstance3D.new()
-	craneo.mesh = Animales._esfera(0.17)
-	craneo.material_override = hueso
-	craneo.scale = Vector3(1.0, 0.8, 1.4)
-	craneo.position = Vector3(2.7, 0.12, 0.3)
-	n.add_child(craneo)
-	for k in 3:
-		_entre_mat(n, Vector3(1.2 + float(k) * 0.6, 0.04, 0.9 + float(k) * 0.2), Vector3(1.55 + float(k) * 0.6, 0.06, 1.1 + float(k) * 0.25), 0.04, 0.03, hueso)
+		cuerpo.scale = Vector3.ONE * (1.0 + float(semilla % 3) * 0.08)
 	return n
 
 
