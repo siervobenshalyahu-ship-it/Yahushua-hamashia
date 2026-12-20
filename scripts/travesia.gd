@@ -471,6 +471,30 @@ func _revisar_gabriel(rx: float, tramo: float) -> void:
 	_aparece_gabriel()
 
 
+const ALABANZAS := [
+	"«¡Baruj Yahweh! Bendito seas, Yahweh, que nos libraste.»",
+	"«Alabado sea Yahweh, nuestro escudo y nuestro refugio.»",
+	"«Gracias, Yahweh, tu mano nos guardó otra vez.»",
+	"«¡Aleluya! Yahweh es fiel; Él va delante de nosotros.»",
+	"«Tuya es la victoria, Yahweh. A Ti sea la gloria.»",
+]
+var n_alabanza := 0
+
+
+## Yosef da gracias a Yahweh cada vez que supera un conflicto o una prueba.
+func _alabar(motivo: String) -> void:
+	var frase: String = ALABANZAS[n_alabanza % ALABANZAS.size()]
+	n_alabanza += 1
+	ui.aviso(motivo)
+	if jug != null and is_instance_valid(jug):
+		Modelos.anim(jug.modelo, ["Victory", "Cheer", "Wave", "Interact"], 0.1)
+		t_anim = 1.2
+		jug.escena = true
+	await get_tree().create_timer(1.6).timeout
+	if modo_viaje:
+		ui.aviso("Yosef: " + frase)
+
+
 func _aparece_gabriel() -> void:
 	t_protegido = 5.0
 	var pos: Vector3 = jug.global_position + Vector3(2.4, 0.0, -1.6)
@@ -777,7 +801,7 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 			vida_pj = Dificultad.vida()
 			vida_f = 100.0
 			_sumar_fe(5.0)
-			ui.aviso("Punto de descanso %d de %d · vida al 100%%" % [descanso, TRAMOS - 1])
+			_alabar("Punto de descanso %d de %d · vida al 100%%" % [descanso, TRAMOS - 1])
 		_mover_guardian(dt)
 		t_protegido = maxf(t_protegido - dt, 0.0)
 		_revisar_comida(dt)
@@ -785,7 +809,7 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		if combate_activo and lobos.is_empty():
 			combate_activo = false
 			_sumar_fe(6.0)
-			ui.aviso("¡Peligro superado! Poder de fe +6%")
+			_alabar("¡Peligro superado! Poder de fe +6%")
 		for i in eventos.size():
 			var evx: float = float((eventos[i] as Dictionary)["x"])
 			if str((eventos[i] as Dictionary)["tipo"]) != "palomas" and not bool(hechos[i]) and not avisados.has(i) and rx2 >= evx - 25.0:
