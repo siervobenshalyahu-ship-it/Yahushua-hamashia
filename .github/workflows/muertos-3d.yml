@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Blender
-        run: sudo apt-get update && sudo apt-get install -y blender xvfb libegl1 libgl1 libgl1-mesa-dri libglx-mesa0
+        run: sudo apt-get update && sudo apt-get install -y blender python3-numpy xvfb libegl1 libgl1 libgl1-mesa-dri libglx-mesa0
       - name: Generar
         run: xvfb-run -a blender -b -P tools/camello3d/muertos.py -- assets/animales3d tools/camello3d/vistas_muertos 2>&1 | tail -40
       - name: Guardar en el repositorio
