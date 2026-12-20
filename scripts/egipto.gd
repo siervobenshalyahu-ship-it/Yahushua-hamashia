@@ -55,16 +55,11 @@ func armar() -> void:
 		var fig := Node3D.new()
 		add_child(fig)
 		fig.position = IDOLOS + Vector3(-4.5 + float(k) * 4.5, 0.4, -2.0)
-		var cuerpo: MeshInstance3D = _caja(Vector3(0.9, 2.2, 0.6), Vector3(0, 1.1, 0), _mat(Color(0.75, 0.6, 0.3)))
-		cuerpo.reparent(fig, false)
-		var cab := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.4
-		sm.height = 0.8
-		cab.mesh = sm
-		cab.material_override = _mat(Color(0.75, 0.6, 0.3))
-		fig.add_child(cab)
-		cab.position = Vector3(0, 2.5, 0)
+		# Estatua de piedra hecha en Blender (tocado, barba, base con jeroglíficos)
+		var estatua: Node3D = Modelos.cargar("res://assets/animales3d/idolo%d.glb" % (k + 1))
+		if estatua != null:
+			fig.add_child(estatua)
+			estatua.scale = Vector3.ONE * 0.8
 		idolos.append(fig)
 
 
