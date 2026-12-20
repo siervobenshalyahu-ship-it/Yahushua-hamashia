@@ -115,7 +115,7 @@ def cadaver(v):
     p = Pieza()
     for lado in (-1, 1):
         ex = cx + lado * H * .15
-        p.cara([(ex, cy + H * .15, H * .34), (ex + lado * .02, cy + H * .22, H * .3), (ex, cy + H * .26, H * .34)], osc)   # cuenca del ojo
+        p.cara([(ex, cy + H * .15, H * .34), (ex + lado * .02, cy + H * .22, H * .3), (ex, cy + H * .26, H * .34)], osc[0])   # cuenca del ojo
         # Orejas caídas
         p.cara([(cx + lado * H * .13, cy - H * .05, H * .3), (cx + lado * H * .42, cy - H * .15, H * .2), (cx + lado * H * .14, cy - H * .15, H * .22)], sombra[0])
         if v['cuernos']:
