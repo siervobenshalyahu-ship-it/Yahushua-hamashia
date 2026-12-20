@@ -117,12 +117,12 @@ def cadaver(v):
     p = Pieza()
     base = (0, y1 - L * .02, zc(.98) + .02)
     cuello = [base, (H * .12, y1 + L * .1, H * .34), (H * .28, y1 + L * .22, H * .22), (H * .38, y1 + L * .33, H * .17)]
-    p.tubo(cuello, [(H * .26, H * .24), (H * .2, H * .19), (H * .17, H * .15), (H * .16, H * .14)], piel, 10, .04)
+    p.tubo(cuello, [(H * .32, H * .28), (H * .26, H * .23), (H * .22, H * .19), (H * .2, H * .17)], piel, 10, .04)
     p.objeto('cuello', raiz)
     p = Pieza()
     cx, cy = H * .38, y1 + L * .33
     p.tubo([(cx, cy, H * .17), (cx + H * .08, cy + H * .35, H * .15), (cx + H * .12, cy + H * .75, H * .1), (cx + H * .13, cy + H * .98, H * .07)],
-           [(H * .2, H * .2), (H * .17, H * .17), (H * .11, H * .1), (H * .08, H * .06)], lambda c: random.choice(piel + (hueso if c.y > cy + H * .45 else [])), 10, .04)
+           [(H * .27, H * .24), (H * .22, H * .2), (H * .14, H * .12), (H * .1, H * .08)], lambda c: random.choice(piel + (hueso if c.y > cy + H * .45 else [])), 10, .04)
     p.objeto('cabeza', raiz)
     p = Pieza()
     for lado in (-1, 1):
@@ -139,9 +139,9 @@ def cadaver(v):
         yy = y0 + L * t_
         for lado in (-1, 1):
             hombro = (lado * semiancho(t_) * .55, yy, zc(t_) + semialto(t_) * .55)
-            rodilla = (lado * (semiancho(t_) * .9 + H * .15), yy + d * H * .55, H * (.42 if lado > 0 else .22))
-            casco = (lado * (semiancho(t_) * 1.0 + H * .3), yy + d * H * 1.2, H * (.3 if lado > 0 else .1))
-            p.tubo([hombro, rodilla, casco], [(H * .13, H * .13), (H * .075, H * .075), (H * .06, H * .06)], sombra + piel, 8, .05)
+            rodilla = (lado * (semiancho(t_) * .9 + H * .15), yy + d * H * .55, H * (.34 if lado > 0 else .16))
+            casco = (lado * (semiancho(t_) * 1.0 + H * .3), yy + d * H * 1.2, H * (.2 if lado > 0 else .07))
+            p.tubo([hombro, rodilla, casco], [(H * .18, H * .17), (H * .11, H * .1), (H * .08, H * .08)], sombra + piel, 8, .05)
             p.tubo([casco, (casco[0] + lado * H * .03, casco[1] + d * H * .17, casco[2] - H * .03)], [(H * .075, H * .06), (H * .06, H * .04)], osc, 6, .05)
     p.objeto('patas', raiz)
     # Cola larga sobre el suelo con borla
