@@ -159,11 +159,11 @@ def olivo(v):
         ang = k * 1.57 + .5 + _rj(.3)
         fin = rama(p, top, ang, 2.0 + _rj(.3), 1.0 + _rj(.3), .17, madera)
         c = fin + Vector((0, 0, .25))
-        esfera(p, (c.x, c.y, c.z + .1), .85, ['5d7035', '6e8240'], (1.15, 1.15, .7), .15)
-        for _ in range(30):
-            b = c + Vector((_rj(.85), _rj(.85), _rj(.45)))
-            d = Vector((b.x - top.x + _rj(.6), b.y - top.y + _rj(.6), .15 + random.random() * .7))
-            hoja(p, b, d, .85, .13, random.choice(verdes))
+        esfera(p, (c.x, c.y, c.z + .25), .8, ['5d7035', '6e8240'], (1.1, 1.1, .95), .12)
+        for _ in range(46):
+            u = Vector((_rj(1), _rj(1), random.random() * .9 - .1)).normalized()
+            b = c + Vector((u.x * 1.0, u.y * 1.0, u.z * .85 + .2))
+            hoja(p, b, u + Vector((0, 0, .25)), .62, .12, random.choice(verdes))
         for _ in range(4):
             b = c + Vector((_rj(.8), _rj(.8), -.35 - random.random() * .2))
             esfera(p, b, .1, random.choice(fr), (.8, .8, 1.15), .12, 0)
@@ -178,10 +178,10 @@ def higuera(v):
         ang = k * 1.57 + .3 + _rj(.3)
         fin = rama(p, top, ang, 1.9 + _rj(.3), .9 + _rj(.3), .16, madera)
         c = fin + Vector((0, 0, .15))
-        for _ in range(9):
-            b = c + Vector((_rj(.5), _rj(.5), _rj(.3)))
-            d = Vector((_rj(1), _rj(1), .1 + random.random() * .6))
-            hoja_higo(p, b, d, 1.05 + random.random() * .35, random.choice(verdes))
+        for _ in range(15):
+            u = Vector((_rj(1), _rj(1), random.random() * .8)).normalized()
+            b = c + Vector((u.x * .55, u.y * .55, u.z * .45))
+            hoja_higo(p, b, u + Vector((0, 0, .35)), 1.1 + random.random() * .4, random.choice(verdes))
         for _ in range(3):
             b = c + Vector((_rj(.6), _rj(.6), -.3 - random.random() * .15))
             esfera(p, b, .13, ['6a2a7a', '7d3a8c', '582068'], (1, 1, 1.25), .1, 1)
