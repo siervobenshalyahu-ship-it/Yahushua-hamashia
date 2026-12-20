@@ -1,0 +1,82 @@
+class_name Mundo
+extends RefCounted
+## Progreso del mundo de Yahushua: qué lugares ya descubrieron Yosef y el Mesías y qué misiones se cumplieron.
+## Se guarda en el teléfono (user://mundo.cfg).
+
+const ARCHIVO := "user://mundo.cfg"
+
+## Cada zona se descubre al terminar la anterior (la historia va abriendo el mapa).
+const ZONAS := [
+	{"id": "natzrat", "nombre": "Natzrat · Prólogo", "desde": ""},
+	{"id": "beit_lejem", "nombre": "Beit Lejem · El nacimiento", "desde": "natzrat"},
+	{"id": "aldea", "nombre": "Aldea de Beit Lejem · Misiones", "desde": "beit_lejem"},
+	{"id": "templo", "nombre": "Yerushalayim · El Templo", "desde": "beit_lejem"},
+	{"id": "egipto", "nombre": "Mitsráyim · La huida", "desde": "templo"},
+]
+
+const MISIONES := [
+	{"id": "oveja", "nombre": "Conseguir una oveja"},
+	{"id": "viuda", "nombre": "Ayudar a la viuda"},
+	{"id": "hambre", "nombre": "Dar de comer al hambriento"},
+	{"id": "tora", "nombre": "Seguir la Torá para agradar a Yahweh"},
+]
+
+static var _cfg: ConfigFile = null
+
+
+static func _abrir() -> ConfigFile:
+	if _cfg == null:
+		_cfg = ConfigFile.new()
+		_cfg.load(ARCHIVO)
+	return _cfg
+
+
+static func descubierta(id: String) -> bool:
+	if id == "natzrat":
+		return true
+	return bool(_abrir().get_value("zonas", id, false))
+
+
+## Devuelve true si la zona era nueva.
+static func descubrir(id: String) -> bool:
+	if descubierta(id):
+		return false
+	_abrir().set_value("zonas", id, true)
+	_abrir().save(ARCHIVO)
+	return true
+
+
+## Abre las zonas que dependen de la que se acaba de terminar. Devuelve los nombres de los lugares nuevos.
+static func completar(id: String) -> Array:
+	var nuevos: Array = []
+	for z in ZONAS:
+		var d: Dictionary = z
+		if str(d["desde"]) == id and descubrir(str(d["id"])):
+			nuevos.append(str(d["nombre"]))
+	return nuevos
+
+
+static func mision_hecha(id: String) -> bool:
+	return bool(_abrir().get_value("misiones", id, false))
+
+
+static func marcar_mision(id: String) -> void:
+	_abrir().set_value("misiones", id, true)
+	_abrir().save(ARCHIVO)
+
+
+static func misiones_hechas() -> int:
+	var n := 0
+	for m in MISIONES:
+		if mision_hecha(str((m as Dictionary)["id"])):
+			n += 1
+	return n
+
+
+static func mitzvot() -> int:
+	return int(_abrir().get_value("juego", "mitzvot", 0))
+
+
+static func sumar_mitzva() -> void:
+	_abrir().set_value("juego", "mitzvot", mitzvot() + 1)
+	_abrir().save(ARCHIVO)

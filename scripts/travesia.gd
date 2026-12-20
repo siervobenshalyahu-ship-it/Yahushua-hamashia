@@ -25,6 +25,8 @@ var descanso := 0
 var guardian: Perro3D
 var t_guardian := 0.0
 var perro_avisado := false
+## true mientras se explora la aldea libre (no hay camino ni enemigos).
+var en_aldea := false
 ## Qué tan largo es el camino (1.0 = completo). El capítulo 4 lo acorta a la mitad.
 var escala_ruta := 1.0
 ## Vida de Yosef en porcentaje (100 = llena). Baja con cada golpe y sube con frutas y agua.
@@ -270,12 +272,14 @@ func _hud() -> void:
 	if barra_fe != null and is_instance_valid(barra_fe):
 		barra_fe.size.x = ANCHO_BARRA * fe / 100.0
 		txt_fe.text = "Koaj Emuná (poder de fe) %d%%" % int(round(fe))
+	if en_aldea:
+		return
 	ui.set_objetivo("%s · %d m de %d m" % [titulo_viaje, int(maxf(jug.global_position.x - BASE.x, 0.0)) if jug != null else 0, int(largo_viaje)])
 
 
 func _sumar_fe(c: float) -> void:
 	fe = clampf(fe + c, 0.0, 100.0)
-	if modo_viaje:
+	if modo_viaje or en_aldea:
 		_hud()
 
 
@@ -376,7 +380,7 @@ func _pozo(pos: Vector3, agua: bool, giro: float) -> void:
 ## Con el cayado Yosef golpea el árbol que tiene delante y cae una fruta.
 func _atacar() -> void:
 	super()
-	if not modo_viaje or jug == null or not is_instance_valid(jug):
+	if not (modo_viaje or en_aldea) or jug == null or not is_instance_valid(jug):
 		return
 	var f: Vector3 = -jug.cuerpo.global_transform.basis.z
 	f.y = 0.0
@@ -412,7 +416,7 @@ func _cae_fruta(d: Dictionary) -> void:
 	tw.tween_property(fruta, "position", q + hacia * 1.9 + Vector3(0, 0.2, 0), 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await tw.finished
 	await get_tree().create_timer(0.35).timeout
-	if not modo_viaje or jug == null or not is_instance_valid(jug) or not is_instance_valid(fruta):
+	if not (modo_viaje or en_aldea) or jug == null or not is_instance_valid(jug) or not is_instance_valid(fruta):
 		return
 	# Yosef la recoge
 	Modelos.anim(jug.modelo, ["Interact", "Pickup", "Push"], 0.05)
@@ -422,12 +426,19 @@ func _cae_fruta(d: Dictionary) -> void:
 	tw2.tween_property(fruta, "global_position", jug.global_position + Vector3(0, 1.2, 0), 0.4)
 	await tw2.finished
 	fruta.queue_free()
-	if not modo_viaje:
+	if not (modo_viaje or en_aldea):
+		return
+	if _fruta_recogida(datos):
 		return
 	var antes: float = vida_f
 	_curar(12.0)
 	_curar(8.0)
 	ui.aviso("Yosef recoge %s, la come y le da a Miriam: vida +%d%%" % [str(datos["nombre"]), int(round(vida_f - antes))])
+
+
+## Las escenas libres pueden quedarse con la fruta (para llevarla a alguien) en vez de comerla.
+func _fruta_recogida(_datos: Dictionary) -> bool:
+	return false
 
 
 func _beber_pozo(d: Dictionary) -> void:
@@ -440,7 +451,7 @@ func _beber_pozo(d: Dictionary) -> void:
 	jug.escena = true
 	ui.aviso("Yosef saca agua del pozo, bebe y le da de beber a Miriam y al niño")
 	await get_tree().create_timer(1.1).timeout
-	if not modo_viaje:
+	if not (modo_viaje or en_aldea):
 		return
 	var antes: float = vida_f
 	_curar(35.0)
@@ -491,7 +502,7 @@ func _alabar(motivo: String) -> void:
 		t_anim = 1.2
 		jug.escena = true
 	await get_tree().create_timer(1.6).timeout
-	if modo_viaje:
+	if modo_viaje or en_aldea:
 		ui.aviso("Yosef: " + frase)
 
 

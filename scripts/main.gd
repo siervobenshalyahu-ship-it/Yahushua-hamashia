@@ -74,7 +74,10 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.\n\nLa dificultad no depende del capítulo: puedes jugar cualquiera en el nivel que quieras.\n" + Dificultad.descripcion(),
-			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo"], false)
+			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones"], false)
+		if op == 8:
+			await _mundo()
+			continue
 		if op == 7:
 			await _templo()
 			continue
@@ -91,14 +94,72 @@ func _bucle() -> void:
 			continue
 		if op == 3:
 			await _egipto()
+			await _nuevos(Mundo.completar("egipto"))
 			continue
 		if op == 2:
 			await _presentacion()
+			await _nuevos(Mundo.completar("templo"))
 			continue
 		if op == 1:
 			await _beit_lejem()
+			await _nuevos(Mundo.completar("beit_lejem"))
 			continue
 		await _prologo()
+		await _nuevos(Mundo.completar("natzrat"))
+
+
+## Aviso cuando la historia abre lugares nuevos en el mapa.
+func _nuevos(lugares: Array) -> void:
+	if lugares.is_empty():
+		return
+	await ui.preguntar("Lugar nuevo descubierto", "Yosef y el Mesías descubren:\n\n" + "\n".join(lugares) + "\n\nYa aparece en el Mapa de Yahushua.", ["Seguir"], true)
+
+
+## Mapa del mundo: los lugares se abren a medida que avanza la historia.
+func _mundo() -> void:
+	while true:
+		var etiquetas: Array = []
+		for z in Mundo.ZONAS:
+			var d: Dictionary = z
+			etiquetas.append(str(d["nombre"]) if Mundo.descubierta(str(d["id"])) else "Lugar sin descubrir")
+		etiquetas.append("Volver al menú")
+		var op: int = await ui.preguntar("Mapa de Yahushua",
+			"Misiones cumplidas: %d de %d · Mitzvot cumplidas: %d\n\nLos lugares nuevos se descubren al avanzar la historia. En la Aldea de Beit Lejem hay misiones: una oveja, la viuda, el hambriento y la Torá." % [Mundo.misiones_hechas(), Mundo.MISIONES.size(), Mundo.mitzvot()],
+			etiquetas, false)
+		if op >= Mundo.ZONAS.size():
+			return
+		var id: String = str((Mundo.ZONAS[op] as Dictionary)["id"])
+		if not Mundo.descubierta(id):
+			await ui.preguntar("Sin descubrir", "Todavía no han llegado a ese lugar. Avanza en la historia para descubrirlo.", ["Volver"], true)
+			continue
+		if id == "natzrat":
+			await _prologo()
+			await _nuevos(Mundo.completar("natzrat"))
+		elif id == "beit_lejem":
+			await _beit_lejem()
+			await _nuevos(Mundo.completar("beit_lejem"))
+		elif id == "aldea":
+			await _aldea()
+		elif id == "templo":
+			await _presentacion()
+			await _nuevos(Mundo.completar("templo"))
+		elif id == "egipto":
+			await _egipto()
+			await _nuevos(Mundo.completar("egipto"))
+
+
+## Zona libre: aldea con misiones.
+func _aldea() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Aldea.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
 
 
 func _prologo() -> void:
