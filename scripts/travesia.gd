@@ -24,6 +24,7 @@ var descanso := 0
 ## El perro de pastor que acompaña y defiende en el camino.
 var guardian: Perro3D
 var t_guardian := 0.0
+var perro_avisado := false
 ## Qué tan largo es el camino (1.0 = completo). El capítulo 4 lo acorta a la mitad.
 var escala_ruta := 1.0
 ## Vida de Yosef en porcentaje (100 = llena). Baja con cada golpe y sube con frutas y agua.
@@ -36,7 +37,7 @@ var barra_fe: ColorRect
 var txt_vida: Label
 var txt_fe: Label
 var frutales: Array = []
-var oasis: Array = []
+var pozos: Array = []
 var combate_activo := false
 var gabriel_tramo := -1
 var t_protegido := 0.0
@@ -299,76 +300,164 @@ func _curar(c: float) -> void:
 	_hud()
 
 
-## Árboles con fruta junto al camino y oasis con agua: dan vida al comer y al beber.
-func _poner_frutales_y_oasis(ruta: Dictionary, largo: float) -> void:
+## Frutas que caen al golpear cada tipo de árbol.
+const FRUTAS := {
+	"palmas": {"nombre": "un coco", "color": Color(0.45, 0.32, 0.15), "r": 0.2},
+	"olivos": {"nombre": "una aceituna", "color": Color(0.2, 0.22, 0.1), "r": 0.13},
+	"rocas": {"nombre": "un higo", "color": Color(0.45, 0.18, 0.35), "r": 0.15},
+}
+
+
+## Por cada tramo: 2 pozos con agua y 1 seco; además árboles frutales dentro del camino.
+func _poner_pozos_y_frutales(ruta: Dictionary, largo: float) -> void:
 	var tipo: String = str(ruta["arboles"])
-	var nombre_fruta: String = {"palmas": "dátiles", "olivos": "aceitunas"}.get(tipo, "higos silvestres")
-	var color_fruta: Color = {"palmas": Color(0.55, 0.32, 0.1), "olivos": Color(0.25, 0.3, 0.12)}.get(tipo, Color(0.45, 0.18, 0.3))
-	var n: int = maxi(int(largo / 70.0), 2)
+	var tramo: float = largo / float(TRAMOS)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(largo) * 13 + 5
+	for t in TRAMOS:
+		var orden: Array = [true, false, true] if t % 2 == 0 else [false, true, true]
+		for k in 3:
+			var x: float = tramo * float(t) + tramo * (0.2 + 0.3 * float(k)) + 6.0
+			var z: float = (1.0 if (k + t) % 2 == 0 else -1.0) * rng.randf_range(3.0, ANCHO - 6.0)
+			_pozo(BASE + Vector3(x, 0.0, z), bool(orden[k]), rng.randf() * TAU)
+	var n: int = maxi(int(largo / 45.0), 3)
 	for k in n:
-		var x: float = 40.0 + float(k) * ((largo - 80.0) / float(maxi(n - 1, 1)))
-		var z: float = (-1.0 if k % 2 == 0 else 1.0) * (ANCHO - 5.0)
-		var pos: Vector3 = BASE + Vector3(x, 0.0, z)
-		var arbol: Node3D
-		if tipo == "palmas":
-			arbol = Palmas.crear(5.0, k + 21, 0.4)
-			arbol.position = pos
-			add_child(arbol)
-		else:
-			_olivo(pos)
-			arbol = Node3D.new()
-			arbol.position = pos
-			add_child(arbol)
-		var m_fruta: Material = _mat(color_fruta, 0.5)
-		var racimo := Node3D.new()
-		arbol.add_child(racimo)
-		racimo.position = Vector3(0.0, 2.4 if tipo != "palmas" else 4.2, 0.0)
-		for j in 7:
-			var f := MeshInstance3D.new()
-			f.mesh = Animales._esfera(0.17)
-			f.material_override = m_fruta
-			f.position = Vector3(cos(float(j) * 0.9) * 0.7, sin(float(j) * 1.7) * 0.3, sin(float(j) * 0.9) * 0.7)
-			racimo.add_child(f)
-		frutales.append({"pos": pos, "racimo": racimo, "nombre": nombre_fruta, "hecho": false})
-	# Oasis: un charco de agua con dos palmas, a un tercio y a dos tercios del camino
-	for k in 2:
-		var ox: float = largo * (0.36 + 0.34 * float(k))
-		var op: Vector3 = BASE + Vector3(ox, 0.0, (4.0 if k == 0 else -4.0))
-		_cilindro(3.2, 0.06, op + Vector3(0, 0.04, 0), _mat(Color(0.2, 0.55, 0.9), 0.7))
-		for j in 2:
-			var pal: Node3D = Palmas.crear(5.5, 40 + k * 2 + j, 0.5)
-			pal.position = op + Vector3(-3.6 + float(j) * 7.2, 0.0, -2.0)
-			add_child(pal)
-		oasis.append({"pos": op, "hecho": false})
+		var x2: float = 30.0 + float(k) * ((largo - 60.0) / float(maxi(n - 1, 1)))
+		var z2: float = (-1.0 if k % 2 == 0 else 1.0) * rng.randf_range(ANCHO - 7.0, ANCHO - 3.5)
+		_arbol_frutal(BASE + Vector3(x2, 0.0, z2), tipo, k, rng.randf() * TAU)
+
+
+func _arbol_modelo(tipo: String, pos: Vector3, giro: float) -> Node3D:
+	var arbol: Node3D = null
+	if tipo == "palmas":
+		arbol = Palmas.crear(5.5, int(pos.x) % 17 + 3, 0.4)
+	else:
+		arbol = Modelos.cargar("res://assets/animales3d/%s.glb" % ("olivo" if tipo == "olivos" else "higuera"))
+		if arbol != null:
+			arbol.scale = Vector3.ONE * 1.15
+	if arbol == null:
+		arbol = Node3D.new()
+	arbol.position = pos
+	arbol.rotation.y = giro
+	add_child(arbol)
+	return arbol
+
+
+func _cuerpo_solido(pos: Vector3, radio: float, alto: float) -> void:
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := CylinderShape3D.new()
+	sh.radius = radio
+	sh.height = alto
+	cs.shape = sh
+	sb.add_child(cs)
+	add_child(sb)
+	sb.position = pos + Vector3(0.0, alto * 0.5, 0.0)
+
+
+func _arbol_frutal(pos: Vector3, tipo: String, _k: int, giro: float) -> void:
+	_arbol_modelo(tipo, pos, giro)
+	_cuerpo_solido(pos, 0.5, 3.0)
+	frutales.append({"pos": pos, "alto": 4.6 if tipo == "palmas" else 3.4, "frutos": 3, "tipo": tipo, "aviso_ms": 0})
+
+
+func _pozo(pos: Vector3, agua: bool, giro: float) -> void:
+	var m: Node3D = Modelos.cargar("res://assets/animales3d/%s.glb" % ("pozo_agua" if agua else "pozo_seco"))
+	if m != null:
+		m.position = pos
+		m.rotation.y = giro
+		add_child(m)
+	else:
+		_cilindro(1.5, 1.0, pos + Vector3(0, 0.5, 0), _mat(Color(0.6, 0.58, 0.52)))
+	_cuerpo_solido(pos, 1.5, 1.2)
+	pozos.append({"pos": pos, "agua": agua, "hecho": false})
+
+
+## Con el cayado Yosef golpea el árbol que tiene delante y cae una fruta.
+func _atacar() -> void:
+	super()
+	if not modo_viaje or jug == null or not is_instance_valid(jug):
+		return
+	var f: Vector3 = -jug.cuerpo.global_transform.basis.z
+	f.y = 0.0
+	f = f.normalized()
+	for fr in frutales:
+		var d: Dictionary = fr
+		var q: Vector3 = d["pos"]
+		var v := Vector3(q.x - jug.global_position.x, 0.0, q.z - jug.global_position.z)
+		if v.length() < 3.8 and (v.length() < 1.4 or f.dot(v.normalized()) > 0.2):
+			if int(d["frutos"]) > 0:
+				d["frutos"] = int(d["frutos"]) - 1
+				_cae_fruta(d)
+			elif Time.get_ticks_msec() > int(d["aviso_ms"]):
+				d["aviso_ms"] = Time.get_ticks_msec() + 3000
+				ui.aviso("Este árbol ya no tiene frutos")
+			break
+
+
+func _cae_fruta(d: Dictionary) -> void:
+	var datos: Dictionary = FRUTAS[str(d["tipo"])]
+	var q: Vector3 = d["pos"]
+	var fruta := MeshInstance3D.new()
+	fruta.mesh = Animales._esfera(float(datos["r"]))
+	var col_f: Color = datos["color"]
+	fruta.material_override = _mat(col_f, 0.5)
+	add_child(fruta)
+	curso.append(fruta)
+	var hacia: Vector3 = jug.global_position - q
+	hacia.y = 0.0
+	hacia = hacia.normalized()
+	fruta.position = q + Vector3(hacia.x * 0.6, float(d["alto"]), hacia.z * 0.6)
+	var tw := create_tween()
+	tw.tween_property(fruta, "position", q + hacia * 1.9 + Vector3(0, 0.2, 0), 0.7).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	await get_tree().create_timer(0.35).timeout
+	if not modo_viaje or jug == null or not is_instance_valid(jug) or not is_instance_valid(fruta):
+		return
+	# Yosef la recoge
+	Modelos.anim(jug.modelo, ["Interact", "Pickup", "Push"], 0.05)
+	t_anim = 0.6
+	jug.escena = true
+	var tw2 := create_tween()
+	tw2.tween_property(fruta, "global_position", jug.global_position + Vector3(0, 1.2, 0), 0.4)
+	await tw2.finished
+	fruta.queue_free()
+	if not modo_viaje:
+		return
+	var antes: float = vida_f
+	_curar(12.0)
+	_curar(8.0)
+	ui.aviso("Yosef recoge %s, la come y le da a Miriam: vida +%d%%" % [str(datos["nombre"]), int(round(vida_f - antes))])
+
+
+func _beber_pozo(d: Dictionary) -> void:
+	d["hecho"] = true
+	if not bool(d["agua"]):
+		ui.aviso("Este pozo está seco: no hay agua")
+		return
+	Modelos.anim(jug.modelo, ["Interact", "Pickup", "Push"], 0.05)
+	t_anim = 1.1
+	jug.escena = true
+	ui.aviso("Yosef saca agua del pozo, bebe y le da de beber a Miriam y al niño")
+	await get_tree().create_timer(1.1).timeout
+	if not modo_viaje:
+		return
+	var antes: float = vida_f
+	_curar(35.0)
+	ui.aviso("Han bebido agua del pozo: vida +%d%%" % int(round(vida_f - antes)))
 
 
 func _revisar_comida(_dt: float) -> void:
 	if jug == null or not is_instance_valid(jug):
 		return
 	var p: Vector3 = jug.global_position
-	for f in frutales:
-		var d: Dictionary = f
-		if bool(d["hecho"]):
-			continue
-		var q: Vector3 = d["pos"]
-		if Vector2(p.x - q.x, p.z - q.z).length() < 3.2:
-			d["hecho"] = true
-			var rc: Node3D = d["racimo"]
-			if is_instance_valid(rc):
-				rc.visible = false
-			var antes: float = vida_f
-			_curar(18.0)
-			ui.aviso("Comes %s: vida +%d%%" % [str(d["nombre"]), int(round(vida_f - antes))])
-	for o in oasis:
+	for o in pozos:
 		var od: Dictionary = o
 		if bool(od["hecho"]):
 			continue
 		var oq: Vector3 = od["pos"]
-		if Vector2(p.x - oq.x, p.z - oq.z).length() < 4.2:
-			od["hecho"] = true
-			var a2: float = vida_f
-			_curar(45.0)
-			ui.aviso("Bebes agua del oasis: vida +%d%%" % int(round(vida_f - a2)))
+		if Vector2(p.x - oq.x, p.z - oq.z).length() < 3.3:
+			_beber_pozo(od)
 
 
 ## Peligro inminente (vida muy baja): Gavriel, el mensajero de Elohim, se presenta y los protege. Una vez por tramo.
@@ -508,18 +597,23 @@ func _mover_guardian(dt: float) -> void:
 		return
 	t_guardian = maxf(t_guardian - dt, 0.0)
 	var blanco: Lobo = null
-	var mejor := 11.0
+	var mejor := 14.0
 	for l in lobos:
-		if is_instance_valid(l) and ((l as Lobo).estado == "acecha" or l is Cobra):
+		if is_instance_valid(l) and (l as Lobo).estado != "huye" and (l as Lobo).estado != "espera":
 			var dd: float = (l as Lobo).global_position.distance_to(jug.global_position)
 			if dd < mejor:
 				mejor = dd
 				blanco = l as Lobo
+	if blanco == null:
+		perro_avisado = false
 	var destino: Vector3 = jug.global_position + Vector3(-1.2, 0.0, -1.6)
 	var cerca := 0.6
 	if blanco != null and t_guardian <= 0.0:
 		destino = blanco.global_position
-		cerca = 1.2
+		cerca = 1.3
+		if not perro_avisado:
+			perro_avisado = true
+			ui.aviso("¡El perro corre a defender a Yosef!")
 	destino.y = 0.0
 	var v: Vector3 = destino - guardian.position
 	v.y = 0.0
@@ -527,11 +621,11 @@ func _mover_guardian(dt: float) -> void:
 	guardian.sentado = false
 	if guardian.caminando:
 		var dir: Vector3 = v.normalized()
-		guardian.position += dir * minf(7.5 * dt, v.length())
+		guardian.position += dir * minf(9.5 * dt, v.length())
 		guardian.rotation.y = atan2(-dir.x, -dir.z)
 	elif blanco != null and t_guardian <= 0.0:
 		blanco.golpe(guardian.global_position)
-		t_guardian = 3.5
+		t_guardian = 0.9 if vida_f < 50.0 else 1.6
 
 
 func _emboscada(ev: Dictionary) -> void:
@@ -583,11 +677,6 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 	var piedra: Material = Sombreadores.piedra(Color(0.6, 0.54, 0.44))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(largo) * 7 + 3
-	var n_rocas: int = int(ruta["rocas"])
-	for k in n_rocas:
-		var rx: float = 25.0 + (largo - 40.0) * float(k) / float(maxi(n_rocas, 1)) + rng.randf_range(-3.0, 3.0)
-		var rz: float = rng.randf_range(-ANCHO + 3.0, ANCHO - 3.0)
-		_solido(Vector3(rng.randf_range(1.6, 3.0), rng.randf_range(0.9, 1.5), rng.randf_range(2.0, 4.0)), BASE + Vector3(rx, 0.5, rz), piedra)
 	var arboles: String = str(ruta["arboles"])
 	for k in int(largo / 18.0):
 		var lado: float = -1.0 if k % 2 == 0 else 1.0
@@ -598,10 +687,8 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 			pal.position = BASE + Vector3(ax, 0.0, az)
 			pal.rotation.y = rng.randf_range(0.0, TAU)
 			add_child(pal)
-		elif arboles == "olivos":
-			_olivo(BASE + Vector3(ax, 0.0, az))
 		else:
-			_caja(Vector3(2.0, 1.8, 2.0), BASE + Vector3(ax, 0.9, az), piedra)
+			_arbol_modelo(arboles, BASE + Vector3(ax, 0.0, az), rng.randf_range(0.0, TAU))
 	# Animales muertos y buitres (caminos del desierto)
 	var n_muertos: int = int(ruta.get("muertos", 0))
 	for k in n_muertos:
@@ -614,7 +701,9 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 	_caja(Vector3(1.0, 5.0, 1.0), BASE + Vector3(largo, 2.5, -3.0), piedra)
 	_caja(Vector3(1.0, 5.0, 1.0), BASE + Vector3(largo, 2.5, 3.0), piedra)
 	_caja(Vector3(1.2, 0.8, 7.0), BASE + Vector3(largo, 5.2, 0.0), piedra)
-	_poner_frutales_y_oasis(ruta, largo)
+	frutales.clear()
+	pozos.clear()
+	_poner_pozos_y_frutales(ruta, largo)
 	for nd in get_children():
 		if not antes.has(nd):
 			curso.append(nd)
@@ -625,8 +714,6 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 	t_protegido = 0.0
 	combate_activo = false
 	gabriel_tramo = -1
-	frutales.clear()
-	oasis.clear()
 	perdidas = 0
 	lobos.clear()
 	rol_jugador = rol
@@ -771,7 +858,7 @@ func _limpiar_viaje() -> void:
 			(mu as Node).queue_free()
 	muros_campo.clear()
 	frutales.clear()
-	oasis.clear()
+	pozos.clear()
 	if capa_barras != null and is_instance_valid(capa_barras):
 		capa_barras.queue_free()
 	capa_barras = null

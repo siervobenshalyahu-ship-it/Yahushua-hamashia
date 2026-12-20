@@ -37,19 +37,26 @@ func armar() -> void:
 	# Suelo de tierra en el cuarto de Beit Lejem y de losas claras en el patio del Templo
 	_caja(Vector3(40.0, 0.2, 40.0), CASA + Vector3(0, -0.1, 0), Sombreadores.tierra())
 	_caja(Vector3(70.0, 0.2, 50.0), PATIO + Vector3(0, -0.1, 0), clara)
-	# Cuarto de la casa de Beit Lejem (sin techo, para que entre la luz de la mañana)
+	# Cuarto de la casa de Beit Lejem, con techo de vigas y barro
 	_caja(Vector3(8.0, 3.2, 0.4), CASA + Vector3(0, 1.6, -3.5), piedra)
 	_caja(Vector3(0.4, 3.2, 7.0), CASA + Vector3(-4.0, 1.6, 0), piedra)
 	_caja(Vector3(0.4, 3.2, 7.0), CASA + Vector3(4.0, 1.6, 0), piedra)
 	_caja(Vector3(2.6, 0.5, 1.2), CASA + Vector3(1.0, 0.25, -2.6), madera)
+	_caja(Vector3(9.0, 0.45, 7.8), CASA + Vector3(0, 3.45, -0.1), piedra)
+	for k in 6:
+		_caja(Vector3(0.3, 0.3, 7.6), CASA + Vector3(-3.5 + float(k) * 1.4, 3.1, -0.1), madera)
 	# Frasco de nardo
 	_cilindro(0.14, 0.32, CASA + Vector3(-2.6, 0.16, -2.9), _mat(Color(0.6, 0.45, 0.3)))
-	# Muro del patio, columnas y puerta del Templo al fondo
-	_caja(Vector3(70.0, 6.0, 0.8), PATIO + Vector3(0, 3.0, -24.0), piedra)
-	for k in 7:
-		_cilindro(0.55, 7.0, PATIO + Vector3(-27.0 + float(k) * 9.0, 3.5, -20.0), clara)
-	_caja(Vector3(70.0, 0.8, 3.0), PATIO + Vector3(0, 7.4, -20.0), clara)
-	_caja(Vector3(8.0, 9.0, 1.0), PATIO + Vector3(0, 4.5, -23.4), _mat(Color(0.7, 0.5, 0.18), 0.15))
+	# Muros del patio y el Templo al fondo (columnas, escalinata y techo a dos aguas)
+	_caja(Vector3(26.0, 6.0, 0.8), PATIO + Vector3(-22.0, 3.0, -24.0), piedra)
+	_caja(Vector3(26.0, 6.0, 0.8), PATIO + Vector3(22.0, 3.0, -24.0), piedra)
+	var templo: Node3D = Modelos.cargar("res://assets/animales3d/templo_columnas.glb")
+	if templo != null:
+		add_child(templo)
+		templo.position = PATIO + Vector3(0, 0, -31.0)
+		templo.scale = Vector3.ONE * 1.4
+	else:
+		_caja(Vector3(70.0, 6.0, 0.8), PATIO + Vector3(0, 3.0, -24.0), piedra)
 	# Altar de piedra con fuego
 	_caja(Vector3(5.0, 1.6, 5.0), PATIO + Vector3(0, 0.8, -10.0), piedra)
 	_caja(Vector3(0.7, 0.5, 0.7), PATIO + Vector3(0, 1.85, -10.0), _mat(Color(1.0, 0.5, 0.15), 3.0))

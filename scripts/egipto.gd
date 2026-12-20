@@ -49,6 +49,12 @@ func armar() -> void:
 		_buitre(DESIERTO + Vector3(8.0, 0, 0), 16.0 + float(k) * 4.0, 18.0 + float(k) * 2.0, false, k + 4)
 	_carrona(DESIERTO + Vector3(-6.0, 0, -6.0), 11)
 	_carrona(DESIERTO + Vector3(14.0, 0, 7.0), 12)
+	# Templo de los ídolos: fachada excavada en la roca al fondo
+	var fachada: Node3D = Modelos.cargar("res://assets/animales3d/templo_roca.glb")
+	if fachada != null:
+		add_child(fachada)
+		fachada.position = IDOLOS + Vector3(0, 0, -19.0)
+		fachada.scale = Vector3.ONE * 1.2
 	# Templo de los ídolos
 	_caja(Vector3(16.0, 0.4, 10.0), IDOLOS + Vector3(0, 0.2, 0), piedra)
 	for k in 3:
