@@ -68,83 +68,93 @@ def cadaver(v):
     """Animal tumbado de lado, mirando a +Y (en Godot, hacia -Z). v: colores y proporciones."""
     raiz = bpy.data.objects.new('muerto', None); bpy.context.collection.objects.link(raiz)
     s = v['escala']; piel, sombra, hueso, osc = v['piel'], v['sombra'], v['hueso'], v['oscuro']
-    L = v['largo']          # largo del tronco
-    H = v['alto']           # altura del lomo sobre el suelo
+    L = v['largo']; H = v['alto']
     y0, y1 = -L * .5, L * .5
-    # Tronco: barril hundido, con costillas marcadas (anillos que se alternan) y vientre vacío
+    def forma(t):
+        return math.sin(math.pi * min(max(t * .8 + .1, 0), 1))
+    def semiancho(t): return H * (.42 + .22 * forma(t))
+    def semialto(t): return H * (.34 + .2 * forma(t))
+    def zc(t): return semialto(t) * .92
+    def tope(t): return zc(t) + semialto(t)
+    # Tronco: barril flaco, con costillas marcadas (anillos que se alternan) y flancos hundidos
     p = Pieza()
     pts, rad = [], []
-    n_r = 12
+    n_r = 34
     for i in range(n_r + 1):
         t = i / n_r
-        y = y0 + L * t
-        forma = math.sin(math.pi * min(max(t * .85 + .08, 0), 1))   # más grueso al centro, fino en grupa y pecho
-        ancho = H * (.52 + .3 * forma)
-        alto = H * (.42 + .2 * forma)
-        if .22 < t < .85:                                           # zona de costillas: sube y baja
-            r = 1.0 + (.10 if i % 2 == 0 else -.07)
-        else:
-            r = 1.0
-        pts.append((0, y, H * .5 + .03)); rad.append((ancho * r, alto * r))
-    p.tubo(pts, rad, lambda c: random.choice(sombra if (abs(c.y - (y0 + L * .5)) < L * .28 and random.random() < .4) else piel), 9)
-    # Costillas: arcos de hueso asomando por el costado de arriba
-    for i in range(7):
-        y = y0 + L * (.3 + i * .08)
-        a = (y - y0) / L
-        arco = []
-        for k in range(6):
-            ang = -.35 + k * .22
-            arco.append((math.sin(ang) * H * .62, y + k * .01, H * .5 + .03 + math.cos(ang) * H * .5))
-        p.tubo(arco, [(.022 * s,) * 2] * 6, hueso, 5, .02)
-    # Lomo: columna marcada y huesos de la cadera y del hombro que sobresalen
-    p.tubo([(0, y0 + L * .08, H * 1.02), (0, y0 + L * .5, H * 1.0), (0, y1 - L * .1, H * 1.04)], [(.05 * s,) * 2] * 3, hueso, 6, .1)
-    for lado in (-1, 1):
-        p.tubo([(lado * H * .42, y0 + L * .12, H * .92), (lado * H * .46, y0 + L * .1, H * 1.12)], [(.07 * s, .06 * s), (.035 * s, .03 * s)], hueso, 6, .1)
-        p.tubo([(lado * H * .3, y1 - L * .2, H * .92), (lado * H * .34, y1 - L * .2, H * 1.06)], [(.06 * s, .05 * s), (.03 * s, .03 * s)], hueso, 6, .1)
+        r = 1.0
+        if .2 < t < .82:
+            r = 1.0 + (.07 if i % 2 == 0 else -.05)
+        elif t > .82:
+            r = 1.0 - (t - .82) * .5
+        pts.append((0, y0 + L * t, zc(t))); rad.append((semiancho(t) * r, semialto(t) * r))
+    def ccuerpo(c):
+        t = (c.y - y0) / L
+        costilla = .2 < t < .82
+        if costilla and math.sin(t * n_r * math.pi) < -.1: return random.choice(sombra)
+        return random.choice(piel)
+    p.tubo(pts, rad, ccuerpo, 12, .03)
     p.objeto('cuerpo', raiz)
+    # Costillas de hueso asomando por el costado de arriba
+    p = Pieza()
+    for i in range(8):
+        t = .26 + i * .075
+        y = y0 + L * t
+        arco = []
+        for k in range(7):
+            ang = -.2 + k * .2
+            arco.append((math.sin(ang) * semiancho(t) * 1.02, y, zc(t) + math.cos(ang) * semialto(t) * 1.02))
+        p.tubo(arco, [(.02 * s, .02 * s)] * 7, hueso, 5, .02)
+    # Columna marcada y huesos de la cadera y del hombro que sobresalen
+    p.tubo([(0, y0 + L * t_, tope(t_) + .03) for t_ in (.06, .25, .5, .75, .92)], [(.035 * s, .03 * s)] * 5, hueso, 6, .05)
+    for lado in (-1, 1):
+        th = .12
+        p.tubo([(lado * semiancho(th) * .5, y0 + L * th, tope(th) - .02), (lado * semiancho(th) * .62, y0 + L * th, tope(th) + .14 * s)], [(.07 * s, .06 * s), (.03 * s, .03 * s)], hueso, 6, .08)
+        th = .7
+        p.tubo([(lado * semiancho(th) * .35, y0 + L * th, tope(th) - .02), (lado * semiancho(th) * .4, y0 + L * th, tope(th) + .1 * s)], [(.06 * s, .05 * s), (.03 * s, .03 * s)], hueso, 6, .08)
+    p.objeto('huesos', raiz)
     # Cuello estirado y cabeza apoyada en el suelo
     p = Pieza()
-    cuello = [(0, y1 - L * .05, H * .55), (H * .08, y1 + L * .12, H * .42), (H * .18, y1 + L * .3, H * .28), (H * .26, y1 + L * .45, H * .2)]
-    p.tubo(cuello, [(H * .34, H * .3), (H * .26, H * .24), (H * .2, H * .2), (H * .17, H * .17)], piel, 8)
+    base = (0, y1 - L * .02, zc(.98) + .02)
+    cuello = [base, (H * .12, y1 + L * .1, H * .34), (H * .28, y1 + L * .22, H * .22), (H * .38, y1 + L * .33, H * .17)]
+    p.tubo(cuello, [(H * .26, H * .24), (H * .2, H * .19), (H * .17, H * .15), (H * .16, H * .14)], piel, 10, .04)
     p.objeto('cuello', raiz)
     p = Pieza()
-    cx, cy = H * .26, y1 + L * .45
-    p.tubo([(cx, cy, H * .22), (cx + H * .05, cy + H * .35, H * .17), (cx + H * .08, cy + H * .7, H * .12), (cx + H * .09, cy + H * .85, H * .09)],
-           [(H * .16, H * .18), (H * .15, H * .16), (H * .1, H * .1), (H * .07, H * .06)], lambda c: random.choice(piel + (hueso if c.y > cy + H * .4 else [])), 8)
+    cx, cy = H * .38, y1 + L * .33
+    p.tubo([(cx, cy, H * .17), (cx + H * .08, cy + H * .35, H * .15), (cx + H * .12, cy + H * .75, H * .1), (cx + H * .13, cy + H * .98, H * .07)],
+           [(H * .2, H * .2), (H * .17, H * .17), (H * .11, H * .1), (H * .08, H * .06)], lambda c: random.choice(piel + (hueso if c.y > cy + H * .45 else [])), 10, .04)
     p.objeto('cabeza', raiz)
     p = Pieza()
     for lado in (-1, 1):
-        ex = cx + lado * H * .15
-        p.cara([(ex, cy + H * .15, H * .34), (ex + lado * .02, cy + H * .22, H * .3), (ex, cy + H * .26, H * .34)], osc[0])   # cuenca del ojo
-        # Orejas caídas
-        p.cara([(cx + lado * H * .13, cy - H * .05, H * .3), (cx + lado * H * .42, cy - H * .15, H * .2), (cx + lado * H * .14, cy - H * .15, H * .22)], sombra[0])
+        ex = cx + lado * H * .19
+        p.cara([(ex, cy + H * .16, H * .27), (ex + lado * .02, cy + H * .26, H * .24), (ex, cy + H * .3, H * .28)], osc[0])   # cuenca del ojo
+        p.cara([(cx + lado * H * .15, cy - H * .08, H * .27), (cx + lado * H * .5, cy - H * .2, H * .18), (cx + lado * H * .16, cy - H * .2, H * .18)], sombra[0])   # oreja caída
         if v['cuernos']:
-            p.tubo([(cx + lado * H * .12, cy + H * .0, H * .33), (cx + lado * H * .3, cy - H * .06, H * .42), (cx + lado * H * .4, cy + H * .1, H * .6)],
-                   [(H * .045, H * .045), (H * .03, H * .03), (H * .008, H * .008)], hueso, 6, .05)
+            p.tubo([(cx + lado * H * .14, cy + H * .0, H * .3), (cx + lado * H * .3, cy - H * .08, H * .4), (cx + lado * H * .4, cy + H * .08, H * .58)],
+                   [(H * .055, H * .055), (H * .035, H * .035), (H * .008, H * .008)], hueso, 6, .05)
     p.objeto('detalles_cabeza', raiz)
-    # Patas estiradas hacia el lado (rígidas), con la pezuña oscura
+    # Patas rígidas estiradas: las de adelante hacia la cabeza y las de atrás hacia la cola, con la pezuña oscura
     p = Pieza()
-    for (yy, d) in ((y1 - L * .15, 1), (y0 + L * .12, -1)):
+    for (t_, d) in ((.8, 1), (.16, -1)):
+        yy = y0 + L * t_
         for lado in (-1, 1):
-            sx = H * .42
-            codo = (lado * (sx + H * .5), yy + d * H * .15, H * .3 + (.04 if lado > 0 else 0))
-            fin = (lado * (sx + H * 1.05), yy + d * H * (.35 if d > 0 else .05), H * (.1 if lado < 0 else .22))
-            p.tubo([(lado * sx * .8, yy, H * .55), codo, fin], [(H * .1, H * .1), (H * .06, H * .06), (H * .05, H * .05)], sombra + piel, 7)
-            p.tubo([fin, (fin[0] + lado * H * .12, fin[1], fin[2] - .01)], [(H * .06, H * .05), (H * .05, H * .03)], osc, 6, .05)
+            hombro = (lado * semiancho(t_) * .55, yy, zc(t_) + semialto(t_) * .55)
+            rodilla = (lado * (semiancho(t_) * .9 + H * .15), yy + d * H * .55, H * (.42 if lado > 0 else .22))
+            casco = (lado * (semiancho(t_) * 1.0 + H * .3), yy + d * H * 1.2, H * (.3 if lado > 0 else .1))
+            p.tubo([hombro, rodilla, casco], [(H * .13, H * .13), (H * .075, H * .075), (H * .06, H * .06)], sombra + piel, 8, .05)
+            p.tubo([casco, (casco[0] + lado * H * .03, casco[1] + d * H * .17, casco[2] - H * .03)], [(H * .075, H * .06), (H * .06, H * .04)], osc, 6, .05)
     p.objeto('patas', raiz)
     # Cola larga sobre el suelo con borla
     p = Pieza()
-    p.tubo([(0, y0 + L * .02, H * .7), (-H * .1, y0 - L * .1, H * .25), (-H * .35, y0 - L * .22, H * .06), (-H * .5, y0 - L * .3, H * .04)],
-           [(H * .05, H * .05), (H * .04, H * .04), (H * .035, H * .035), (H * .09, H * .06)], [osc[0]] + sombra, 6)
+    p.tubo([(0, y0 + L * .02, tope(.02) - .05), (-H * .12, y0 - L * .1, H * .3), (-H * .4, y0 - L * .22, H * .06), (-H * .6, y0 - L * .3, H * .04)],
+           [(H * .05, H * .05), (H * .04, H * .04), (H * .035, H * .035), (H * .1, H * .06)], [osc[0]] + sombra, 6)
     p.objeto('cola', raiz)
     # Mancha oscura de tierra revuelta bajo el cuerpo
     p = Pieza()
-    ncirc = 9
-    ctr = Vector((0, 0, .012))
-    pts = [ctr + Vector((math.cos(a) * L * .75 * random.uniform(.8, 1.1), math.sin(a) * L * .55 * random.uniform(.8, 1.1), 0)) for a in [2 * math.pi * k / ncirc for k in range(ncirc)]]
+    ncirc = 10
+    pts = [Vector((math.cos(a) * L * .8 * random.uniform(.85, 1.1), math.sin(a) * L * .6 * random.uniform(.85, 1.1), .012)) for a in [2 * math.pi * k / ncirc for k in range(ncirc)]]
     p.cara(pts, '5b4a3a')
     p.objeto('mancha', raiz)
-    raiz.scale = (1, 1, 1)
     return raiz
 
 ANIMALES = {
