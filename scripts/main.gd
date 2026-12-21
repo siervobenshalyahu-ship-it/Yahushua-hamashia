@@ -119,8 +119,27 @@ func _capitulo(i: int) -> void:
 func _salmo(i: int) -> void:
 	var sm: Array = SALMOS[mini(i, SALMOS.size() - 1)]
 	await ui.fundir(0.0, 0.3)
+	# Música de arpa, bordón y voz coral sobre una escala hebrea, y la voz hebrea del teléfono recitando despacio
+	var cancion := AudioStreamPlayer.new()
+	add_child(cancion)
+	var ruta: String = "res://assets/musica/salmo_%d.ogg" % mini(i, SALMOS.size() - 1)
+	if ResourceLoader.exists(ruta):
+		cancion.stream = load(ruta) as AudioStream
+		cancion.volume_db = -4.0
+		Musica.bajar(true)
+		cancion.play()
+	var voces: PackedStringArray = DisplayServer.tts_get_voices_for_language("he")
+	if voces.is_empty():
+		voces = DisplayServer.tts_get_voices_for_language("iw")
+	if not voces.is_empty():
+		DisplayServer.tts_speak(str(sm[1]), voces[0], 100, 1.05, 0.55, 0, true)
 	await ui.preguntar(str(sm[0]) + " · de David",
 		"%s\n\n%s\n\n%s" % [str(sm[1]), str(sm[2]), str(sm[3])], ["Continuar"], false)
+	cancion.stop()
+	cancion.queue_free()
+	if DisplayServer.tts_is_speaking():
+		DisplayServer.tts_stop()
+	Musica.bajar(false)
 
 
 ## La historia sigue sola de un capítulo al siguiente, con un salmo entre cada uno, hasta que vuelvas al menú.
