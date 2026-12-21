@@ -151,22 +151,63 @@ def rama(p, ini, ang, largo, alto, r, colores):
     return pts[-1]
 
 def olivo(v):
+    """Olivo antiguo de tronco retorcido y hueco, raíces anchas, dos ramas maestras y ramitas con hojas lanceoladas."""
     raiz = bpy.data.objects.new('olivo', None); bpy.context.collection.objects.link(raiz)
-    p = Pieza(); madera = ['8a5a34', '9c6a3e', '7a4e2c', 'b08458', '6b4426']
-    top = tronco(p, 1.9, 2.4, .5, madera, 0.4)
-    verdes = ['7d8a45', '8f9c52', '65733a', 'a2ad62', '5a6a34']; fr = ['2a2030', '3a2c42', '8c9a2e']
-    for k in range(4):
-        ang = k * 1.57 + .5 + _rj(.3)
-        fin = rama(p, top, ang, 2.0 + _rj(.3), 1.0 + _rj(.3), .17, madera)
-        c = fin + Vector((0, 0, .25))
-        esfera(p, (c.x, c.y, c.z + .25), .8, ['5d7035', '6e8240'], (1.1, 1.1, .95), .12)
-        for _ in range(46):
-            u = Vector((_rj(1), _rj(1), random.random() * .9 - .1)).normalized()
-            b = c + Vector((u.x * 1.0, u.y * 1.0, u.z * .85 + .2))
-            hoja(p, b, u + Vector((0, 0, .25)), .62, .12, random.choice(verdes))
-        for _ in range(4):
-            b = c + Vector((_rj(.8), _rj(.8), -.35 - random.random() * .2))
-            esfera(p, b, .1, random.choice(fr), (.8, .8, 1.15), .12, 0)
+    p = Pieza(); madera = ['8a5a34', '9c6a3e', 'b08458', 'c9a273', '7a4e2c', 'a67c52']
+    corteza = ['b9a07c', 'c9b48c', 'a58c68', '9a7a52']
+    # Tronco: base muy ancha y retorcida
+    pts, rad = [], []
+    for i in range(9):
+        t = i / 8; a = .6 + t * 2.6
+        pts.append((math.cos(a) * .28 * t, math.sin(a) * .28 * t, 2.1 * t))
+        r = .62 * (1 - .52 * t) * (1 + .6 * max(0, .3 - t) * 3.0)
+        rad.append((r, r * .85))
+    p.tubo(pts, rad, corteza + madera, 9, .16)
+    # Raíces anchas que se abren sobre el suelo
+    for k in range(6):
+        a = k * 1.05 + _rj(.25)
+        p.tubo([(math.cos(a) * .25, math.sin(a) * .25, .85), (math.cos(a) * .75, math.sin(a) * .75, .28), (math.cos(a) * 1.5, math.sin(a) * 1.5, .0)],
+               [(.24, .13), (.2, .1), (.06, .04)], corteza, 5, .14)
+    # Hueco oscuro en el frente (-Y), con el borde de corteza
+    p.caja((0.0, -.52, .85), (.46, .12, .95), '1c1410', .55, .03)
+    p.caja((-.28, -.5, .85), (.14, .16, 1.05), corteza, .8, .03); p.caja((.28, -.5, .85), (.14, .16, 1.05), corteza, .8, .03)
+    top = Vector(pts[-1])
+    verdes = ['7d8a45', '8f9c52', '65733a', 'a2ad62', '5a6a34', 'b5bb6a']; fr = ['2a2030', '3a2c42', '2a2030', '8c9a2e']
+    def ramita(ini, d, largo, grosor):
+        d = Vector(d).normalized()
+        q = [ini + d * largo * t + Vector((0, 0, math.sin(t * 2.2) * largo * .08)) for t in (0, .35, .7, 1)]
+        p.tubo([tuple(x) for x in q], [(grosor, grosor), (grosor * .8, grosor * .8), (grosor * .55, grosor * .55), (grosor * .2, grosor * .2)], madera, 4, .1)
+        n = int(largo / .13)
+        lado = Vector((-d.y, d.x, 0)).normalized()
+        for i in range(2, n):
+            t = i / n; c = ini + d * largo * t + Vector((0, 0, math.sin(t * 2.2) * largo * .08))
+            for sg in (-1, 1):
+                dir_h = (lado * sg * .8 + d * .7 + Vector((0, 0, .35 + _rj(.15)))).normalized()
+                hoja(p, c, dir_h, .5 - .1 * t + _rj(.05), .075, random.choice(verdes))
+        c = ini + d * largo
+        hoja(p, c, d + Vector((0, 0, .2)), .45, .07, random.choice(verdes))
+        if random.random() < .8:
+            for _ in range(random.randint(1, 3)):
+                b = ini + d * largo * random.uniform(.4, .9) + Vector((_rj(.05), _rj(.05), -.18))
+                p.tubo([tuple(b + Vector((0, 0, .17))), tuple(b)], [(.008, .008), (.008, .008)], '4a3a22', 3, 0)
+                esfera(p, (b.x, b.y, b.z - .05), .07, random.choice(fr), (.75, .75, 1.2), .08, 0)
+    # Dos ramas maestras en V, cada una con tres ramas
+    for sg, base in ((-1, .6), (1, 3.2)):
+        ang = base + _rj(.2)
+        d1 = Vector((math.cos(ang), math.sin(ang), 0))
+        m = top + Vector((0, 0, -.25))
+        codo = m + d1 * .8 + Vector((0, 0, .8))
+        fin = codo + d1 * .7 + Vector((0, 0, .9))
+        p.tubo([tuple(m), tuple(codo), tuple(fin)], [(.3, .26), (.2, .18), (.12, .12)], madera + corteza, 6, .16)
+        for j in range(4):
+            a2 = ang + (j - 1.5) * .75 + _rj(.2)
+            d2 = Vector((math.cos(a2), math.sin(a2), 0))
+            ini = codo + (fin - codo) * (j / 4.0)
+            punta = ini + d2 * 1.5 + Vector((0, 0, .5 + .25 * j))
+            p.tubo([tuple(ini), tuple((ini + punta) / 2 + Vector((0, 0, .25))), tuple(punta)], [(.1, .1), (.075, .075), (.04, .04)], madera, 5, .14)
+            for k in range(4):
+                a3 = a2 + _rj(.9)
+                ramita(punta - (punta - ini) * random.uniform(0, .45), (math.cos(a3), math.sin(a3), .35 + random.random() * .5), 1.0 + random.random() * .6, .03)
     p.objeto('olivo', raiz); return raiz
 
 def higuera(v):
@@ -189,27 +230,32 @@ def higuera(v):
 
 # ---------- pozos ----------
 def pozo(agua):
+    """Brocal ancho de bloques de piedra caliza en tres hileras, borde de losas grandes y agua azul abajo."""
     raiz = bpy.data.objects.new('pozo', None); bpy.context.collection.objects.link(raiz)
-    p = Pieza(); PI = ['b3afa4', 'a39f94', 'c2beb2', '94918a', 'bfb8a6']; OX = ['c98a4b', 'b9763f']
+    p = Pieza(); PI = ['cfc7b2', 'c2baa4', 'd8d0bb', 'b0aa98', 'c9c0a8']; OX = ['d09a58', 'c98a4b']
     for cap in range(3):
-        n = 14 + cap; off = (cap % 2) * .5
+        n = 16 + cap * 2; off = (cap % 2) * .5
         for k in range(n):
             a = 2 * math.pi * (k + off) / n
-            bloque(p, a, 2 * math.pi / n * .93, .92, 1.45 - cap * .02, cap * .3, cap * .3 + .29, random.choice(PI + (OX if random.random() < .15 else [])))
-    n = 16
+            bloque(p, a, 2 * math.pi / n * .94, 1.0, 1.55 + cap * .02, cap * .3, cap * .3 + .3, random.choice(PI + (OX if random.random() < .2 else [])), .03)
+    n = 18
     for k in range(n):
         a = 2 * math.pi * (k + .5) / n
-        bloque(p, a, 2 * math.pi / n * .94, .8, 1.6, .9, 1.17, random.choice(PI), .035)
+        bloque(p, a, 2 * math.pi / n * .95, .88, 1.7, .9, 1.22, random.choice(PI + OX[:1]), .04)
+    # Revestimiento interior que baja hasta el agua
+    for k in range(14):
+        a = 2 * math.pi * k / 14
+        bloque(p, a, 2 * math.pi / 14 * .95, .82, .9, .2, .95, random.choice(PI), .02)
     if agua:
-        disco(p, (0, 0, .66), .93, ['4aa3c8', '5db6d6', '3a8fb8'], 16, .015)
+        disco(p, (0, 0, .5), .9, ['4aa3c8', '5db6d6', '3a8fb8'], 18, .015)
     else:
         for k in range(12):
             a = 2 * math.pi * k / 12
             bloque(p, a, 2 * math.pi / 12 * .95, .72, 1.0, -1.4, 0, ['6b6860', '56534d', '7a766d'])
         disco(p, (0, 0, -1.4), .95, '1d1b19', 12, .02)
-    for _ in range(7):
-        a = random.random() * 6.28; r = 1.9 + random.random() * .8
-        esfera(p, (math.cos(a) * r, math.sin(a) * r, .1), .12 + random.random() * .12, random.choice(PI + OX), (1, 1, .7), .2, 0)
+    for _ in range(9):
+        a = random.random() * 6.28; r = 2.0 + random.random() * .9
+        esfera(p, (math.cos(a) * r, math.sin(a) * r, .1), .12 + random.random() * .14, random.choice(PI + OX), (1, 1, .7), .2, 0)
     p.objeto('pozo', raiz); return raiz
 
 # ---------- templos ----------
