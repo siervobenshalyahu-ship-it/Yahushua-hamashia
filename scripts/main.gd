@@ -175,6 +175,7 @@ func _prologo() -> void:
 	await ui.fundir(0.0, 0.01)
 	jugador.control = true
 	mando.activo = true
+	mando.ataque_visible = true
 	mando.queue_redraw()
 	var llego := false
 	var t := 0.0
@@ -185,12 +186,16 @@ func _prologo() -> void:
 		ui.set_objetivo("Azol l'bet Miriam · Ve a la casa de Miriam · %d m" % int(d))
 		if baliza != null:
 			baliza.visible = true
+		if jugador.ataque_pedido:
+			jugador.ataque_pedido = false
+			_golpear_perro()
 		if d < 3.2:
 			llego = true
 		else:
 			await _revisar_retenes()
 	jugador.control = false
 	mando.activo = false
+	mando.ataque_visible = false
 	mando.soltar()
 	jugador.move_input = Vector2.ZERO
 	ui.set_objetivo("")
@@ -275,6 +280,18 @@ func _perro_muerde(n: int) -> void:
 		if int(d["mordidas"]) >= 2:
 			pe.estado = "huye"
 			ui.aviso("El perro se asusta y huye")
+
+
+## GOLPE en el prólogo: Yosef empuja a un perro que tenga cerca.
+func _golpear_perro() -> void:
+	if mundo == null or jugador == null:
+		return
+	for d in mundo.perros_malos:
+		var pe: Lobo = (d as Dictionary)["perro"] as Lobo
+		if is_instance_valid(pe) and pe.global_position.distance_to(jugador.global_position) < 3.2:
+			pe.golpe(jugador.global_position)
+			ui.aviso("Yosef aparta al perro")
+			return
 
 
 func _limpiar_mundo() -> void:

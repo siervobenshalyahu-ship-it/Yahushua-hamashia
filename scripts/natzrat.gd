@@ -355,16 +355,24 @@ func _huerto(c: Vector3) -> void:
 
 
 func _olivo(p: Vector3) -> void:
-	_cilindro(0.28, 2.4, p + Vector3(0, 1.2, 0), _mat(Color(0.3, 0.22, 0.14)))
-	for k in 3:
-		var mi := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = rng.randf_range(1.2, 1.7)
-		sm.height = sm.radius * 1.6
-		mi.mesh = sm
-		mi.material_override = _mat(Color(0.34, 0.4, 0.26))
-		add_child(mi)
-		mi.position = p + Vector3(rng.randf_range(-0.8, 0.8), 2.9 + rng.randf_range(-0.2, 0.5), rng.randf_range(-0.8, 0.8))
+	var m: Node3D = Modelos.cargar("res://assets/animales3d/olivo.glb")
+	if m == null:
+		_cilindro(0.28, 2.4, p + Vector3(0, 1.2, 0), _mat(Color(0.3, 0.22, 0.14)))
+		return
+	add_child(m)
+	m.position = p
+	m.rotation.y = rng.randf() * TAU
+	m.scale = Vector3.ONE * rng.randf_range(0.95, 1.3)
+	# Tronco sólido (se puede trepar por él)
+	var sb := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := CylinderShape3D.new()
+	sh.radius = 0.5
+	sh.height = 3.4
+	cs.shape = sh
+	sb.add_child(cs)
+	add_child(sb)
+	sb.position = p + Vector3(0, 1.7, 0)
 
 
 # ------------------------------------------------------------------ plaza
@@ -380,16 +388,44 @@ func _plaza() -> void:
 	emp.material_override = piedras[3]
 	add_child(emp)
 	emp.position = Vector3(0, 0.03, 0)
-	# Pozo
-	var brocal := _cilindro(1.3, 0.9, Vector3(0, 0.45, 0), piedras[0])
-	brocal.name = "Pozo"
-	_cilindro(0.95, 0.05, Vector3(0, 0.88, 0), _mat(Color(0.05, 0.1, 0.15)), false)
-	for sx in [-1.0, 1.0]:
-		_caja(Vector3(0.2, 2.4, 0.2), Vector3(sx * 1.1, 1.2, 0), _mat(Color(0.32, 0.2, 0.1)))
-	_caja(Vector3(2.8, 0.18, 0.4), Vector3(0, 2.4, 0), _mat(Color(0.32, 0.2, 0.1)), false)
+	# Pozo de piedra caliza (modelo de Blender)
+	var pz: Node3D = Modelos.cargar("res://assets/animales3d/pozo_agua.glb")
+	if pz != null:
+		add_child(pz)
+		pz.scale = Vector3.ONE * 1.0
+		pz.name = "Pozo"
+		var sbp := StaticBody3D.new()
+		var csp := CollisionShape3D.new()
+		var shp := CylinderShape3D.new()
+		shp.radius = 1.65
+		shp.height = 1.0
+		csp.shape = shp
+		sbp.add_child(csp)
+		add_child(sbp)
+		sbp.position = Vector3(0, 0.5, 0)
+	else:
+		var brocal := _cilindro(1.3, 0.9, Vector3(0, 0.45, 0), piedras[0])
+		brocal.name = "Pozo"
 
 
 func _colinas() -> void:
+	# Montañas grandes y faceteadas rodeando el paisaje
+	var rocas: Array = [Color(0.62, 0.5, 0.36), Color(0.55, 0.45, 0.34), Color(0.7, 0.58, 0.42), Color(0.5, 0.42, 0.34)]
+	for k in 18:
+		var angm: float = TAU * float(k) / 18.0 + rng.randf_range(-0.1, 0.1)
+		var rm: float = rng.randf_range(215.0, 290.0)
+		var cmm := CylinderMesh.new()
+		cmm.top_radius = rng.randf_range(0.0, 6.0)
+		cmm.bottom_radius = rng.randf_range(70.0, 120.0)
+		cmm.height = rng.randf_range(60.0, 140.0)
+		cmm.radial_segments = rng.randi_range(5, 7)
+		cmm.rings = 1
+		var mim := MeshInstance3D.new()
+		mim.mesh = cmm
+		mim.material_override = Sombreadores.piedra(rocas[k % 4])
+		add_child(mim)
+		mim.position = Vector3(cos(angm) * rm, cmm.height * 0.5 - 3.0, sin(angm) * rm)
+		mim.rotation.y = rng.randf() * TAU
 	var tonos: Array = [Color(0.45, 0.45, 0.3), Color(0.38, 0.42, 0.28), Color(0.5, 0.44, 0.32)]
 	for k in 14:
 		var ang: float = TAU * float(k) / 14.0
