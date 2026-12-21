@@ -44,8 +44,8 @@ func _camino_largo() -> void:
 	var tierra := _mat(Color(0.74, 0.62, 0.42))
 	_caja(Vector3(5.0, 0.04, 112.0), Vector3(7.5, 0.02, 106.0), tierra, false)
 	var madera := _mat(Color(0.32, 0.2, 0.1))
-	for k in 18:
-		var z: float = 62.0 + float(k) * 6.0
+	for k in 12:
+		var z: float = 62.0 + float(k) * 8.0
 		var lado: float = -1.0 if k % 2 == 0 else 1.0
 		_olivo(Vector3(7.5 + lado * (6.0 + rng.randf_range(0.0, 3.5)), 0.0, z))
 		if k % 3 == 0:
@@ -355,11 +355,15 @@ func _huerto(c: Vector3) -> void:
 
 
 func _olivo(p: Vector3) -> void:
-	var m: Node3D = Modelos.cargar("res://assets/animales3d/olivo.glb")
+	var m: Node3D = Modelos.cargar("res://assets/animales3d/olivo_ligero.glb")
+	if m == null:
+		m = Modelos.cargar("res://assets/animales3d/olivo.glb")
 	if m == null:
 		_cilindro(0.28, 2.4, p + Vector3(0, 1.2, 0), _mat(Color(0.3, 0.22, 0.14)))
 		return
 	add_child(m)
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.position = p
 	m.rotation.y = rng.randf() * TAU
 	m.scale = Vector3.ONE * rng.randf_range(0.95, 1.3)

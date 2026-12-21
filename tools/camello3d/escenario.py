@@ -152,6 +152,7 @@ def rama(p, ini, ang, largo, alto, r, colores):
 
 def olivo(v):
     """Olivo antiguo de tronco retorcido y hueco, raíces anchas, dos ramas maestras y ramitas con hojas lanceoladas."""
+    lite = (v == 'lite')
     raiz = bpy.data.objects.new('olivo', None); bpy.context.collection.objects.link(raiz)
     p = Pieza(); madera = ['8a5a34', '9c6a3e', 'b08458', 'c9a273', '7a4e2c', 'a67c52']
     corteza = ['b9a07c', 'c9b48c', 'a58c68', '9a7a52']
@@ -177,13 +178,13 @@ def olivo(v):
         d = Vector(d).normalized()
         q = [ini + d * largo * t + Vector((0, 0, math.sin(t * 2.2) * largo * .08)) for t in (0, .35, .7, 1)]
         p.tubo([tuple(x) for x in q], [(grosor, grosor), (grosor * .8, grosor * .8), (grosor * .55, grosor * .55), (grosor * .2, grosor * .2)], madera, 4, .1)
-        n = int(largo / .09)
+        n = int(largo / (.22 if lite else .09))
         lado = Vector((-d.y, d.x, 0)).normalized()
         for i in range(2, n):
             t = i / n; c = ini + d * largo * t + Vector((0, 0, math.sin(t * 2.2) * largo * .08))
             for sg in (-1, 1):
                 dir_h = (lado * sg * .8 + d * .7 + Vector((0, 0, .35 + _rj(.15)))).normalized()
-                hoja(p, c, dir_h, .62 - .12 * t + _rj(.05), .1, random.choice(verdes))
+                hoja(p, c, dir_h, (.8 if lite else .62) - .12 * t + _rj(.05), .15 if lite else .1, random.choice(verdes))
         c = ini + d * largo
         hoja(p, c, d + Vector((0, 0, .2)), .45, .07, random.choice(verdes))
         if random.random() < .8:
@@ -205,7 +206,7 @@ def olivo(v):
             ini = codo + (fin - codo) * (j / 4.0)
             punta = ini + d2 * 1.5 + Vector((0, 0, .5 + .25 * j))
             p.tubo([tuple(ini), tuple((ini + punta) / 2 + Vector((0, 0, .25))), tuple(punta)], [(.1, .1), (.075, .075), (.04, .04)], madera, 5, .14)
-            for k in range(10):
+            for k in range(3 if lite else 10):
                 a3 = a2 + _rj(1.2)
                 ramita(punta - (punta - ini) * random.uniform(0, .6), (math.cos(a3), math.sin(a3), .3 + random.random() * .6), 1.1 + random.random() * .7, .03)
     p.objeto('olivo', raiz); return raiz
@@ -370,6 +371,7 @@ def guardar(nombre, fn, cam, tgt, suelo='c9a96a', tam=8):
     sc.render.filepath = f'{vis}/{nombre}.png'; bpy.ops.render.render(write_still=True)
 
 guardar('olivo', lambda: olivo(None), (-6.5, -10.5, 4.0), (0, 0, 2.6), tam=8)
+guardar('olivo_ligero', lambda: olivo('lite'), (-6.5, -10.5, 4.0), (0, 0, 2.6), tam=8)
 guardar('higuera', lambda: higuera(None), (-4.5, -7.5, 3.2), (0, 0, 2.0), tam=6)
 guardar('pozo_agua', lambda: pozo(True), (-3.2, -4.2, 3.2), (0, 0, .3), tam=5)
 guardar('pozo_seco', lambda: pozo(False), (-3.2, -4.2, 3.2), (0, 0, .3), tam=5)
