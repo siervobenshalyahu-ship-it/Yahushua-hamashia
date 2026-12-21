@@ -75,7 +75,7 @@ def construir(E, nombre, arm):
     piel = E.get('piel', ['c68a5e', 'b97a50'])
     tun, pan, bot = E['tunica'], E['pantalon'], E['botas']
     larga = E.get('larga', False); romano = E['tipo'] == 'romano'
-    hip, cin, pec = W * .36, W * .32, W * .45
+    hip, cin, pec = W * .42, W * .38, W * .52
     # ---- tronco
     sc = E.get('armadura', tun) if romano else tun
     pel, s1, s2, s3, nk = H('pelvis'), H('spine_01'), H('spine_02'), H('spine_03'), H('neck_01')
@@ -106,7 +106,7 @@ def construir(E, nombre, arm):
         p.hueso('foot_' + l); p.cajao((fo + ba) / 2 + Vector((0, 0, -.0)) , ejes_hueso(fo, ba, fwd), (.1, .22, (ba - fo).length + .06), bot, .9)
         p.cajao(fo + (ba - fo) * -.1 + Vector((0, 0, .08)), EJES, (.1, .1, .16), bot, 1.0)
     # ---- cabeza
-    hd, ht = H('Head'), T('Head'); hl = (ht - hd).length; cen = (hd + ht) / 2
+    hd, ht = H('Head'), T('Head'); hl = .25; cen = hd + Vector((0, 0, .06))
     p.hueso('Head'); p.esfera(cen, hl * .46, piel, (.9, .95, 1.05), .04, 1)
     for sg in (-1, 1):
         p.cajao(cen + fwd * hl * .42 + lat * sg * hl * .16 + Vector((0, 0, hl * .08)), (lat, fwd, Vector((0, 0, 1))), (hl * .12, .02, hl * .07), '1b1512')
