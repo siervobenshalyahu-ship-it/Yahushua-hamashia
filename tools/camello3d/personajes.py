@@ -205,9 +205,9 @@ def construir(E, nombre, arm):
         # borde rasgado de la capa: tiras de distinto largo
         cap0 = s3 - fwd * pec * .65
         for k in range(9):
-            lx = (k - 4) * (pec * .5)
-            largo_t = random.uniform(.55, 1.05)
-            p.cajao(cap0 + lat * lx + Vector((0, 0, -.1 - largo_t / 2)) - fwd * .03, (lat, fwd, Vector((0, 0, 1))), (pec * .5, .02, largo_t), E['capa'], .85)
+            lx = (k - 4) * (pec * .26)
+            largo_t = random.uniform(.5, .95)
+            p.cajao(cap0 + lat * lx + Vector((0, 0, -.1 - largo_t / 2)) - fwd * .03, (lat, fwd, Vector((0, 0, 1))), (pec * .34, .02, largo_t), E['capa'], .85)
         p.hueso('pelvis')
         # tabardo marrón rasgado al frente
         for k in range(7):
