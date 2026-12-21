@@ -177,13 +177,13 @@ def olivo(v):
         d = Vector(d).normalized()
         q = [ini + d * largo * t + Vector((0, 0, math.sin(t * 2.2) * largo * .08)) for t in (0, .35, .7, 1)]
         p.tubo([tuple(x) for x in q], [(grosor, grosor), (grosor * .8, grosor * .8), (grosor * .55, grosor * .55), (grosor * .2, grosor * .2)], madera, 4, .1)
-        n = int(largo / .13)
+        n = int(largo / .09)
         lado = Vector((-d.y, d.x, 0)).normalized()
         for i in range(2, n):
             t = i / n; c = ini + d * largo * t + Vector((0, 0, math.sin(t * 2.2) * largo * .08))
             for sg in (-1, 1):
                 dir_h = (lado * sg * .8 + d * .7 + Vector((0, 0, .35 + _rj(.15)))).normalized()
-                hoja(p, c, dir_h, .5 - .1 * t + _rj(.05), .075, random.choice(verdes))
+                hoja(p, c, dir_h, .62 - .12 * t + _rj(.05), .1, random.choice(verdes))
         c = ini + d * largo
         hoja(p, c, d + Vector((0, 0, .2)), .45, .07, random.choice(verdes))
         if random.random() < .8:
@@ -205,9 +205,9 @@ def olivo(v):
             ini = codo + (fin - codo) * (j / 4.0)
             punta = ini + d2 * 1.5 + Vector((0, 0, .5 + .25 * j))
             p.tubo([tuple(ini), tuple((ini + punta) / 2 + Vector((0, 0, .25))), tuple(punta)], [(.1, .1), (.075, .075), (.04, .04)], madera, 5, .14)
-            for k in range(4):
-                a3 = a2 + _rj(.9)
-                ramita(punta - (punta - ini) * random.uniform(0, .45), (math.cos(a3), math.sin(a3), .35 + random.random() * .5), 1.0 + random.random() * .6, .03)
+            for k in range(10):
+                a3 = a2 + _rj(1.2)
+                ramita(punta - (punta - ini) * random.uniform(0, .6), (math.cos(a3), math.sin(a3), .3 + random.random() * .6), 1.1 + random.random() * .7, .03)
     p.objeto('olivo', raiz); return raiz
 
 def higuera(v):
@@ -232,7 +232,7 @@ def higuera(v):
 def pozo(agua):
     """Brocal ancho de bloques de piedra caliza en tres hileras, borde de losas grandes y agua azul abajo."""
     raiz = bpy.data.objects.new('pozo', None); bpy.context.collection.objects.link(raiz)
-    p = Pieza(); PI = ['cfc7b2', 'c2baa4', 'd8d0bb', 'b0aa98', 'c9c0a8']; OX = ['d09a58', 'c98a4b']
+    p = Pieza(); PI = ['cfc7b2', 'c2baa4', 'd8d0bb', 'b0aa98', 'c9c0a8']; OX = ['dcc08e', 'd6b27a']
     for cap in range(3):
         n = 16 + cap * 2; off = (cap % 2) * .5
         for k in range(n):
@@ -241,13 +241,13 @@ def pozo(agua):
     n = 18
     for k in range(n):
         a = 2 * math.pi * (k + .5) / n
-        bloque(p, a, 2 * math.pi / n * .95, .88, 1.7, .9, 1.22, random.choice(PI + OX[:1]), .04)
+        bloque(p, a, 2 * math.pi / n * .95, 1.02, 1.7, .9, 1.22, random.choice(PI + OX[:1]), .04)
     # Revestimiento interior que baja hasta el agua
     for k in range(14):
         a = 2 * math.pi * k / 14
-        bloque(p, a, 2 * math.pi / 14 * .95, .82, .9, .2, .95, random.choice(PI), .02)
+        bloque(p, a, 2 * math.pi / 14 * .95, .93, 1.0, .2, 1.0, random.choice(PI), .02)
     if agua:
-        disco(p, (0, 0, .5), .9, ['4aa3c8', '5db6d6', '3a8fb8'], 18, .015)
+        disco(p, (0, 0, .5), .98, ['4aa3c8', '5db6d6', '3a8fb8'], 18, .015)
     else:
         for k in range(12):
             a = 2 * math.pi * k / 12
@@ -369,7 +369,7 @@ def guardar(nombre, fn, cam, tgt, suelo='c9a96a', tam=8):
     sc.render.resolution_x, sc.render.resolution_y = 560, 480
     sc.render.filepath = f'{vis}/{nombre}.png'; bpy.ops.render.render(write_still=True)
 
-guardar('olivo', lambda: olivo(None), (-4.5, -7.5, 3.2), (0, 0, 2.2), tam=6)
+guardar('olivo', lambda: olivo(None), (-6.5, -10.5, 4.0), (0, 0, 2.6), tam=8)
 guardar('higuera', lambda: higuera(None), (-4.5, -7.5, 3.2), (0, 0, 2.0), tam=6)
 guardar('pozo_agua', lambda: pozo(True), (-3.2, -4.2, 3.2), (0, 0, .3), tam=5)
 guardar('pozo_seco', lambda: pozo(False), (-3.2, -4.2, 3.2), (0, 0, .3), tam=5)
