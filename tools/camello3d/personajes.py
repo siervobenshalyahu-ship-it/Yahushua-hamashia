@@ -185,6 +185,55 @@ def construir(E, nombre, arm):
         p.hueso('hand_r'); h0 = H('hand_r')
         p.tubo([h0 + Vector((0, 0, -.8)), h0 + Vector((0, 0, 1.0))], [(.017, .017), (.017, .017)], '8a5a36', 5, .03)
         p.cajao(h0 + Vector((0, 0, 1.12)), (lat, fwd, Vector((0, 0, 1))), (.07, .018, .26), '9a9aa0', .2)
+
+    # ---- detalles del ladrón de las imágenes: bufanda enrollada, capa rasgada, tabardo, correa cruzada, botella y vendas
+    if E.get('detalle'):
+        beige = ['d8c8a0', 'cdbb90', 'e0d2ac']
+        p.hueso('neck_01')
+        for k in range(3):
+            c0 = nk + Vector((0, 0, .05 + k * .045))
+            ring = [c0 + lat * math.cos(a) * (.15 + k * .01) + fwd * math.sin(a) * (.15 + k * .01) for a in [i * math.pi / 5 for i in range(11)]]
+            p.tubo([tuple(q) for q in ring], [(.05, .05)] * len(ring), beige, 5, .3)
+        p.hueso('Head')
+        for k in range(4):
+            z = .02 + k * .045
+            ring = [cen + Vector((0, 0, z)) + lat * math.cos(a) * hl * (.56 - k * .02) + fwd * math.sin(a) * hl * (.56 - k * .02) + Vector((0, 0, math.sin(a * 2) * .02)) for a in [i * math.pi / 5 for i in range(11)]]
+            p.tubo([tuple(q) for q in ring], [(.035, .035)] * len(ring), beige, 5, .3)
+        p.hueso('spine_03')
+        # capucha de la capa detrás de la cabeza
+        p.esfera(nk - fwd * .08 + Vector((0, 0, .06)), .2, E['capa'], (1.15, .8, .8), .1, 1)
+        # borde rasgado de la capa: tiras de distinto largo
+        cap0 = s3 - fwd * pec * .65
+        for k in range(9):
+            lx = (k - 4) * (pec * .5)
+            largo_t = random.uniform(.55, 1.05)
+            p.cajao(cap0 + lat * lx + Vector((0, 0, -.1 - largo_t / 2)) - fwd * .03, (lat, fwd, Vector((0, 0, 1))), (pec * .5, .02, largo_t), E['capa'], .85)
+        p.hueso('pelvis')
+        # tabardo marrón rasgado al frente
+        for k in range(7):
+            lx = (k - 3) * hip * .3
+            largo_t = random.uniform(.32, .62)
+            p.cajao(pel + lat * lx + fwd * hip * 1.05 + Vector((0, 0, -.06 - largo_t / 2)), (lat, fwd, Vector((0, 0, 1))), (hip * .3, .02, largo_t), E['cuero_t'], .8)
+        # botella a la derecha
+        p.tubo([pel - lat * hip * 1.2 + Vector((0, 0, -.04)), pel - lat * hip * 1.2 + Vector((0, 0, .1))], [(.035, .035)] * 2, 'c8791e', 6, .03)
+        p.cajao(pel - lat * hip * 1.2 + Vector((0, 0, .14)), (lat, fwd, Vector((0, 0, 1))), (.03, .03, .05), '2a2a2c')
+        p.hueso('spine_02')
+        # correa cruzada del hombro derecho a la cadera izquierda, con hebilla
+        a0 = nk - lat * pec * .55 + fwd * .08
+        a1 = pel + lat * hip * 1.0 + fwd * .06
+        mid = (a0 + a1) / 2 + fwd * .12
+        p.tubo([tuple(a0), tuple(mid), tuple(a1)], [(.018, .03)] * 3, '5a3a22', 4, .02)
+        p.cajao(mid + fwd * .02, (lat, fwd, Vector((0, 0, 1))), (.05, .02, .05), 'b8b8bc')
+        # vendas en los antebrazos y en las botas
+        for l, sgn in (('l', 1), ('r', -1)):
+            p.hueso('lowerarm_' + l); la, ha = H('lowerarm_' + l), H('hand_' + l)
+            for k in range(4):
+                c0 = la + (ha - la) * (.35 + k * .13)
+                p.tubo([tuple(c0 - Vector((0, 0, .015))), tuple(c0 + Vector((0, 0, .015)))], [(.062, .062)] * 2, '6b4a30' if l == 'r' else 'd0c098', 6, .1)
+            p.hueso('calf_' + l); ca, fo = H('calf_' + l), H('foot_' + l)
+            for k in range(2):
+                c0 = ca + (fo - ca) * (.55 + k * .15)
+                p.tubo([tuple(c0 - Vector((0, 0, .02))), tuple(c0 + Vector((0, 0, .02)))], [(.075, .075)] * 2, 'd0c098', 6, .1)
     p.cerrar()
     return p
 
@@ -242,7 +291,7 @@ LAD = dict(tipo='ladron', cuero='6b3f22', cinto='5a3a22', bolsa=True)
 ROM = dict(tipo='romano', oro='d4a62a', cinto='6b4a2a', cuero='6b4a2a', escudo='scutum', mallas=False)
 PERSONAJES = {
     'ladron1': dict(LAD, tunica='ece6d6', pantalon='3a3a3c', botas='6b4a2f', turbante=['d8c08e', 'e6d4a8', 'c8b07e'], bufanda='a8703a', mascara='2a2a2c', capa='a8703a', capa_largo=1.0, cuerda=True, larga=True, falda='ece6d6'),
-    'ladron2': dict(LAD, tunica='efe3c8', pantalon='7a5a40', botas='6e4a30', turbante=['d9c79a', 'e6d6aa'], bufanda='c8b27c', mascara='a58c64', capa='a0522d', capa_largo=.95, cuerda=True, monedas=True, braza='c8b27c', falda='efe3c8'),
+    'ladron2': dict(LAD, detalle=True, cuero_t='9a5a2c', tunica='efe3c8', pantalon='6b4a3a', botas='6e4a30', turbante=['d9c79a', 'e6d6aa'], bufanda='c8b27c', mascara='a58c64', capa='a0522d', capa_largo=.95, cuerda=True, monedas=True, braza='c8b27c', falda='efe3c8'),
     'ladron3': dict(LAD, tunica=['d98a2a', 'e8a040', 'c97a22'], pantalon='6b4a38', botas='7a4a30', turbante=['dcc79a', 'e8d6a8'], bufanda='c8a060', mascara='8b4a2b', capa='a0522d', capa_largo=.5, monedas=True, larga=True, falda=['d98a2a', 'e8a040'], manga=['d98a2a', 'e8a040']),
     'ladron4': dict(LAD, tunica='efe0bc', pantalon='dcc89a', botas='8a5a36', capucha='efe0bc', guante='7a4a30', arco=True, cuerda=True, bolso_mano=True),
     'romano1': dict(ROM, tipo='romano', tunica='a63a28', rojo='a63a28', pantalon='a63a28', armadura='a9a9a9', grebas='a0a0a8', casco='a9a9b0', cresta='a63a28', botas='8a4a2a', escudo='scutum'),
