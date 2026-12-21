@@ -67,7 +67,7 @@ func _avisar_instalacion() -> void:
 	http.queue_free()
 
 
-const COMO_SE_JUEGA := "Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer: hay una escalera de piedra junto a la plaza y tablones entre las azoteas. Desde arriba, los soldados y los fariseos no te ven."
+const COMO_SE_JUEGA := "Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nEscalar: frente a una pared alta, un muro o un poste, salta o camina hacia él y Yosef se agarra. Palanca arriba/abajo/lados para subir, bajar o moverse; SALTAR para soltarte lanzándote hacia atrás. Se cansa si te quedas mucho agarrado.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer: hay una escalera de piedra junto a la plaza y tablones entre las azoteas. Desde arriba, los soldados y los fariseos no te ven."
 
 
 func _bucle() -> void:
