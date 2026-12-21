@@ -16,6 +16,7 @@ const ZONAS := [
 	{"id": "doce", "nombre": "Yerushalayim · El niño en el Templo", "desde": "regreso"},
 	{"id": "bautismo", "nombre": "El Jordán · El bautismo", "desde": "doce"},
 	{"id": "desierto", "nombre": "Desierto de Yehudá · Las tentaciones", "desde": "bautismo"},
+	{"id": "galilea", "nombre": "Galilea y Caná · Los discípulos", "desde": "desierto"},
 ]
 
 const MISIONES := [

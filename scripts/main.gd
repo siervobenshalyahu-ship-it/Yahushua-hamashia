@@ -80,6 +80,7 @@ const CAPITULOS := [
 	["doce", "Capítulo 6 · El niño en el Templo"],
 	["bautismo", "Capítulo 7 · El bautismo en el Jordán"],
 	["desierto", "Capítulo 8 · Las tentaciones en el desierto"],
+	["galilea", "Capítulo 9 · Los discípulos y las bodas de Caná"],
 ]
 
 ## Un salmo de David en hebreo al terminar cada capítulo: [referencia, hebreo, transliteración, español]
@@ -92,6 +93,7 @@ const SALMOS := [
 	["Salmo 26:8", "יהוה אהבתי מעון ביתך ומקום משכן כבודך", "Adonai ahavti me'on beitekha u-m'qom mishkan k'vodekha.", "Yahweh, la habitación de tu casa he amado, y el lugar de la morada de tu gloria."],
 	["Salmo 2:7", "יהוה אמר אלי בני אתה אני היום ילדתיך", "Adonai amar elai: bni atah, ani ha-yom y'lidtikha.", "Yahweh me ha dicho: Mi hijo eres tú; yo te engendré hoy. (Salmo atribuido a David en Hechos 4:25)"],
 	["Salmo 19:8", "תורת יהוה תמימה משיבת נפש עדות יהוה נאמנה מחכימת פתי", "Torat Adonai t'mimah meshivat nafesh; edut Adonai ne'emanah makhkimat peti.", "La Torá de Yahweh es perfecta, que restaura el alma; el testimonio de Yahweh es fiel, que hace sabio al sencillo."],
+	["Salmo 34:3", "גדלו ליהוה אתי ונרוממה שמו יחדו", "Gadlu l'Adonai iti, un'romemah shemo yajdav.", "Engrandeced a Yahweh conmigo, y exaltemos a una su nombre. (Salmo de David)"],
 ]
 
 
@@ -111,8 +113,10 @@ func _capitulo(i: int) -> void:
 			await _doce()
 		6:
 			await _bautismo()
-		_:
+		7:
 			await _desierto()
+		_:
+			await _galilea()
 
 
 ## Pantalla de cierre: un salmo de David en hebreo.
@@ -220,6 +224,9 @@ func _mundo() -> void:
 		elif id == "templo":
 			await _presentacion()
 			await _nuevos(Mundo.completar("templo"))
+		elif id == "galilea":
+			await _galilea()
+			await _nuevos(Mundo.completar("galilea"))
 		elif id == "desierto":
 			await _desierto()
 			await _nuevos(Mundo.completar("desierto"))
@@ -705,6 +712,19 @@ func _egipto() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Egipto.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _galilea() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Discipulos.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
