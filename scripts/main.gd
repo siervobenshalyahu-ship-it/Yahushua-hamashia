@@ -278,6 +278,8 @@ func _perro_muerde(n: int) -> void:
 	if mundo == null or jugador == null:
 		return
 	var d: Dictionary = mundo.perros_malos[n]
+	if not is_instance_valid(d["perro"]):
+		return
 	var pe: Lobo = d["perro"] as Lobo
 	d["mordidas"] = int(d["mordidas"]) + 1
 	ui.aviso("¡Un perro muerde a Yosef!")
@@ -296,6 +298,8 @@ func _golpear_perro() -> void:
 	if mundo == null or jugador == null:
 		return
 	for d in mundo.perros_malos:
+		if not is_instance_valid((d as Dictionary)["perro"]):
+			continue
 		var pe: Lobo = (d as Dictionary)["perro"] as Lobo
 		if is_instance_valid(pe) and pe.global_position.distance_to(jugador.global_position) < 3.2:
 			pe.golpe(jugador.global_position)

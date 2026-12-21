@@ -354,7 +354,23 @@ func _huerto(c: Vector3) -> void:
 	_caja(Vector3(11.0, 0.9, 0.5), c + Vector3(0, 0.45, -6.0), piedras[0])
 	_caja(Vector3(11.0, 0.9, 0.5), c + Vector3(0, 0.45, 6.0), piedras[0])
 	for k in 3:
-		_olivo(c + Vector3(rng.randf_range(-4.0, 4.0), 0.0, rng.randf_range(-4.0, 4.0)))
+		_olivo_barato(c + Vector3(rng.randf_range(-4.0, 4.0), 0.0, rng.randf_range(-4.0, 4.0)))
+
+
+func _olivo_barato(p: Vector3) -> void:
+	_cilindro(0.28, 2.4, p + Vector3(0, 1.2, 0), _mat(Color(0.3, 0.22, 0.14)))
+	for k in 3:
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = rng.randf_range(1.2, 1.7)
+		sm.height = sm.radius * 1.6
+		sm.radial_segments = 8
+		sm.rings = 4
+		mi.mesh = sm
+		mi.material_override = _mat(Color(0.34, 0.4, 0.26))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		mi.position = p + Vector3(rng.randf_range(-0.8, 0.8), 2.9 + rng.randf_range(-0.2, 0.5), rng.randf_range(-0.8, 0.8))
 
 
 func _olivo(p: Vector3) -> void:
@@ -429,7 +445,8 @@ func _colinas() -> void:
 		cmm.rings = 1
 		var mim := MeshInstance3D.new()
 		mim.mesh = cmm
-		mim.material_override = Sombreadores.piedra(rocas[k % 4])
+		mim.material_override = _mat(rocas[k % 4])
+		mim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(mim)
 		mim.position = Vector3(cos(angm) * rm, cmm.height * 0.5 - 3.0, sin(angm) * rm)
 		mim.rotation.y = rng.randf() * TAU
@@ -685,6 +702,8 @@ func _process(delta: float) -> void:
 	if jugador_ref != null and is_instance_valid(jugador_ref):
 		for pm in perros_malos:
 			var dd: Dictionary = pm
+			if not is_instance_valid(dd["perro"]):
+				continue
 			var pe: Lobo = dd["perro"] as Lobo
 			if is_instance_valid(pe) and not bool(dd["activo"]) and pe.global_position.distance_to(jugador_ref.global_position) < 26.0:
 				dd["activo"] = true
