@@ -50,6 +50,9 @@ func _camino_largo() -> void:
 		_olivo(Vector3(7.5 + lado * (6.0 + rng.randf_range(0.0, 3.5)), 0.0, z))
 		if k % 3 == 0:
 			_caja(Vector3(0.9, 0.6, 0.8), Vector3(7.5 - lado * (3.4 + rng.randf() * 1.5), 0.3, z + 2.0), piedras[k % piedras.size()], false)
+	# Pastores con sus rebaños junto al camino
+	for k4 in 3:
+		Pastoreo.poner(self, Vector3(7.5 + (14.0 if k4 % 2 == 0 else -14.0), 0.0, 75.0 + float(k4) * 32.0), k4 + 40)
 	# Cobertizo del taller, con techo, al comienzo del camino
 	var base := Vector3(7.5, 0.0, 158.0)
 	_caja(Vector3(7.0, 3.0, 0.3), base + Vector3(0, 1.5, 3.0), piedras[0])

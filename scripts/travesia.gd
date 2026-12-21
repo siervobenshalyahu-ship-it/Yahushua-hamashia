@@ -329,6 +329,12 @@ func _poner_pozos_y_frutales(ruta: Dictionary, largo: float) -> void:
 		var x2: float = 30.0 + float(k) * ((largo - 60.0) / float(maxi(n - 1, 1)))
 		var z2: float = (-1.0 if k % 2 == 0 else 1.0) * rng.randf_range(ANCHO - 7.0, ANCHO - 3.5)
 		_arbol_frutal(BASE + Vector3(x2, 0.0, z2), tipo, k, rng.randf() * TAU)
+	# Pastores con sus rebaños a la orilla del camino
+	var np: int = maxi(int(largo / 80.0), 2)
+	for k3 in np:
+		var xp: float = 50.0 + float(k3) * ((largo - 100.0) / float(maxi(np - 1, 1)))
+		var zp: float = (1.0 if k3 % 2 == 0 else -1.0) * (ANCHO - 5.5)
+		Pastoreo.poner(self, BASE + Vector3(xp, 0.0, zp), k3 + int(largo))
 
 
 func _arbol_modelo(tipo: String, pos: Vector3, giro: float) -> Node3D:
