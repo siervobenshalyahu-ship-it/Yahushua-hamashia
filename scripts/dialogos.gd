@@ -157,6 +157,7 @@ const LINEAS := {
 	"cp_narr_5": {"q": "Narrador", "idioma": "Arameo", "he": "וכנשו לותה סגיאא כנשא, וסלק לספינתא ויתב, וכלה כנשא על שפת ימא קימא הות.", "lat": "U-knashu leih sagi'a knasha, v'salaq l'sfinta v'yatev, v'khola knasha al sfat yama qaima hawat.", "es": "Se juntó a él mucha gente; entró en una barca y se sentó, y toda la multitud estaba en la orilla. Les habló muchas cosas por parábolas. (Mateo 13:1-3)"},
 	"cp_sembrador": {"q": "Yahushua", "idioma": "Arameo", "he": "הא נפק זרועא למזרע; וכד זרע, אית דנפל על אורחא, ואתו צפריא ואכלוהי.", "lat": "Ha nafaq zar'a l'mizra; v'khad zra, it d'nafal al orja, v'atu tziprya v'akhluhi.", "es": "He aquí, el sembrador salió a sembrar. Mientras sembraba, una parte cayó junto al camino, y vinieron las aves y la comieron. (Mateo 13:3-4)"},
 	"cp_sembrador_2": {"q": "Yahushua", "idioma": "Arameo", "he": "ואחרנא נפל על ארעא טבתא, ויהב פירא: מאה ושתין ותלתין. מן דאית לה אדנא לשמע, ישמע.", "lat": "V'ajrana nafal al ar'a tavta, v'yahav pera: me'a v'shitin v'tlatin. Man d'it leh udna lmishma, yishma.", "es": "Otra parte cayó en buena tierra y dio fruto: a ciento, a sesenta, a treinta por uno. El que tiene oídos para oír, oiga. (Mateo 13:8-9)"},
+}
 
 
 static func decir(host: Node, subs: Subtitulos, id: String) -> void:
