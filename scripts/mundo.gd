@@ -18,6 +18,7 @@ const ZONAS := [
 	{"id": "desierto", "nombre": "Desierto de Yehudá · Las tentaciones", "desde": "bautismo"},
 	{"id": "galilea", "nombre": "Galilea y Caná · Los discípulos", "desde": "desierto"},
 	{"id": "sermon", "nombre": "Natzrat y el Monte · El Sermón", "desde": "galilea"},
+	{"id": "capernaum", "nombre": "Kefar Najum · Sanidades y parábolas", "desde": "sermon"},
 ]
 
 const MISIONES := [

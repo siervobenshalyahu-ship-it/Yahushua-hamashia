@@ -82,6 +82,7 @@ const CAPITULOS := [
 	["desierto", "Capítulo 8 · Las tentaciones en el desierto"],
 	["galilea", "Capítulo 9 · Los discípulos y las bodas de Caná"],
 	["sermon", "Capítulo 10 · La sinagoga y el Sermón del Monte"],
+	["capernaum", "Capítulo 11 · Kefar Najum: sanidades y parábolas"],
 ]
 
 ## Un salmo de David en hebreo al terminar cada capítulo: [referencia, hebreo, transliteración, español]
@@ -96,6 +97,7 @@ const SALMOS := [
 	["Salmo 19:8", "תורת יהוה תמימה משיבת נפש עדות יהוה נאמנה מחכימת פתי", "Torat Adonai t'mimah meshivat nafesh; edut Adonai ne'emanah makhkimat peti.", "La Torá de Yahweh es perfecta, que restaura el alma; el testimonio de Yahweh es fiel, que hace sabio al sencillo."],
 	["Salmo 34:3", "גדלו ליהוה אתי ונרוממה שמו יחדו", "Gadlu l'Adonai iti, un'romemah shemo yajdav.", "Engrandeced a Yahweh conmigo, y exaltemos a una su nombre. (Salmo de David)"],
 	["Tefilá · Shemá Israel (Devarim 6:4-5)", "שמע ישראל יהוה אלהינו יהוה אחד. ואהבת את יהוה אלהיך בכל לבבך ובכל נפשך ובכל מאדך", "Shema Yisrael Adonai Eloheinu Adonai Ejad. V'ahavta et Adonai Elohekha b'khol levavkha u-v'khol nafshekha u-v'khol me'odekha.", "Escucha, Israel: Yahweh nuestro Elohim, Yahweh uno es. Y amarás a Yahweh tu Elohim con todo tu corazón, con toda tu alma y con todas tus fuerzas. (La oración que Yahushua cita como el mayor mandamiento, Marcos 12:29-30)"],
+	["Salmo 103:2-3", "ברכי נפשי את יהוה ואל תשכחי כל גמוליו. הסלח לכל עוניכי הרפא לכל תחלואיכי", "Bar'khi nafshi et Adonai, v'al tishkechi kol gmulav. HaSolej l'khol avonekhi, harofe l'khol tajalu'ayikhi.", "Bendice, alma mía, a Yahweh, y no olvides ninguno de sus beneficios. Él es quien perdona todas tus iniquidades, el que sana todas tus dolencias. (Salmo de David)"],
 ]
 
 
@@ -119,8 +121,10 @@ func _capitulo(i: int) -> void:
 			await _desierto()
 		8:
 			await _galilea()
-		_:
+		9:
 			await _sermon()
+		_:
+			await _capernaum()
 
 
 ## Pantalla de cierre: un salmo de David en hebreo.
@@ -229,6 +233,9 @@ func _mundo() -> void:
 		elif id == "templo":
 			await _presentacion()
 			await _nuevos(Mundo.completar("templo"))
+		elif id == "capernaum":
+			await _capernaum()
+			await _nuevos(Mundo.completar("capernaum"))
 		elif id == "sermon":
 			await _sermon()
 			await _nuevos(Mundo.completar("sermon"))
@@ -733,6 +740,19 @@ func _sermon() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Sermon.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _capernaum() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Capernaum.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
