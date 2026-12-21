@@ -17,7 +17,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add assets/ladron*_rig.glb assets/romano*_rig.glb tools/camello3d/vistas_personajes
+          git add -A assets/ladron2_rig.glb assets/romano*_rig.glb tools/camello3d/vistas_personajes
           git commit -m "Ladrones y soldados romanos 3D generados con Blender" || echo "sin cambios"
           git pull --rebase origin main
           git push origin HEAD:main

@@ -290,10 +290,7 @@ def guardar(nombre, E):
 LAD = dict(tipo='ladron', cuero='6b3f22', cinto='5a3a22', bolsa=True)
 ROM = dict(tipo='romano', oro='d4a62a', cinto='6b4a2a', cuero='6b4a2a', escudo='scutum', mallas=False)
 PERSONAJES = {
-    'ladron1': dict(LAD, tunica='ece6d6', pantalon='3a3a3c', botas='6b4a2f', turbante=['d8c08e', 'e6d4a8', 'c8b07e'], bufanda='a8703a', mascara='2a2a2c', capa='a8703a', capa_largo=1.0, cuerda=True, larga=True, falda='ece6d6'),
     'ladron2': dict(LAD, detalle=True, cuero_t='9a5a2c', tunica='efe3c8', pantalon='6b4a3a', botas='6e4a30', turbante=['d9c79a', 'e6d6aa'], bufanda='c8b27c', mascara='a58c64', capa='a0522d', capa_largo=.95, cuerda=True, monedas=True, braza='c8b27c', falda='efe3c8'),
-    'ladron3': dict(LAD, tunica=['d98a2a', 'e8a040', 'c97a22'], pantalon='6b4a38', botas='7a4a30', turbante=['dcc79a', 'e8d6a8'], bufanda='c8a060', mascara='8b4a2b', capa='a0522d', capa_largo=.5, monedas=True, larga=True, falda=['d98a2a', 'e8a040'], manga=['d98a2a', 'e8a040']),
-    'ladron4': dict(LAD, tunica='efe0bc', pantalon='dcc89a', botas='8a5a36', capucha='efe0bc', guante='7a4a30', arco=True, cuerda=True, bolso_mano=True),
     'romano1': dict(ROM, tipo='romano', tunica='a63a28', rojo='a63a28', pantalon='a63a28', armadura='a9a9a9', grebas='a0a0a8', casco='a9a9b0', cresta='a63a28', botas='8a4a2a', escudo='scutum'),
     'romano2': dict(ROM, tunica='e8dcb4', rojo='e8dcb4', pantalon='e8dcb4', armadura='9a948a', grebas='a09a90', casco='b0aaa0', cresta='a8532e', botas='c09060', escudo='redondo', escudo_c='8c6a46', lanza=True, capa='a8532e', capa_largo=.6, espada=False),
     'romano3': dict(ROM, tunica='c0392b', rojo='c0392b', pantalon='c0392b', armadura='b4b4b8', grebas='aaaaaa', casco='b4b4b8', botas='8a4a2a', capa='c0392b', capa_largo=.5, escudo='scutum'),

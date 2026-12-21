@@ -147,8 +147,10 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		# Cuatro modelos distintos de aldeanos y cuatro de aldeanas, ya vestidos
 		rig_nombre = "%s%d" % [rol.to_lower(), (semilla % 4) + 1]
 	# Mientras no haya imágenes propias, soldados y sacerdotes usan los modelos ya vestidos (nunca el cuerpo base desnudo)
-	if rol == "Romano" or rol == "Ladron":
-		rig_nombre = "%s%d" % [rol.to_lower(), (semilla % 4) + 1]
+	if rol == "Ladron":
+		rig_nombre = "ladron2"
+	elif rol == "Romano":
+		rig_nombre = "romano%d" % ((semilla % 4) + 1)
 	elif rol == "Soldado":
 		rig_nombre = "edomita"
 	elif rol == "Perush" or rol == "Kohen" or rol == "KohenGadol" or rol == "Levi":
