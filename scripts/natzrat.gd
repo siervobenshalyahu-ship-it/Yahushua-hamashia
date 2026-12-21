@@ -44,8 +44,8 @@ func _camino_largo() -> void:
 	var tierra := _mat(Color(0.74, 0.62, 0.42))
 	_caja(Vector3(5.0, 0.04, 112.0), Vector3(7.5, 0.02, 106.0), tierra, false)
 	var madera := _mat(Color(0.32, 0.2, 0.1))
-	for k in 12:
-		var z: float = 62.0 + float(k) * 8.0
+	for k in 4:
+		var z: float = 70.0 + float(k) * 26.0
 		var lado: float = -1.0 if k % 2 == 0 else 1.0
 		_olivo(Vector3(7.5 + lado * (6.0 + rng.randf_range(0.0, 3.5)), 0.0, z))
 		if k % 3 == 0:
