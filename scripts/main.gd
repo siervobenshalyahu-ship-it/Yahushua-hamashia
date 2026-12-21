@@ -74,7 +74,11 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.\n\nLa dificultad no depende del capítulo: puedes jugar cualquiera en el nivel que quieras.\n" + Dificultad.descripcion(),
-			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones", "Mini tareas · Mundo abierto"], false)
+			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones", "Mini tareas · Mundo abierto", "Capítulo 5 · El regreso a Natzrat"], false)
+		if op == 10:
+			await _regreso()
+			await _nuevos(Mundo.completar("regreso"))
+			continue
 		if op == 9:
 			await _aldea()
 			continue
@@ -146,6 +150,9 @@ func _mundo() -> void:
 		elif id == "templo":
 			await _presentacion()
 			await _nuevos(Mundo.completar("templo"))
+		elif id == "regreso":
+			await _regreso()
+			await _nuevos(Mundo.completar("regreso"))
 		elif id == "egipto":
 			await _egipto()
 			await _nuevos(Mundo.completar("egipto"))
@@ -583,6 +590,19 @@ func _egipto() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Egipto.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _regreso() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Regreso.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
