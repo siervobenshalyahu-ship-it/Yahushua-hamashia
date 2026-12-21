@@ -224,6 +224,7 @@ func _crear_mundo(noche: bool) -> void:
 	jugador.rol = "Yosef"
 	mundo.add_child(jugador)
 	mundo.jugador_ref = jugador
+	_dar_vara()
 	mundo.perro_mordio.connect(_perro_muerde)
 	jugador.global_position = mundo.spawn
 	jugador.yaw = 0.0
@@ -293,17 +294,48 @@ func _perro_muerde(n: int) -> void:
 			ui.aviso("El perro se asusta y huye")
 
 
-## GOLPE en el prólogo: Yosef empuja a un perro que tenga cerca.
+## Yosef lleva una vara de madera para defenderse de los perros del camino.
+var vara_yosef: Node3D
+
+
+func _dar_vara() -> void:
+	var c := Node3D.new()
+	jugador.cuerpo.add_child(c)
+	c.position = Vector3(0.42, 0.9, -0.1)
+	var vara := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.028
+	cm.bottom_radius = 0.03
+	cm.height = 1.7
+	vara.mesh = cm
+	var mt := StandardMaterial3D.new()
+	mt.albedo_color = Color(0.36, 0.23, 0.11)
+	vara.material_override = mt
+	c.add_child(vara)
+	vara_yosef = c
+
+
+## GOLPE en el prólogo: Yosef golpea con su vara a un perro que tenga cerca.
 func _golpear_perro() -> void:
 	if mundo == null or jugador == null:
 		return
+	# Gesto de golpe con la vara
+	jugador.escena = true
+	Modelos.anim(jugador.modelo, ["Sword_Attack", "Punch_Jab", "Interact", "Push"], 0.05)
+	if vara_yosef != null and is_instance_valid(vara_yosef):
+		var tw := create_tween()
+		tw.tween_property(vara_yosef, "rotation:x", -1.7, 0.12)
+		tw.tween_property(vara_yosef, "rotation:x", 0.0, 0.3)
+	get_tree().create_timer(0.45).timeout.connect(func() -> void:
+		if jugador != null and is_instance_valid(jugador):
+			jugador.escena = false)
 	for d in mundo.perros_malos:
 		if not is_instance_valid((d as Dictionary)["perro"]):
 			continue
 		var pe: Lobo = (d as Dictionary)["perro"] as Lobo
-		if is_instance_valid(pe) and pe.global_position.distance_to(jugador.global_position) < 3.2:
+		if is_instance_valid(pe) and pe.global_position.distance_to(jugador.global_position) < 3.6:
 			pe.golpe(jugador.global_position)
-			ui.aviso("Yosef aparta al perro")
+			ui.aviso("Yosef golpea al perro con su vara")
 			return
 
 

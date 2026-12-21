@@ -31,6 +31,9 @@ func construir(es_noche: bool) -> void:
 	_suelo()
 	_aldea()
 	_plaza()
+	# Solo tres olivos (los modelados en Blender) dentro de la aldea
+	for po in [Vector3(-7.5, 0.0, 7.5), Vector3(-7.5, 0.0, -7.5), Vector3(-22.0, 0.0, 7.5)]:
+		_olivo(po)
 	_mercado()
 	_gente()
 	_mas_gente()
@@ -353,8 +356,9 @@ func _huerto(c: Vector3) -> void:
 	huellas.append(Rect2(c.x - 5.5, c.z - 6.0, 11.0, 12.0))
 	_caja(Vector3(11.0, 0.9, 0.5), c + Vector3(0, 0.45, -6.0), piedras[0])
 	_caja(Vector3(11.0, 0.9, 0.5), c + Vector3(0, 0.45, 6.0), piedras[0])
-	for k in 3:
-		_olivo_barato(c + Vector3(rng.randf_range(-4.0, 4.0), 0.0, rng.randf_range(-4.0, 4.0)))
+	# Surcos de cultivo (sin olivos dentro de la aldea)
+	for k in 5:
+		_caja(Vector3(8.0, 0.35, 0.8), c + Vector3(0, 0.18, -3.6 + float(k) * 1.8), _mat(Color(0.36, 0.45, 0.22)), false)
 
 
 func _olivo_barato(p: Vector3) -> void:

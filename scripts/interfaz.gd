@@ -10,6 +10,8 @@ var caja: PanelContainer
 var titulo: Label
 var cuerpo: Label
 var botones: VBoxContainer
+var scroll: ScrollContainer
+var contenido: VBoxContainer
 var sello: TextureRect
 var firma: Label
 var objetivo: Label
@@ -63,7 +65,13 @@ func _ready() -> void:
 	margen.add_child(caja)
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 14)
-	caja.add_child(vb)
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	contenido = vb
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	caja.add_child(scroll)
+	scroll.add_child(vb)
 	titulo = Label.new()
 	titulo.add_theme_font_size_override("font_size", 36)
 	titulo.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
@@ -119,6 +127,13 @@ func preguntar(t: String, texto: String, opciones: Array, dialogo: bool = false)
 		caja.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	fondo.mouse_filter = Control.MOUSE_FILTER_IGNORE if dialogo else Control.MOUSE_FILTER_STOP
 	fondo.visible = true
+	# Si la lista es más alta que la pantalla, se desplaza con el dedo
+	scroll.scroll_vertical = 0
+	scroll.custom_minimum_size.y = 0.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var alto_max: float = get_viewport().get_visible_rect().size.y - 90.0
+	scroll.custom_minimum_size.y = minf(contenido.get_combined_minimum_size().y, alto_max)
 	var i: int = await elegido
 	fondo.visible = false
 	return i
