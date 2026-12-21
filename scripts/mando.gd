@@ -19,6 +19,12 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+func _process(_d: float) -> void:
+	# Se redibuja siempre mientras está activo, para que SALTAR / CORRER / GOLPE nunca se queden sin mostrarse
+	if activo:
+		queue_redraw()
+
+
 func _centro_salto() -> Vector2:
 	var s: Vector2 = get_viewport_rect().size
 	return Vector2(s.x - 150.0, s.y - 170.0)

@@ -186,6 +186,8 @@ func _prologo() -> void:
 		ui.set_objetivo("Azol l'bet Miriam · Ve a la casa de Miriam · %d m" % int(d))
 		if baliza != null:
 			baliza.visible = true
+		mando.activo = jugador.control
+		mando.ataque_visible = true
 		if jugador.ataque_pedido:
 			jugador.ataque_pedido = false
 			_golpear_perro()
