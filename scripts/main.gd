@@ -70,61 +70,100 @@ func _avisar_instalacion() -> void:
 const COMO_SE_JUEGA := "Palanca izquierda: caminar y correr.\nArrastrar a la derecha: mover la cámara.\nSALTAR: salta; junto a un muro o una azotea, trepa.\nEscalar: frente a una pared alta, un muro o un poste, salta o camina hacia él y Yosef se agarra. Palanca arriba/abajo/lados para subir, bajar o moverse; SALTAR para soltarte lanzándote hacia atrás. Se cansa si te quedas mucho agarrado.\nCORRER: mantenlo apretado para ir más rápido.\n\nLos techos de Natzrat se pueden recorrer: hay una escalera de piedra junto a la plaza y tablones entre las azoteas. Desde arriba, los soldados y los fariseos no te ven."
 
 
+## Los capítulos, en el orden de la historia (id del mapa, título del menú).
+const CAPITULOS := [
+	["natzrat", "Prólogo · Natzrat"],
+	["beit_lejem", "Capítulo 2 · Beit Lejem"],
+	["templo", "Capítulo 3 · El Templo"],
+	["egipto", "Capítulo 4 · Mitsráyim"],
+	["regreso", "Capítulo 5 · El regreso a Natzrat"],
+	["doce", "Capítulo 6 · El niño en el Templo"],
+	["bautismo", "Capítulo 7 · El bautismo en el Jordán"],
+	["desierto", "Capítulo 8 · Las tentaciones en el desierto"],
+]
+
+## Un salmo de David en hebreo al terminar cada capítulo: [referencia, hebreo, transliteración, español]
+const SALMOS := [
+	["Salmo 23:1", "מזמור לדוד יהוה רעי לא אחסר", "Mizmor l'David: Adonai ro'i lo ejsar", "Salmo de David. Yahweh es mi pastor; nada me faltará."],
+	["Salmo 23:2-3", "בנאות דשא ירביצני על מי מנחות ינהלני נפשי ישובב", "Bin'ot deshe yarbitzeni, al mei menujot yenahaleni; nafshi yeshovev.", "En lugares de delicados pastos me hará descansar; junto a aguas de reposo me pastoreará. Confortará mi alma."],
+	["Salmo 27:4", "אחת שאלתי מאת יהוה אותה אבקש שבתי בבית יהוה כל ימי חיי", "Ajat sha'alti me'et Adonai, otah avaqesh: shivti b'veit Adonai kol y'mei jayai.", "Una cosa he demandado a Yahweh, ésta buscaré: que esté yo en la casa de Yahweh todos los días de mi vida."],
+	["Salmo 27:1", "לדוד יהוה אורי וישעי ממי אירא", "L'David: Adonai ori v'yishi, mi-mi ira?", "De David. Yahweh es mi luz y mi salvación; ¿de quién temeré?"],
+	["Salmo 23:4", "גם כי אלך בגיא צלמות לא אירא רע כי אתה עמדי", "Gam ki elej b'gei tzalmavet lo ira ra, ki atah imadi.", "Aunque ande en valle de sombra de muerte, no temeré mal alguno, porque tú estarás conmigo."],
+	["Salmo 26:8", "יהוה אהבתי מעון ביתך ומקום משכן כבודך", "Adonai ahavti me'on beitekha u-m'qom mishkan k'vodekha.", "Yahweh, la habitación de tu casa he amado, y el lugar de la morada de tu gloria."],
+	["Salmo 2:7", "יהוה אמר אלי בני אתה אני היום ילדתיך", "Adonai amar elai: bni atah, ani ha-yom y'lidtikha.", "Yahweh me ha dicho: Mi hijo eres tú; yo te engendré hoy. (Salmo atribuido a David en Hechos 4:25)"],
+	["Salmo 19:8", "תורת יהוה תמימה משיבת נפש עדות יהוה נאמנה מחכימת פתי", "Torat Adonai t'mimah meshivat nafesh; edut Adonai ne'emanah makhkimat peti.", "La Torá de Yahweh es perfecta, que restaura el alma; el testimonio de Yahweh es fiel, que hace sabio al sencillo."],
+]
+
+
+func _capitulo(i: int) -> void:
+	match i:
+		0:
+			await _prologo()
+		1:
+			await _beit_lejem()
+		2:
+			await _presentacion()
+		3:
+			await _egipto()
+		4:
+			await _regreso()
+		5:
+			await _doce()
+		6:
+			await _bautismo()
+		_:
+			await _desierto()
+
+
+## Pantalla de cierre: un salmo de David en hebreo.
+func _salmo(i: int) -> void:
+	var sm: Array = SALMOS[mini(i, SALMOS.size() - 1)]
+	await ui.fundir(0.0, 0.3)
+	await ui.preguntar(str(sm[0]) + " · de David",
+		"%s\n\n%s\n\n%s" % [str(sm[1]), str(sm[2]), str(sm[3])], ["Continuar"], false)
+
+
+## La historia sigue sola de un capítulo al siguiente, con un salmo entre cada uno, hasta que vuelvas al menú.
+func _historia(inicio: int) -> void:
+	var i: int = inicio
+	while i < CAPITULOS.size():
+		await _capitulo(i)
+		await _nuevos(Mundo.completar(str((CAPITULOS[i] as Array)[0])))
+		await _salmo(i)
+		i += 1
+		if i < CAPITULOS.size():
+			var op: int = await ui.preguntar("Siguiente capítulo", "La historia continúa.", ["Continuar: " + str((CAPITULOS[i] as Array)[1]), "Volver al menú principal"], false)
+			if op == 1:
+				return
+	await ui.preguntar("Fin de esta parte de la historia", "Has recorrido todos los capítulos disponibles. La historia de Yahushua continuará.", ["Volver al menú principal"], false)
+
+
 func _bucle() -> void:
 	while true:
+		var etiquetas: Array = []
+		for c in CAPITULOS:
+			etiquetas.append(str((c as Array)[1]))
+		var n: int = etiquetas.size()
+		etiquetas.append_array(["Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones", "Mini tareas · Mundo abierto"])
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
-			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.\n\nLa dificultad no depende del capítulo: puedes jugar cualquiera en el nivel que quieras.\n" + Dificultad.descripcion(),
-			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones", "Mini tareas · Mundo abierto", "Capítulo 5 · El regreso a Natzrat", "Capítulo 6 · El niño en el Templo", "Capítulo 7 · El bautismo en el Jordán", "Capítulo 8 · Las tentaciones en el desierto"], false)
-		if op == 13:
-			await _desierto()
-			await _nuevos(Mundo.completar("desierto"))
+			"Un juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.\n\nElige un capítulo: la historia sigue sola con los siguientes, y al terminar cada uno verás un salmo de David en hebreo.\n" + Dificultad.descripcion(),
+			etiquetas, false)
+		if op < n:
+			await _historia(op)
 			continue
-		if op == 12:
-			await _bautismo()
-			await _nuevos(Mundo.completar("bautismo"))
-			continue
-		if op == 11:
-			await _doce()
-			await _nuevos(Mundo.completar("doce"))
-			continue
-		if op == 10:
-			await _regreso()
-			await _nuevos(Mundo.completar("regreso"))
-			continue
-		if op == 9:
-			await _aldea()
-			continue
-		if op == 8:
-			await _mundo()
-			continue
-		if op == 7:
-			await _templo()
-			continue
-		if op == 6:
-			await ui.creditos()
-			continue
-		if op == 5:
-			await ui.preguntar("Cómo se juega",
-				COMO_SE_JUEGA,
-				["Volver"], false)
-			continue
-		if op == 4:
-			Dificultad.cambiar()
-			continue
-		if op == 3:
-			await _egipto()
-			await _nuevos(Mundo.completar("egipto"))
-			continue
-		if op == 2:
-			await _presentacion()
-			await _nuevos(Mundo.completar("templo"))
-			continue
-		if op == 1:
-			await _beit_lejem()
-			await _nuevos(Mundo.completar("beit_lejem"))
-			continue
-		await _prologo()
-		await _nuevos(Mundo.completar("natzrat"))
+		match op - n:
+			0:
+				Dificultad.cambiar()
+			1:
+				await ui.preguntar("Cómo se juega", COMO_SE_JUEGA, ["Volver"], false)
+			2:
+				await ui.creditos()
+			3:
+				await _templo()
+			4:
+				await _mundo()
+			_:
+				await _aldea()
 
 
 ## Aviso cuando la historia abre lugares nuevos en el mapa.
