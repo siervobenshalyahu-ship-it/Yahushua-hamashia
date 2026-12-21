@@ -71,6 +71,7 @@ def construir(E, nombre, arm):
     lat = Vector((fwd.y, -fwd.x, 0)) * -1   # hacia la izquierda del personaje
     if (H('upperarm_l') - H('upperarm_r')).dot(lat) < 0: lat = -lat
     W = (H('upperarm_l') - H('upperarm_r')).length
+    print('DBG',nombre,'W',round(W,3),{k:tuple(round(x,2) for x in H(k)) for k in ('pelvis','spine_01','spine_02','spine_03','neck_01','Head','upperarm_l','thigh_l','foot_l')},'headtail',tuple(round(x,2) for x in T('Head')))
     piel = E.get('piel', ['c68a5e', 'b97a50'])
     tun, pan, bot = E['tunica'], E['pantalon'], E['botas']
     larga = E.get('larga', False); romano = E['tipo'] == 'romano'
