@@ -74,7 +74,11 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.\n\nLa dificultad no depende del capítulo: puedes jugar cualquiera en el nivel que quieras.\n" + Dificultad.descripcion(),
-			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones", "Mini tareas · Mundo abierto", "Capítulo 5 · El regreso a Natzrat", "Capítulo 6 · El niño en el Templo"], false)
+			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones", "Mini tareas · Mundo abierto", "Capítulo 5 · El regreso a Natzrat", "Capítulo 6 · El niño en el Templo", "Capítulo 7 · El bautismo en el Jordán"], false)
+		if op == 12:
+			await _bautismo()
+			await _nuevos(Mundo.completar("bautismo"))
+			continue
 		if op == 11:
 			await _doce()
 			await _nuevos(Mundo.completar("doce"))
@@ -154,6 +158,9 @@ func _mundo() -> void:
 		elif id == "templo":
 			await _presentacion()
 			await _nuevos(Mundo.completar("templo"))
+		elif id == "bautismo":
+			await _bautismo()
+			await _nuevos(Mundo.completar("bautismo"))
 		elif id == "doce":
 			await _doce()
 			await _nuevos(Mundo.completar("doce"))
@@ -633,6 +640,19 @@ func _egipto() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Egipto.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _bautismo() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Bautismo.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
