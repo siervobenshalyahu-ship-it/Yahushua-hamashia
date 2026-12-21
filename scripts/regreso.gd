@@ -44,7 +44,7 @@ func reproducir() -> void:
 	armar()
 	bebe.visible = false
 	await ui.fundir(1.0, 0.01)
-	await Dialogos.cuento(host, ui, "r_narr_1", "Mitsráyim · Muere Herodes")
+	await Dialogos.cuento(host, ui, "rg_narr_1", "Mitsráyim · Muere Herodes")
 	# 1. El sueño en Mitsráyim: el mensajero dice que vuelvan
 	yos = _p("Yosef", CASA + Vector3(2.0, 0, 0.6), 1, ["Idle", "Idle_Loop"], CASA + Vector3(0, 0, 0.6))
 	mir = _p("Miriam", CASA + Vector3(-1.4, 0, 0.2), 5, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], CASA + Vector3(2.0, 0, 0.6))
@@ -59,12 +59,12 @@ func reproducir() -> void:
 	_camara_a(CASA + Vector3(1.0, 1.6, 4.8), CASA + Vector3(0.8, 1.2, 0.6), 0.1)
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Capítulo 5 · El regreso")
-	await Dialogos.decir(host, subs, "r_malaj_1")
+	await Dialogos.decir(host, subs, "rg_malaj_1")
 	if mensajero != null:
 		mensajero.queue_free()
 		mensajero = null
 	entorno.ambient_light_energy = 0.7
-	await Dialogos.cuento(host, ui, "r_narr_2", "Camino a Eretz Yisrael", "Salir de Mitsráyim")
+	await Dialogos.cuento(host, ui, "rg_narr_2", "Camino a Eretz Yisrael", "Salir de Mitsráyim")
 	# 2. El camino de regreso (con patrullas romanas, ladrones y perros)
 	var camino: String = await _viaje("El regreso a Eretz Yisrael", RUTAS_REGRESO, "Yosef")
 	camara.current = true
@@ -79,8 +79,8 @@ func reproducir() -> void:
 	_camara_a(CASA + Vector3(0.6, 1.7, 6.2), CASA + Vector3(0.4, 1.3, 1.4), 0.1)
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Frontera de Yehudá · " + camino)
-	await Dialogos.cuento(host, ui, "r_narr_3", "Yehudá · Arquelao", "Continuar")
-	await Dialogos.decir(host, subs, "r_yosef_1")
+	await Dialogos.cuento(host, ui, "rg_narr_3", "Yehudá · Arquelao", "Continuar")
+	await Dialogos.decir(host, subs, "rg_yosef_1")
 	entorno.ambient_light_energy = 0.3
 	mensajero = Modelos.persona("Gavriel", 3)
 	if mensajero != null:
@@ -89,14 +89,14 @@ func reproducir() -> void:
 		mensajero.look_at(CASA + Vector3(1.0, 0.8, 1.4), Vector3.UP)
 		Modelos.anim(mensajero, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.0)
 		Modelos.alas_cara(mensajero, true, 0.0)
-	await Dialogos.decir(host, subs, "r_malaj_2")
+	await Dialogos.decir(host, subs, "rg_malaj_2")
 	if mensajero != null:
 		mensajero.queue_free()
 		mensajero = null
 	entorno.ambient_light_energy = 0.7
 	ui.aviso("Van hacia el norte, a Galilea · Poder de fe +25%")
 	_sumar_fe(25.0)
-	await Dialogos.cuento(host, ui, "r_narr_4", "Galilea · Séforis", "Llegar a Natzrat")
+	await Dialogos.cuento(host, ui, "rg_narr_4", "Galilea · Séforis", "Llegar a Natzrat")
 	await ui.fundir(1.0, 0.8)
 	# 4. Natzrat: la vida en el taller con el niño (Lucas 2:39-40)
 	yos.position = CASA + Vector3(0.6, 0, -1.2)
@@ -109,7 +109,7 @@ func reproducir() -> void:
 	_camara_a(CASA + Vector3(0.8, 1.7, 5.4), CASA + Vector3(0.0, 1.0, 0.4), 0.1)
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Natzrat · El niño crece")
-	await Dialogos.cuento(host, ui, "r_narr_5", "Natzrat · Cinco años", "Continuar")
+	await Dialogos.cuento(host, ui, "rg_narr_5", "Natzrat · Cinco años", "Continuar")
 	# Gorriones de barro (Tomás 2): el niño los forma y echan a volar
 	for k in 5:
 		var g := MeshInstance3D.new()
@@ -123,8 +123,8 @@ func reproducir() -> void:
 		gorriones.append(g)
 	Modelos.anim(nino, ["Interact", "Push", "Idle"], 0.2)
 	await _esperar(1.6)
-	await Dialogos.decir(host, subs, "r_yosef_2")
-	await Dialogos.decir(host, subs, "r_nino_1")
+	await Dialogos.decir(host, subs, "rg_yosef_2")
+	await Dialogos.decir(host, subs, "rg_nino_1")
 	Modelos.anim(nino, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], 0.2)
 	for g2 in gorriones:
 		var pj: Node3D = Paloma3D.poner(self, (g2 as Node3D).position + Vector3(0, 0.08, 0), 1, false, 0.5)
@@ -144,13 +144,13 @@ func reproducir() -> void:
 	Modelos.anim(yos, ["Idle", "Idle_Loop"], 0.2)
 	Modelos.anim(nino, ["Idle", "Idle_Loop"], 0.2)
 	_camara_a(CASA + Vector3(3.6, 1.7, 3.6), CASA + Vector3(2.2, 0.4, 0.6), 1.2)
-	await Dialogos.decir(host, subs, "r_yosef_3")
-	await Dialogos.decir(host, subs, "r_nino_2")
+	await Dialogos.decir(host, subs, "rg_yosef_3")
+	await Dialogos.decir(host, subs, "rg_nino_2")
 	if tabla_corta != null:
 		var tt := create_tween()
 		tt.tween_property(tabla_corta, "scale:z", 1.45, 1.6).set_trans(Tween.TRANS_SINE)
 		await tt.finished
 	ui.aviso("La tabla queda del largo justo · Poder de fe +15%")
 	_sumar_fe(15.0)
-	await Dialogos.cuento(host, ui, "r_narr_6", "Natzrat", "Continuar")
+	await Dialogos.cuento(host, ui, "rg_narr_6", "Natzrat", "Continuar")
 	await ui.fundir(1.0, 1.0)
