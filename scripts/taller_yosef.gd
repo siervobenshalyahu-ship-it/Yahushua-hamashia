@@ -16,10 +16,42 @@ func construir() -> void:
 	_caja(Vector3(8.0, 3.2, 0.3), Vector3(0, 1.6, -3.0), piedra)
 	_caja(Vector3(0.3, 3.2, 6.0), Vector3(-4.0, 1.6, 0), piedra)
 	_caja(Vector3(0.3, 3.2, 6.0), Vector3(4.0, 1.6, 0), piedra)
-	# Techo de vigas en la parte de atrás
-	for k in 5:
-		var v: MeshInstance3D = _cilindro(0.1, 8.0, Vector3(0, 3.1, -2.6 + float(k) * 0.7), madera)
+	# Techo: vigas de lado a lado y tablas encima, con un dintel al frente
+	for k in 9:
+		var v: MeshInstance3D = _cilindro(0.1, 8.4, Vector3(0, 3.1, -2.7 + float(k) * 0.75), madera)
 		v.rotation_degrees.z = 90.0
+	_caja(Vector3(8.6, 0.16, 7.6), Vector3(0, 3.28, 0.1), madera_clara)
+	_caja(Vector3(8.8, 0.12, 8.0), Vector3(0, 3.42, 0.1), _mat(Color(0.62, 0.5, 0.34)))
+	_caja(Vector3(8.4, 0.3, 0.25), Vector3(0, 2.95, 3.0), madera)
+	for px in [-3.9, 3.9]:
+		_cilindro(0.14, 3.2, Vector3(px, 1.6, 3.0), madera)
+	# Más herramientas: sierra, azuela, cepillos, cinceles y martillo sobre el banco
+	_caja(Vector3(0.9, 0.16, 0.02), Vector3(-1.9, 1.5, -2.82), _mat(Color(0.6, 0.6, 0.64)))
+	_caja(Vector3(0.12, 0.2, 0.05), Vector3(-1.4, 1.5, -2.82), madera)
+	_caja(Vector3(0.06, 0.6, 0.04), Vector3(0.1, 1.7, -2.82), madera)
+	_caja(Vector3(0.3, 0.1, 0.04), Vector3(0.2, 1.98, -2.82), _mat(Color(0.45, 0.45, 0.48)))
+	for k5 in 4:
+		_caja(Vector3(0.04, 0.28, 0.04), Vector3(1.0 + float(k5) * 0.12, 1.6, -2.82), _mat(Color(0.5, 0.5, 0.55)))
+		_caja(Vector3(0.06, 0.08, 0.05), Vector3(1.0 + float(k5) * 0.12, 1.42, -2.82), madera)
+	_caja(Vector3(0.35, 0.1, 0.12), Vector3(0.9, 1.0, -1.1), madera_clara)
+	_caja(Vector3(0.3, 0.05, 0.1), Vector3(1.0, 1.06, -1.1), _mat(Color(0.5, 0.5, 0.55)))
+	_caja(Vector3(0.28, 0.06, 0.07), Vector3(-0.9, 1.01, -1.1), _mat(Color(0.45, 0.45, 0.48)))
+	_caja(Vector3(0.04, 0.2, 0.04), Vector3(-0.9, 0.95, -1.1), madera)
+	# Caballete con un tablón, barril de agua, troncos y leña
+	for cx in [-3.3, -2.3]:
+		for sgn in [-1.0, 1.0]:
+			var pata: MeshInstance3D = _caja(Vector3(0.08, 0.8, 0.08), Vector3(cx, 0.4, 0.6 + sgn * 0.2), madera)
+			pata.rotation_degrees.x = sgn * 12.0
+	_caja(Vector3(1.6, 0.08, 0.3), Vector3(-2.8, 0.82, 0.6), madera_clara)
+	_cilindro(0.3, 0.8, Vector3(3.2, 0.4, 1.6), _mat(Color(0.35, 0.22, 0.12)))
+	_cilindro(0.31, 0.06, Vector3(3.2, 0.55, 1.6), _mat(Color(0.3, 0.3, 0.32)))
+	for k6 in 3:
+		var tr: MeshInstance3D = _cilindro(0.16, 1.6, Vector3(3.2, 0.16 + float(k6 % 2) * 0.3, -0.4 + float(k6) * 0.34), madera)
+		tr.rotation_degrees.x = 90.0
+	for k7 in 5:
+		_caja(Vector3(0.5, 0.1, 0.1), Vector3(-3.3, 0.06 + float(k7) * 0.1, -0.9), madera_clara)
+	# Candil de aceite sobre el banco
+	_cilindro(0.06, 0.08, Vector3(0.95, 1.08, -0.7), _mat(Color(0.55, 0.35, 0.2)))
 	# Banco de trabajo con una tabla, y caballetes
 	_caja(Vector3(2.4, 0.12, 0.9), Vector3(0.0, 0.92, -1.05), madera)
 	for sx in [-1.0, 1.0]:

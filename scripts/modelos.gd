@@ -132,6 +132,11 @@ static func _animar(esc: Node3D, skel: Skeleton3D) -> AnimationPlayer:
 static func persona(rol: String, semilla: int = 0) -> Node3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semilla + 17
+	# Los soldados romanos y los ladrones tienen sus propios modelos (4 de cada uno)
+	if rol == "Soldado":
+		rol = "Romano"
+	if rol == "Romano" and not ResourceLoader.exists("res://assets/romano1_rig.glb"):
+		rol = "Soldado"
 	var mujer: bool = rol == "Miriam" or rol == "Aldeana"
 	var esc: Node3D = cargar(PERSONAJES + ("Superhero_Female_FullBody.gltf" if mujer else "Superhero_Male_FullBody.gltf"))
 	var nuevo: bool = esc != null
@@ -142,7 +147,9 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 		# Cuatro modelos distintos de aldeanos y cuatro de aldeanas, ya vestidos
 		rig_nombre = "%s%d" % [rol.to_lower(), (semilla % 4) + 1]
 	# Mientras no haya imágenes propias, soldados y sacerdotes usan los modelos ya vestidos (nunca el cuerpo base desnudo)
-	if rol == "Soldado":
+	if rol == "Romano" or rol == "Ladron":
+		rig_nombre = "%s%d" % [rol.to_lower(), (semilla % 4) + 1]
+	elif rol == "Soldado":
 		rig_nombre = "edomita"
 	elif rol == "Perush" or rol == "Kohen" or rol == "KohenGadol" or rol == "Levi":
 		rig_nombre = "aldeano%d" % ((semilla % 4) + 1)
@@ -290,7 +297,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 			piezas = ["Hair_SimpleParted.gltf"]
 			if (semilla / 4) % 2 == 0:
 				piezas.append("Hair_Beard.gltf")
-		for pieza in piezas:
+		for pieza in ([] if (rol == "Romano" or rol == "Ladron") else piezas):
 			var ph: Node3D = cargar(PERSONAJES + pieza)
 			if ph != null:
 				for mh in ph.find_children("*", "MeshInstance3D", true, false):

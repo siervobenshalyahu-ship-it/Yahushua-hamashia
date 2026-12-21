@@ -11,7 +11,10 @@ var rng := RandomNumberGenerator.new()
 var piedras: Array = []
 var puerta_miriam := Vector3.ZERO
 var dim_casas := {}             # Vector2i(i,j) -> Vector3(ancho, alto, fondo)
-var spawn := Vector3(0.0, 0.3, 6.0)
+var spawn := Vector3(7.5, 0.3, 150.0)   # el taller queda lejos: unos 180 m de camino hasta Bet Miriam
+var jugador_ref: Node3D
+var perros_malos: Array = []   # {perro, activo}
+signal perro_mordio(n: int)
 var noche := false
 var luces: Array = []
 var huellas: Array = []
@@ -33,6 +36,47 @@ func construir(es_noche: bool) -> void:
 	_mas_gente()
 	_colinas()
 	_perros_y_palomas()
+	_camino_largo()
+
+
+## Camino largo desde el taller de Yosef hasta la aldea: olivos, piedras, un cobertizo y perros que atacan.
+func _camino_largo() -> void:
+	var tierra := _mat(Color(0.74, 0.62, 0.42))
+	_caja(Vector3(5.0, 0.04, 112.0), Vector3(7.5, 0.02, 106.0), tierra, false)
+	var madera := _mat(Color(0.32, 0.2, 0.1))
+	for k in 18:
+		var z: float = 62.0 + float(k) * 6.0
+		var lado: float = -1.0 if k % 2 == 0 else 1.0
+		_olivo(Vector3(7.5 + lado * (6.0 + rng.randf_range(0.0, 3.5)), 0.0, z))
+		if k % 3 == 0:
+			_caja(Vector3(0.9, 0.6, 0.8), Vector3(7.5 - lado * (3.4 + rng.randf() * 1.5), 0.3, z + 2.0), piedras[k % piedras.size()], false)
+	# Cobertizo del taller, con techo, al comienzo del camino
+	var base := Vector3(7.5, 0.0, 158.0)
+	_caja(Vector3(7.0, 3.0, 0.3), base + Vector3(0, 1.5, 3.0), piedras[0])
+	_caja(Vector3(0.3, 3.0, 6.0), base + Vector3(-3.5, 1.5, 0), piedras[1])
+	_caja(Vector3(0.3, 3.0, 6.0), base + Vector3(3.5, 1.5, 0), piedras[1])
+	_caja(Vector3(7.8, 0.25, 6.8), base + Vector3(0, 3.1, 0), madera, false)
+	_caja(Vector3(2.0, 0.9, 0.8), base + Vector3(0, 0.45, 1.5), madera, false)
+	for k2 in 3:
+		var d: Vector3 = Vector3(7.5 + (float(k2) - 1.0) * 2.5, 0.0, 120.0 - float(k2) * 38.0 - 4.0)
+		var perro: Node3D = Perro3D.crear(k2 % 4 + 1)
+		if perro == null:
+			perro = Animales.perro()
+		var l := Lobo.new()
+		add_child(l)
+		l.iniciar(perro, 1.0)
+		l.hp = 3
+		l.vel = 5.2
+		l.ovejas = []
+		l.fuego = d
+		l.salida = d + Vector3(0, 0, -60.0)
+		l.espera = 1.0e9
+		l.position = d
+		l.visible = true
+		var idx: int = k2
+		l.mordio_jugador.connect(func() -> void:
+			perro_mordio.emit(idx))
+		perros_malos.append({"perro": l, "activo": false, "mordidas": 0})
 
 
 ## Perros callejeros por toda la aldea y palomas picoteando en la plaza.
@@ -594,6 +638,15 @@ func _caminante(rol: String, semilla: int, radio: float, ang0: float, sentido: f
 
 
 func _process(delta: float) -> void:
+	# Los perros del camino se lanzan contra Yosef cuando se acerca
+	if jugador_ref != null and is_instance_valid(jugador_ref):
+		for pm in perros_malos:
+			var dd: Dictionary = pm
+			var pe: Lobo = dd["perro"] as Lobo
+			if is_instance_valid(pe) and not bool(dd["activo"]) and pe.global_position.distance_to(jugador_ref.global_position) < 26.0:
+				dd["activo"] = true
+				pe.jugador = jugador_ref
+				pe.espera = 0.0
 	for c in caminantes:
 		var d: Dictionary = c
 		var n: Node3D = d["nodo"]

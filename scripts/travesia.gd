@@ -566,7 +566,7 @@ func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 			vida_e = 2
 			rapidez = 5.6
 		"ladrones":
-			modelo = Modelos.persona("Edomita", 70 + k)
+			modelo = Modelos.persona("Ladron", 70 + k)
 			vida_e = 3
 			rapidez = 4.8
 		"soldados":
@@ -592,6 +592,12 @@ func _enemigo(tipo: String, pos: Vector3, k: int) -> void:
 	l.espera = 0.3 + float(k) * 0.5
 	l.position = pos
 	l.mordio_jugador.connect(_al_morder)
+	if tipo == "ladrones":
+		l.mordio_jugador.connect(func() -> void:
+			if t_protegido > 0.0:
+				return
+			_sumar_fe(-6.0)
+			ui.aviso("¡El ladrón les roba las provisiones a Yosef y Miriam!"))
 	lobos.append(l)
 
 

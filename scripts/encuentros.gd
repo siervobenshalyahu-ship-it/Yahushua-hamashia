@@ -80,6 +80,15 @@ static func apartar(r: Dictionary) -> void:
 	var k := 0
 	for n in r["nodos"]:
 		if is_instance_valid(n):
-			var tw: Tween = (n as Node3D).create_tween()
-			tw.tween_property(n, "position", (n as Node3D).position + lat * (2.3 if k == 0 else -2.3), 1.0)
+			var nd: Node3D = n as Node3D
+			var d: Vector3 = lat * (2.3 if k == 0 else -2.3)
+			# Giran hacia donde van y caminan con los pies; al llegar vuelven a mirar al frente
+			nd.look_at(Vector3(nd.position.x + d.x, nd.position.y, nd.position.z + d.z), Vector3.UP)
+			Modelos.anim(nd, ["Walk", "Walk_Loop"], 0.15)
+			var tw: Tween = nd.create_tween()
+			tw.tween_property(nd, "position", nd.position + d, 2.2)
+			tw.tween_callback(func() -> void:
+				if is_instance_valid(nd):
+					nd.look_at(Vector3(nd.position.x + m.x, nd.position.y, nd.position.z + m.z), Vector3.UP)
+					Modelos.anim(nd, ["Idle", "Idle_Loop"], 0.2))
 		k += 1

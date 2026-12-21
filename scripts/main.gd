@@ -74,7 +74,10 @@ func _bucle() -> void:
 	while true:
 		var op: int = await ui.preguntar("Yahushua HaMashiaj",
 			"Prólogo · Natzrat, HaGalil\n\nUn juego de aventura y parkour sobre la vida de Yahushua, contado desde el mundo judío del primer siglo.\n\nLa dificultad no depende del capítulo: puedes jugar cualquiera en el nivel que quieras.\n" + Dificultad.descripcion(),
-			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones"], false)
+			["Prólogo · Natzrat", "Capítulo 2 · Beit Lejem", "Capítulo 3 · El Templo", "Capítulo 4 · Mitsráyim", "Dificultad: " + Dificultad.nombre() + " (tocar para cambiar)", "Cómo se juega", "Créditos", "Yerushalayim · Recorrer el Segundo Templo", "Mundo de Yahushua · Mapa y misiones", "Mini tareas · Mundo abierto"], false)
+		if op == 9:
+			await _aldea()
+			continue
 		if op == 8:
 			await _mundo()
 			continue
@@ -206,6 +209,8 @@ func _crear_mundo(noche: bool) -> void:
 	jugador = Jugador.new()
 	jugador.rol = "Yosef"
 	mundo.add_child(jugador)
+	mundo.jugador_ref = jugador
+	mundo.perro_mordio.connect(_perro_muerde)
 	jugador.global_position = mundo.spawn
 	jugador.yaw = 0.0
 	mando.jugador = jugador
@@ -252,6 +257,24 @@ func _crear_mundo(noche: bool) -> void:
 	mapa.marcas.append_array(mundo.marcas_gente)
 	retenes = Encuentros.crear(mundo)
 	intro_retenes = false
+
+
+## Un perro del camino muerde a Yosef: lo empuja hacia atrás; después de dos mordidas se asusta y huye.
+func _perro_muerde(n: int) -> void:
+	if mundo == null or jugador == null:
+		return
+	var d: Dictionary = mundo.perros_malos[n]
+	var pe: Lobo = d["perro"] as Lobo
+	d["mordidas"] = int(d["mordidas"]) + 1
+	ui.aviso("¡Un perro muerde a Yosef!")
+	if is_instance_valid(pe):
+		var dir: Vector3 = jugador.global_position - pe.global_position
+		dir.y = 0.0
+		if dir.length() > 0.01:
+			jugador.global_position += dir.normalized() * 1.5
+		if int(d["mordidas"]) >= 2:
+			pe.estado = "huye"
+			ui.aviso("El perro se asusta y huye")
 
 
 func _limpiar_mundo() -> void:
