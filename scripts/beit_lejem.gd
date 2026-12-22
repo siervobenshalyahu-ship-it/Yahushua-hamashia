@@ -38,6 +38,7 @@ var oveja_c: Node3D
 var bebe_cuerpo: MeshInstance3D
 var bebe_cabeza: MeshInstance3D
 var bebe_envuelto: Node3D
+var sostiene: Skeleton3D
 ## Giro del modelo del niño envuelto (assets/bebe.glb) para que la cabeza quede hacia -Z
 const GIRO_BEBE := Vector3.ZERO
 var ayudantes: Array = []
@@ -213,7 +214,9 @@ func armar() -> void:
 	bebe_envuelto = Modelos.cargar("res://assets/bebe.glb")
 	if bebe_envuelto != null:
 		bebe_envuelto.rotation_degrees = GIRO_BEBE
-		bebe_envuelto.visible = false
+		bebe_envuelto.visible = true
+		bebe_cuerpo.visible = false
+		bebe_cabeza.visible = false
 		bebe.add_child(bebe_envuelto)
 	bebe.visible = false
 	# Luz del niño (suave)
@@ -1030,6 +1033,11 @@ func _brazos(skel: Skeleton3D, f: float) -> void:
 
 
 ## Dónde descansa el niño: sobre las dos manos y los antebrazos.
+func _sostener_nino() -> void:
+	if sostiene != null and is_instance_valid(sostiene) and bebe != null:
+		bebe.global_position = _cuna(sostiene)
+
+
 func _cuna(skel: Skeleton3D) -> Vector3:
 	var manos: Vector3 = (_hueso_pos(skel, "hand_l") + _hueso_pos(skel, "hand_r")) * 0.5
 	var codos: Vector3 = (_hueso_pos(skel, "lowerarm_l") + _hueso_pos(skel, "lowerarm_r")) * 0.5
@@ -1079,45 +1087,20 @@ func _nacimiento() -> void:
 		ap.pause()
 	_brazos(skel, 0.0)
 	await _esperar(1.6)
-	# Sale primero la cabeza, sostenida hacia las manos, y luego el cuerpo
-	bebe_cuerpo.material_override = _mat(Color(0.8, 0.55, 0.45))
+	# El niño (modelo de Blender) nace en las manos de la partera y de ahí no se suelta: sigue sus manos en cada cuadro
 	bebe.global_basis = Basis.looking_at(frente, Vector3.UP)
-	var destino: Vector3 = _cuna(skel)
-	bebe.global_position = destino - frente * 0.55
+	sostiene = skel
 	bebe.visible = true
-	ui.aviso("Sale la cabeza… la partera la sostiene")
-	var t1 := create_tween()
-	t1.tween_property(bebe, "global_position", destino - frente * 0.3, 2.8).set_trans(Tween.TRANS_SINE)
-	t1.tween_interval(0.8)
-	await t1.finished
-	ui.aviso("La partera recibe al niño en sus manos")
+	ui.aviso("Nace el niño · la partera lo recibe en sus manos")
 	create_tween().tween_property(luz_gloria, "light_energy", 2.4, 3.0).from(9.0)
 	create_tween().tween_property(luz_estrella, "light_energy", 6.0, 3.0)
-	var t2 := create_tween()
-	t2.tween_property(bebe, "global_position", destino, 1.8).set_trans(Tween.TRANS_SINE)
-	await t2.finished
+	await _esperar(2.8)
 	# Lo levanta: el niño va sobre sus brazos
 	bebe.global_basis = Basis.looking_at(costado, Vector3.UP)
 	var t3 := create_tween()
 	t3.tween_method(_mover_brazos.bind(skel, true), 0.0, 1.0, 2.0).set_trans(Tween.TRANS_SINE)
 	await t3.finished
 	await _esperar(1.0)
-	# Le corta el cordón
-	ui.aviso("Le corta el cordón del ombligo")
-	var cordon := MeshInstance3D.new()
-	var cmm := CylinderMesh.new()
-	cmm.top_radius = 0.012
-	cmm.bottom_radius = 0.012
-	cmm.height = 0.18
-	cordon.mesh = cmm
-	cordon.material_override = _mat(Color(0.85, 0.7, 0.7))
-	bebe.add_child(cordon)
-	cordon.position = Vector3(0, 0.14, 0.0)
-	await _esperar(1.6)
-	cmm.height = 0.05
-	cordon.position = Vector3(0, 0.08, 0.0)
-	await _esperar(1.0)
-	# Lo limpia: el paño está en su mano y la mano va sobre el niño
 	ui.aviso("Lo limpia con las manos y lo seca")
 	await get_tree().process_frame
 	var largo_nino: Vector3 = -bebe.global_basis.z
@@ -1125,30 +1108,36 @@ func _nacimiento() -> void:
 	var t4 := create_tween()
 	t4.tween_method(_limpiar.bind(skel, sobre, largo_nino), 0.0, 1.0, 6.0)
 	await t4.finished
-	cordon.queue_free()
 	_brazos(skel, 1.0)
 	ui.aviso("Lo envuelve en pañales")
-	if bebe_envuelto != null:
-		bebe_cuerpo.visible = false
-		bebe_cabeza.visible = false
-		bebe_envuelto.visible = true
-	else:
-		bebe_cuerpo.material_override = _mat(Color(0.93, 0.9, 0.82))
 	await _esperar(2.2)
-	# Corte: pasa un rato y el niño ya reposa envuelto en el pesebre, con la partera a su lado
+	# Corte: ella lo lleva en brazos hasta el pesebre y, siempre sujetándolo, se inclina y lo deja
 	await ui.fundir(1.0, 0.5)
 	var pesebre: Vector3 = CUEVA + Vector3(1.6, 0.5, -2.2)
-	if ap != null:
-		ap.play()
-	partera.position = CUEVA + Vector3(0.7, 0, -1.4)
+	partera.position = CUEVA + Vector3(1.6, 0, -1.3)
 	partera.look_at(CUEVA + Vector3(1.6, 0, -2.2), Vector3.UP)
 	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.0)
+	await get_tree().process_frame
+	if ap != null:
+		ap.pause()
+	_brazos(skel, 1.0)
 	bebe.global_basis = Basis(Vector3.UP, PI / 2.0)
-	bebe.global_position = pesebre
 	_camara_a(CUEVA + Vector3(3.6, 1.6, 0.6), CUEVA + Vector3(1.6, 0.9, -1.8), 0.1)
 	await ui.fundir(0.0, 0.5)
+	ui.aviso("Lo lleva al pesebre en brazos")
+	await _esperar(1.6)
+	var t5 := create_tween()
+	t5.tween_method(_mover_brazos.bind(skel, true), 1.0, 0.1, 2.0).set_trans(Tween.TRANS_SINE)
+	await t5.finished
+	sostiene = null
+	var t6 := create_tween()
+	t6.tween_property(bebe, "global_position", pesebre, 0.4)
+	await t6.finished
 	ui.aviso("Lo acostaron en un pesebre")
-	await _esperar(2.4)
+	await _esperar(1.2)
+	if ap != null:
+		ap.play()
+	await _esperar(1.0)
 
 
 ## La mano derecha va y viene sobre el niño: se doblan hombro y codo hasta que la mano llega.

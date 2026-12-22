@@ -71,8 +71,13 @@ static func _entre_mat(padre: Node3D, a: Vector3, b: Vector3, r1: float, r2: flo
 	Animales._entre(padre, a, b, r1, r2, Color.WHITE).material_override = m
 
 
+func _sostener_nino() -> void:
+	pass
+
+
 func _process(d: float) -> void:
 	super._process(d)
+	_sostener_nino()
 	for e in buitres:
 		var b: Dictionary = e
 		var n: Node3D = b["nodo"]
