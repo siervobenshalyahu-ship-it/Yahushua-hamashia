@@ -18,7 +18,7 @@ def pano(s, o, across, down, nrm, ancho, largo, color, nx=7, ny=5, amp=.025, ond
             w = ancho * (1 - (1 - estrecha) * t)
             for i in range(nx + 1):
                 u = i / nx - .5
-                fold = math.sin((u * ondas + t * .7) * math.pi * 2) * amp * (.4 + t)
+                fold = (math.sin((u * ondas + t * .7) * math.pi * 2) * .5 + .5) * amp * (.5 + t)
                 pos = o + across * u * w + down * t * largo + nrm * (fold + curva * math.sin(t * math.pi)) - nrm * grosor * capa
                 fila.append(s.bm.verts.new(pos))
             filas.append(fila)
@@ -95,7 +95,7 @@ def yahu(E, nombre, arm):
         p.cajao((fo_ + ba) / 2 + Vector((0, 0, .04)), ef, (.098, .06, .022), '6f4426', 1)
         p.cajao((fo_ + ba) / 2 + ef[1] * .05 + Vector((0, 0, .04)), ef, (.098, .05, .022), '6f4426', 1)
     # ---- cabeza redondeada
-    hd = H('Head'); cen = hd + Vector((0, 0, .09)); R = .125
+    hd = H('Head'); cen = hd + Vector((0, 0, .1)); R = .145
     zc = lambda dz: Vector((0, 0, dz))
     n0 = len(p.bm.faces)
     p.hueso('Head'); p.esfera(cen, R, piel, (.9, .95, 1.07), 0, 2)
@@ -105,21 +105,22 @@ def yahu(E, nombre, arm):
     # cara: ojos, cejas, nariz
     cara = cen + fwd * R * .9
     for sg in (-1, 1):
-        p.cajao(cara + lat * sg * .046 + zc(.018), (lat, fwd, UP), (.026, .012, .03), '1b1512')
-        p.cajao(cara + lat * sg * .046 + zc(.048), (lat, fwd, UP), (.05, .014, .012), '3a2618')
-    p.cajao(cara + fwd * .014 + zc(-.018), (lat, fwd, UP), (.03, .04, .06), 'c68a5c', .6)
+        p.cajao(cara + fwd * .012 + lat * sg * .05 + zc(.02), (lat, fwd, UP), (.032, .014, .04), 'f2ede2')
+        p.cajao(cara + fwd * .02 + lat * sg * .05 + zc(.02), (lat, fwd, UP), (.02, .012, .034), '1b1512')
+        p.cajao(cara + fwd * .016 + lat * sg * .05 + zc(.058), (lat, fwd, UP), (.058, .016, .014), '3a2618')
+    p.cajao(cara + fwd * .024 + zc(-.012), (lat, fwd, UP), (.028, .05, .06), 'c68a5c', .55)
     # barba, bigote y patillas
     n0 = len(p.bm.faces)
-    p.esfera(cen + fwd * R * .5 + zc(-.095), .092, '4b3226', (1.05, .85, .8), .0, 2)
-    p.esfera(cen + fwd * R * .78 + zc(-.04), .055, '4b3226', (1.5, .6, .35), .0, 1)           # bigote
+    p.esfera(cen + fwd * R * .42 + zc(-.115), R * .6, '4b3226', (1.0, .78, .72), .0, 2)
+    p.esfera(cen + fwd * R * .8 + zc(-.062), .04, '4b3226', (1.5, .6, .35), .0, 1)           # bigote
     for sg in (-1, 1):
         p.tubo([cen + lat * sg * R * .82 + zc(.03), cen + lat * sg * R * .8 + fwd * R * .1 + zc(-.07)], [(.02, .02), (.032, .032)], '4b3226', 6, 0)
     suave(n0)
-    p.cajao(cen + fwd * R * .88 + zc(-.068), (lat, fwd, UP), (.034, .01, .009), 'a8604a', .9)   # boca
+    p.cajao(cen + fwd * R * .9 + zc(-.098), (lat, fwd, UP), (.034, .012, .01), 'a8604a', .9)   # boca
     # cabello castaño ondulado hasta los hombros
     n0 = len(p.bm.faces)
     pelo = ['5a3b2a', '4f3324', '634330']
-    p.esfera(cen - fwd * R * .1 + zc(.025), R * 1.1, pelo, (.98, 1.0, 1.0), .015, 2)
+    p.esfera(cen - fwd * R * .3 + zc(.035), R * 1.04, pelo, (.98, 1.0, 1.0), .015, 2)
     for k in range(9):
         a = math.radians(-100 + k * 25)   # alrededor de la nuca y los lados, sin tapar la cara
         base = cen + lat * math.sin(a) * R * 1.0 - fwd * math.cos(a) * R * .75 * (1 if abs(a) > .9 else .6) + zc(.02)
@@ -149,22 +150,22 @@ def yahu(E, nombre, arm):
     ancho = pec * 1.15
     # talit: panel delantero (lado izquierdo) y trasero
     o_izq = nk + lat * pec * .55 + fwd * pec * .98 + zc(-.04)
-    pano(p, o_izq, lat, -UP, fwd, ancho * .55, .95, crema, 6, 7, .022, 2.2, .85)
-    pano(p, nk + zc(-.04) - fwd * pec * .98, lat, -UP, -fwd, pec * 2.1, .72, crema, 9, 6, .02, 3, .85)
+    pano(p, o_izq + lat * .02, lat, -UP, fwd, ancho * .8, .95, crema, 6, 7, .02, 1.4, .88)
+    pano(p, nk + zc(-.04) - fwd * pec * 1.0, lat, -UP, -fwd, pec * 2.1, .72, crema, 9, 6, .018, 2, .88)
     # franja decorativa del borde del talit
     for k in range(12):
         z = -.1 - k * .075
-        p.cajao(o_izq + lat * (ancho * .55 * .5 - .012) + fwd * .018 + zc(z) * 1.0 - zc(.0), (lat, fwd, UP), (.02, .008, .038), 'c9a05a' if k % 2 == 0 else '8a5a30')
+        p.cajao(o_izq + lat * (ancho * .8 * .5 + .01) + fwd * .018 + zc(z) * 1.0 - zc(.0), (lat, fwd, UP), (.02, .008, .038), 'c9a05a' if k % 2 == 0 else '8a5a30')
     # manto café: panel delantero (lado derecho) con tres capas de pliegues, y banda diagonal a la espalda
     o_der = nk - lat * pec * .5 + fwd * pec * 1.06 + zc(-.03)
-    pano(p, o_der, lat, -UP, fwd, ancho * .55, 1.08, ['b57a45', 'a46c3a'], 6, 8, .03, 2.6, .8)
-    pano(p, o_der - lat * .05 + fwd * .03, lat, -UP, fwd, ancho * .4, .9, '945f30', 5, 7, .035, 2.0, .75)
-    pano(p, o_der + lat * .06 + fwd * .045, lat, -UP, fwd, ancho * .28, .75, 'c48a52', 4, 6, .03, 1.6, .7)
+    pano(p, o_der - lat * .06, lat, -UP, fwd, ancho * .95, .98, ['b57a45', 'ad7040'], 6, 8, .03, 1.5, .85)
+    pano(p, o_der - lat * .16 + fwd * .045, lat, -UP, fwd, ancho * .45, .82, '9a6334', 5, 7, .03, 1.2, .78)
+    pano(p, o_der + lat * .1 + fwd * .06, lat, -UP, fwd, ancho * .3, .7, 'c48a52', 4, 6, .025, 1.0, .75)
     p.esfera(H('upperarm_r') + zc(.03), .095, 'b57a45', (1.1, 1.0, .85), .02, 1)       # hombro cubierto por el manto
-    a0 = nk - lat * pec * .55 - fwd * pec * 1.1 + zc(-.02)
-    a1 = pel + lat * hip * 1.3 - fwd * hip * 1.2 + zc(-.1)
+    a0 = nk - lat * pec * .55 - fwd * pec * 1.2 + zc(-.02)
+    a1 = pel + lat * hip * 1.3 - fwd * hip * 1.55 + zc(-.1)
     d = (a1 - a0).normalized(); ac = d.cross(fwd).normalized()
-    pano(p, a0, ac, d, -fwd, .32, (a1 - a0).length, ['b57a45', 'a46c3a', 'c48a52'], 6, 8, .028, 2.4, .8)
+    pano(p, a0, ac, d, -fwd, .36, (a1 - a0).length, ['b57a45', 'ad7040'], 6, 8, .025, 1.4, .85)
     p.cerrar()
     p.suaves = suaves
     return p
