@@ -200,14 +200,6 @@ def construir(E, nombre, arm):
             ring = [cen + Vector((0, 0, z)) + lat * math.cos(a) * hl * (.56 - k * .02) + fwd * math.sin(a) * hl * (.56 - k * .02) + Vector((0, 0, math.sin(a * 2) * .02)) for a in [i * math.pi / 5 for i in range(11)]]
             p.tubo([tuple(q) for q in ring], [(.035, .035)] * len(ring), beige, 5, .3)
         p.hueso('spine_03')
-        # capucha de la capa detrás de la cabeza
-        p.esfera(nk - fwd * .08 + Vector((0, 0, .06)), .2, E['capa'], (1.15, .8, .8), .1, 1)
-        # borde rasgado de la capa: tiras de distinto largo
-        cap0 = s3 - fwd * pec * .65
-        for k in range(9):
-            lx = (k - 4) * (pec * .26)
-            largo_t = random.uniform(.5, .95)
-            p.cajao(cap0 + lat * lx + Vector((0, 0, -.1 - largo_t / 2)) - fwd * .03, (lat, fwd, Vector((0, 0, 1))), (pec * .34, .02, largo_t), E['capa'], .85)
         p.hueso('pelvis')
         # tabardo marrón rasgado al frente
         for k in range(7):
@@ -250,7 +242,8 @@ def guardar(nombre, E):
     cols = [p.cols.get(f, 'c0a080') for f in bm.faces]
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     me = bpy.data.meshes.new(nombre)
-    for f in bm.faces: f.smooth = False
+    sua = getattr(p, 'suaves', set())
+    for f in bm.faces: f.smooth = f in sua
     bm.to_mesh(me); bm.free()
     ca = me.color_attributes.new(name='Col', type='FLOAT_COLOR', domain='CORNER')
     for pol in me.polygons:
@@ -290,7 +283,7 @@ def guardar(nombre, E):
 LAD = dict(tipo='ladron', cuero='6b3f22', cinto='5a3a22', bolsa=True)
 ROM = dict(tipo='romano', oro='d4a62a', cinto='6b4a2a', cuero='6b4a2a', escudo='scutum', mallas=False)
 PERSONAJES = {
-    'ladron2': dict(LAD, detalle=True, cuero_t='9a5a2c', tunica='efe3c8', pantalon='6b4a3a', botas='6e4a30', turbante=['d9c79a', 'e6d6aa'], bufanda='c8b27c', mascara='a58c64', capa='a0522d', capa_largo=.95, cuerda=True, monedas=True, braza='c8b27c', falda='efe3c8'),
+    'ladron2': dict(LAD, detalle=True, cuero_t='9a5a2c', tunica='efe3c8', pantalon='6b4a3a', botas='6e4a30', turbante=['d9c79a', 'e6d6aa'], bufanda='c8b27c', mascara='a58c64', cuerda=True, monedas=True, braza='c8b27c', falda='efe3c8'),
     'romano1': dict(ROM, tipo='romano', tunica='a63a28', rojo='a63a28', pantalon='a63a28', armadura='a9a9a9', grebas='a0a0a8', casco='a9a9b0', cresta='a63a28', botas='8a4a2a', escudo='scutum'),
     'romano2': dict(ROM, tunica='e8dcb4', rojo='e8dcb4', pantalon='e8dcb4', armadura='9a948a', grebas='a09a90', casco='b0aaa0', cresta='a8532e', botas='c09060', escudo='redondo', escudo_c='8c6a46', lanza=True, capa='a8532e', capa_largo=.6, espada=False),
     'romano3': dict(ROM, tunica='c0392b', rojo='c0392b', pantalon='c0392b', armadura='b4b4b8', grebas='aaaaaa', casco='b4b4b8', botas='8a4a2a', capa='c0392b', capa_largo=.5, escudo='scutum'),
