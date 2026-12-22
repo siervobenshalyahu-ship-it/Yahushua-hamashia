@@ -9,6 +9,9 @@ const ANCHO := 15.0
 
 var curso: Array = []
 var comp: Node3D
+## Segundo acompañante opcional (por ejemplo el niño Yahushua cuando Yosef y Miriam suben a Yerushalayim): nombre del rol, vacío = ninguno.
+var acompanante2 := ""
+var comp2: Node3D
 var largo_viaje := 0.0
 var titulo_viaje := ""
 var modo_viaje := false
@@ -788,6 +791,12 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 		add_child(comp)
 		comp.position = BASE + Vector3(inicio - 2.5, 0.0, 1.0)
 		Modelos.anim(comp, ["Idle", "Idle_Loop"], 0.0)
+	if acompanante2 != "":
+		comp2 = Modelos.persona(acompanante2, 3)
+		if comp2 != null:
+			add_child(comp2)
+			comp2.position = BASE + Vector3(inicio - 3.0, 0.0, -1.2)
+			Modelos.anim(comp2, ["Idle", "Idle_Loop"], 0.0)
 	guardian = Perro3D.crear(3)
 	if guardian != null:
 		add_child(guardian)
@@ -873,6 +882,17 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 			else:
 				Modelos.anim(comp, ["Idle", "Idle_Loop"], 0.2)
 			comp.position.y = 0.0
+		if comp2 != null and is_instance_valid(comp2):
+			var meta2: Vector3 = jug.global_position + Vector3(-2.2, -0.3, -1.4)
+			var v2: Vector3 = meta2 - comp2.position
+			v2.y = 0.0
+			if v2.length() > 0.5:
+				comp2.position += v2.normalized() * minf(v2.length() * 3.0, 6.5) * dt
+				comp2.look_at(Vector3(jug.global_position.x, comp2.position.y, jug.global_position.z), Vector3.UP)
+				Modelos.anim(comp2, ["Walk", "Walk_Loop"], 0.2)
+			else:
+				Modelos.anim(comp2, ["Idle", "Idle_Loop"], 0.2)
+			comp2.position.y = 0.0
 		t_hud -= dt
 		if t_hud <= 0.0:
 			t_hud = 0.4
@@ -903,6 +923,9 @@ func _limpiar_viaje() -> void:
 	if comp != null and is_instance_valid(comp):
 		comp.queue_free()
 	comp = null
+	if comp2 != null and is_instance_valid(comp2):
+		comp2.queue_free()
+	comp2 = null
 	for e in buitres:
 		if is_instance_valid((e as Dictionary)["nodo"]):
 			((e as Dictionary)["nodo"] as Node).queue_free()

@@ -48,7 +48,8 @@ func reproducir() -> void:
 	ui.aviso("Capítulo 6 · El niño en el Templo")
 	await Dialogos.decir(host, subs, "dc_salmo")
 	# 1. La subida a Yerushalayim con la caravana de peregrinos
-	var camino: String = await _viaje("La subida a Yerushalayim", RUTAS_SUBIDA, "Nino")
+	acompanante2 = "Nino"
+	var camino: String = await _viaje("La subida a Yerushalayim", RUTAS_SUBIDA, "Yosef")
 	camara.current = true
 	await ui.fundir(1.0, 0.6)
 	await Dialogos.cuento(host, ui, "dc_narr_2", "Yerushalayim · La fiesta", "Volver con la caravana")
@@ -81,6 +82,8 @@ func reproducir() -> void:
 	for k in 4:
 		var r: Node3D = _p(str(roles[k]), CASA + (pos[k] as Vector3), 20 + k, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], CASA + Vector3(0.0, 0.45, -0.2))
 		rabinos.append(r)
+		_banco_bajo(r)
+	_banco_bajo(nino)
 	_camara_a(CASA + Vector3(0.4, 1.7, 3.2), CASA + Vector3(0.0, 0.9, -0.4), 0.1)
 	await ui.fundir(0.0, 0.8)
 	await Dialogos.cuento(host, ui, "dc_narr_3", "El Templo · Entre los maestros", "Continuar")
@@ -99,3 +102,20 @@ func reproducir() -> void:
 	ui.aviso("Poder de fe +20%")
 	_sumar_fe(20.0)
 	await ui.fundir(1.0, 1.0)
+
+
+## Banco de piedra blanca bajo alguien sentado: la altura se mide desde su cadera, así nadie queda sentado en el aire.
+func _banco_bajo(quien: Node3D) -> void:
+	await _esperar(0.5)
+	if not is_instance_valid(quien):
+		return
+	var skel := quien.find_child("Skeleton3D", true, false) as Skeleton3D
+	if skel == null or skel.find_bone("pelvis") < 0:
+		return
+	var cadera: Vector3 = skel.global_transform * skel.get_bone_global_pose(skel.find_bone("pelvis")).origin
+	var alto: float = maxf(cadera.y - 0.08, 0.2)
+	var mat: Material = _mat(Color(0.93, 0.91, 0.86))
+	var banco: Node3D = _caja(Vector3(0.95, alto, 0.7), Vector3(cadera.x, alto * 0.5, cadera.z), mat)
+	var borde: Node3D = _caja(Vector3(1.05, 0.06, 0.8), Vector3(cadera.x, alto + 0.03, cadera.z), _mat(Color(0.98, 0.97, 0.94)))
+	if banco == null or borde == null:
+		return

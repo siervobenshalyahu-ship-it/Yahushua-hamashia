@@ -88,5 +88,11 @@
   "voz": "mujer1",
   "lat": "Kol ma d'yemar lekhon, avdu.",
   "es": "Haced todo lo que él os diga. (Juan 2:5)"
+ },
+ {
+  "id": "dc_nino_1",
+  "voz": "nino1",
+  "lat": "Lemah ba'iton li? Hala yda'ton d'b'veit avi iti li l'mehwe?",
+  "es": "¿Por qué me buscabais? ¿No sabíais que en la casa de mi Padre me conviene estar? (Lucas 2:49)"
  }
 ]
