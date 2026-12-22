@@ -3,14 +3,14 @@ on:
   workflow_dispatch:
     inputs:
       todas:
-        description: "Escribe todas para rehacer también las que ya tienen audio (las clonadas de Miriam y del niño se pisarían)"
+        description: "Escribe todas para rehacer también las que ya tienen audio"
         default: ""
 permissions:
   contents: write
 jobs:
   voces:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: Instalar
@@ -19,9 +19,14 @@ jobs:
           pip install edge-tts
       - name: Generar
         run: python tools/voces/generar_edge.py "${{ inputs.todas }}"
-      - name: Subir
+      - name: Guardar en el repositorio (solo las que faltaban)
+        if: always()
         run: |
-          gh release view voces-yahushua >/dev/null 2>&1 || gh release create voces-yahushua --prerelease --title "Voces Yahushua" --notes "Voces generadas"
-          gh release upload voces-yahushua salida_voces/*.ogg --clobber
-        env:
-          GH_TOKEN: ${{ github.token }}
+          mkdir -p assets/voces
+          for f in salida_voces/*.ogg; do b=$(basename "$f"); [ -f "assets/voces/$b" ] || cp "$f" "assets/voces/$b"; done
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A assets/voces
+          git commit -m "Voces con tono propio por personaje" || echo "sin cambios"
+          git pull --rebase origin main
+          git push origin HEAD:main

@@ -47,16 +47,16 @@ async def una(id_, quien, texto):
     import edge_tts
     voz, tono, vel, filtro = VOCES.get(quien, POR_DEFECTO)
     mp3 = f"salida_voces/{id_}.mp3"
-    for intento in range(4):
+    for intento in range(6):
         try:
             await edge_tts.Communicate(texto, voz, pitch=tono, rate=vel).save(mp3)
             if os.path.getsize(mp3) > 2000:
                 break
         except Exception as e:
             print("reintento", id_, e)
-            await asyncio.sleep(2 + intento * 3)
+            await asyncio.sleep(4 + intento * 5)
     else:
-        raise SystemExit(f"no se pudo generar {id_}")
+        print("FALLO", id_); return
     af = "silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=I=-16:TP=-1.5"
     if filtro:
         af = filtro + "," + af
@@ -69,5 +69,6 @@ async def main():
     print(len(lineas), "líneas;", len(pend), "por generar")
     for i, q, t in pend:
         await una(i, q, t)
+        await asyncio.sleep(0.8)
 
 asyncio.run(main())
