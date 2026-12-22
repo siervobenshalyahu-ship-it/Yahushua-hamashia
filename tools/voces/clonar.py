@@ -12,5 +12,5 @@ for l in lineas:
     for clave, texto, sufijo in (("lat", fon(l["lat"]), ""),):
         w = f"salida_voces/{l['id']}{sufijo}.wav"
         tts.tts_to_file(text=texto, speaker_wav=ref, language="es", file_path=w)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-c:a", "libvorbis", "-q:a", "4", w[:-4] + ".ogg"], check=True)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-af", "atempo=1.2", "-c:a", "libvorbis", "-q:a", "4", w[:-4] + ".ogg"], check=True)
         print("OK", w)
