@@ -20,6 +20,8 @@ var capa_mapa: CanvasLayer
 var ruta_actual: Dictionary = {}
 ## Los caminos se recorren en TRAMOS partes; al pasar cada una se guarda un punto de descanso.
 const TRAMOS := 5
+## Todos los caminos se recorren a la mitad de su largo original (pedido del jugador: eran largos y aburridos).
+const FACTOR_CAMINO := 0.5
 var descanso := 0
 ## El perro de pastor que acompaña y defiende en el camino.
 var guardian: Perro3D
@@ -49,15 +51,15 @@ const ANCHO_BARRA := 330.0
 ## El camino cinco veces más largo. Los peligros se repiten en cada tramo y aumentan hacia el final.
 func _alargar(ruta: Dictionary) -> Dictionary:
 	var r: Dictionary = ruta.duplicate(true)
-	var base: float = float(ruta["largo"]) * escala_ruta
+	var base: float = float(ruta["largo"]) * escala_ruta * FACTOR_CAMINO
 	r["largo"] = base * float(TRAMOS)
 	for clave in ["rocas", "muertos"]:
-		r[clave] = maxi(1, int(round(float(int(ruta.get(clave, 0)) * TRAMOS) * escala_ruta))) if int(ruta.get(clave, 0)) > 0 else 0
+		r[clave] = maxi(1, int(round(float(int(ruta.get(clave, 0)) * TRAMOS) * escala_ruta * FACTOR_CAMINO))) if int(ruta.get(clave, 0)) > 0 else 0
 	var lista: Array = []
 	for t in TRAMOS:
 		for e in ruta["eventos"]:
 			var ev: Dictionary = (e as Dictionary).duplicate()
-			ev["x"] = float(ev["x"]) * escala_ruta + base * float(t)
+			ev["x"] = float(ev["x"]) * escala_ruta * FACTOR_CAMINO + base * float(t)
 			ev["n"] = int(ev["n"]) + int((t + 1) / 2)
 			lista.append(ev)
 		# Una bandada en medio del tramo: si la espantan, el ruido atrae a los perros

@@ -20,6 +20,7 @@ const ZONAS := [
 	{"id": "sermon", "nombre": "Natzrat y el Monte · El Sermón", "desde": "galilea"},
 	{"id": "capernaum", "nombre": "Kefar Najum · Sanidades y parábolas", "desde": "sermon"},
 	{"id": "tormenta", "nombre": "El Kineret y Gerasa · La tormenta", "desde": "capernaum"},
+	{"id": "cincomil", "nombre": "Bet Tsaidá · Los panes y el agua", "desde": "tormenta"},
 ]
 
 const MISIONES := [

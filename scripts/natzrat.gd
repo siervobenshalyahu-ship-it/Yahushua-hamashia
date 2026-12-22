@@ -11,7 +11,7 @@ var rng := RandomNumberGenerator.new()
 var piedras: Array = []
 var puerta_miriam := Vector3.ZERO
 var dim_casas := {}             # Vector2i(i,j) -> Vector3(ancho, alto, fondo)
-var spawn := Vector3(7.5, 0.3, 150.0)   # el taller queda lejos: unos 180 m de camino hasta Bet Miriam
+var spawn := Vector3(7.5, 0.3, 95.0)   # el taller queda lejos: unos 90 m de camino hasta Bet Miriam
 var jugador_ref: Node3D
 var perros_malos: Array = []   # {perro, activo}
 signal perro_mordio(n: int)
@@ -45,26 +45,26 @@ func construir(es_noche: bool) -> void:
 ## Camino largo desde el taller de Yosef hasta la aldea: olivos, piedras, un cobertizo y perros que atacan.
 func _camino_largo() -> void:
 	var tierra := _mat(Color(0.74, 0.62, 0.42))
-	_caja(Vector3(5.0, 0.04, 112.0), Vector3(7.5, 0.02, 106.0), tierra, false)
+	_caja(Vector3(5.0, 0.04, 66.0), Vector3(7.5, 0.02, 73.0), tierra, false)
 	var madera := _mat(Color(0.32, 0.2, 0.1))
 	for k in 4:
-		var z: float = 70.0 + float(k) * 26.0
+		var z: float = 55.0 + float(k) * 14.0
 		var lado: float = -1.0 if k % 2 == 0 else 1.0
 		_olivo(Vector3(7.5 + lado * (6.0 + rng.randf_range(0.0, 3.5)), 0.0, z))
 		if k % 3 == 0:
 			_caja(Vector3(0.9, 0.6, 0.8), Vector3(7.5 - lado * (3.4 + rng.randf() * 1.5), 0.3, z + 2.0), piedras[k % piedras.size()], false)
 	# Pastores con sus rebaños junto al camino
 	for k4 in 3:
-		Pastoreo.poner(self, Vector3(7.5 + (14.0 if k4 % 2 == 0 else -14.0), 0.0, 75.0 + float(k4) * 32.0), k4 + 40)
+		Pastoreo.poner(self, Vector3(7.5 + (14.0 if k4 % 2 == 0 else -14.0), 0.0, 60.0 + float(k4) * 18.0), k4 + 40)
 	# Cobertizo del taller, con techo, al comienzo del camino
-	var base := Vector3(7.5, 0.0, 158.0)
+	var base := Vector3(7.5, 0.0, 103.0)
 	_caja(Vector3(7.0, 3.0, 0.3), base + Vector3(0, 1.5, 3.0), piedras[0])
 	_caja(Vector3(0.3, 3.0, 6.0), base + Vector3(-3.5, 1.5, 0), piedras[1])
 	_caja(Vector3(0.3, 3.0, 6.0), base + Vector3(3.5, 1.5, 0), piedras[1])
 	_caja(Vector3(7.8, 0.25, 6.8), base + Vector3(0, 3.1, 0), madera, false)
 	_caja(Vector3(2.0, 0.9, 0.8), base + Vector3(0, 0.45, 1.5), madera, false)
 	for k2 in 3:
-		var d: Vector3 = Vector3(7.5 + (float(k2) - 1.0) * 2.5, 0.0, 120.0 - float(k2) * 38.0 - 4.0)
+		var d: Vector3 = Vector3(7.5 + (float(k2) - 1.0) * 2.5, 0.0, 96.0 - float(k2) * 22.0)
 		var perro: Node3D = Perro3D.crear(k2 % 4 + 1)
 		if perro == null:
 			perro = Animales.perro()
