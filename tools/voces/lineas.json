@@ -34,5 +34,59 @@
   "voz": "mujer1",
   "lat": "Ayefa ana, Yosef. Yomei d'yaldata qarivin.",
   "es": "Estoy cansada, Yosef. Se acercan los días de dar a luz."
+ },
+ {
+  "id": "c_miriam_1",
+  "voz": "mujer1",
+  "lat": "Avru arba'in yomin. Nesaq l'Yerushlem, l'aqamoteh qadam Elaha.",
+  "es": "Han pasado cuarenta días. Subamos a Yerushalayim a presentarlo ante Elohim."
+ },
+ {
+  "id": "r_miriam_2",
+  "voz": "mujer1",
+  "lat": "V'jazya ana trein amemin qadmai: jad bakhe v'jad jade.",
+  "es": "Veo ante mí dos pueblos: uno llora y el otro se alegra. (Protoevangelio de Santiago 17)"
+ },
+ {
+  "id": "r_miriam_3",
+  "voz": "mujer1",
+  "lat": "Yosef, ajtani min jmara, ari ma d'bgavi lajitz l'mifaq.",
+  "es": "Yosef, bájame del asno, porque lo que llevo dentro apremia por salir. (Protoevangelio 17)"
+ },
+ {
+  "id": "d_miriam_1",
+  "voz": "mujer1",
+  "lat": "Den jita d'tsmida d'ulema; sevu yateh l'dukhrana.",
+  "es": "Esta es una de las fajas del niño; llévenla como recuerdo. (Evangelio árabe de la infancia 7)"
+ },
+ {
+  "id": "d_miriam_2",
+  "voz": "mujer1",
+  "lat": "Yosef, mit'avya ana l'mekhal min peyri diqla hadein.",
+  "es": "Yosef, deseo comer del fruto de esta palmera. (Pseudo-Mateo 20)"
+ },
+ {
+  "id": "dc_miriam_1",
+  "voz": "mujer1",
+  "lat": "La ashkajnuhi bein qarivin v'yadi'in; nitov l'Yerushlem v'niv'e leh.",
+  "es": "No lo hallamos entre los parientes y conocidos; volvamos a Yerushalayim a buscarlo. (Lucas 2:44-45)"
+ },
+ {
+  "id": "dc_miriam_2",
+  "voz": "mujer1",
+  "lat": "Bri, lemah avadt lan kadena? Ha avukh v'ana ba'inan lakh kad ka'avin.",
+  "es": "Hijo, ¿por qué nos has hecho así? Tu padre y yo te hemos buscado con angustia. (Lucas 2:48)"
+ },
+ {
+  "id": "ds_miriam_1",
+  "voz": "mujer1",
+  "lat": "Jamra leit lehon.",
+  "es": "No tienen vino. (Juan 2:3)"
+ },
+ {
+  "id": "ds_miriam_2",
+  "voz": "mujer1",
+  "lat": "Kol ma d'yemar lekhon, avdu.",
+  "es": "Haced todo lo que él os diga. (Juan 2:5)"
  }
 ]

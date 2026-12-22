@@ -9,7 +9,7 @@ def fon(t):
     return t
 os.makedirs("salida_voces", exist_ok=True)
 for l in lineas:
-    for clave, texto, sufijo in (("lat", fon(l["lat"]), ""), ("es", l["es"], "_es")):
+    for clave, texto, sufijo in (("lat", fon(l["lat"]), ""),):
         w = f"salida_voces/{l['id']}{sufijo}.wav"
         tts.tts_to_file(text=texto, speaker_wav=ref, language="es", file_path=w)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", w, "-c:a", "libvorbis", "-q:a", "4", w[:-4] + ".ogg"], check=True)
