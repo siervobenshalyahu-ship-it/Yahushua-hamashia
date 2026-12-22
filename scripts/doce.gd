@@ -48,7 +48,7 @@ func reproducir() -> void:
 	ui.aviso("Capítulo 6 · El niño en el Templo")
 	await Dialogos.decir(host, subs, "dc_salmo")
 	# 1. La subida a Yerushalayim con la caravana de peregrinos
-	var camino: String = await _viaje("La subida a Yerushalayim", RUTAS_SUBIDA, "Yosef")
+	var camino: String = await _viaje("La subida a Yerushalayim", RUTAS_SUBIDA, "Nino")
 	camara.current = true
 	await ui.fundir(1.0, 0.6)
 	await Dialogos.cuento(host, ui, "dc_narr_2", "Yerushalayim · La fiesta", "Volver con la caravana")

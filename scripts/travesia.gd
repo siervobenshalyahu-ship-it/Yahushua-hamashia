@@ -337,14 +337,22 @@ func _poner_pozos_y_frutales(ruta: Dictionary, largo: float) -> void:
 		Pastoreo.poner(self, BASE + Vector3(xp, 0.0, zp), k3 + int(largo))
 
 
+func _sin_sombra(n: Node) -> void:
+	if n is GeometryInstance3D:
+		(n as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for h in n.get_children():
+		_sin_sombra(h)
+
+
 func _arbol_modelo(tipo: String, pos: Vector3, giro: float) -> Node3D:
 	var arbol: Node3D = null
 	if tipo == "palmas":
 		arbol = Palmas.crear(5.5, int(pos.x) % 17 + 3, 0.4)
 	else:
-		arbol = Modelos.cargar("res://assets/animales3d/%s.glb" % ("olivo" if tipo == "olivos" else "higuera"))
+		arbol = Modelos.cargar("res://assets/animales3d/%s.glb" % ("olivo_ligero" if tipo == "olivos" else "higuera"))
 		if arbol != null:
 			arbol.scale = Vector3.ONE * 1.15
+			_sin_sombra(arbol)
 	if arbol == null:
 		arbol = Node3D.new()
 	arbol.position = pos

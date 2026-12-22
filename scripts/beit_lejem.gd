@@ -460,8 +460,6 @@ func reproducir() -> void:
 		pastores.append(pb)
 	_camara_a(CUEVA + Vector3(0.5, 1.6, 7.0), CUEVA + Vector3(1.0, 0.9, -0.5), 0.1)
 	await ui.fundir(0.0, 0.8)
-	for k in 3:
-		_cayado(CUEVA + Vector3(-1.9 + float(k) * 1.4, 0, 3.9))
 	await _esperar(3.5)
 	await Dialogos.cuento(host, ui, "b_narr_3", "Miriam", "Continuar")
 	await ui.fundir(1.0, 1.0)
@@ -529,30 +527,7 @@ func _quitar_jugador() -> void:
 
 ## Cayado en la mano de un pastor (el jugador o uno de sus compañeros).
 func _cayado_en(padre: Node3D) -> Node3D:
-	var madera := _mat(Color(0.35, 0.22, 0.1))
-	var c := Node3D.new()
-	padre.add_child(c)
-	c.position = Vector3(0.42, 0.9, -0.1)
-	var vara := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.025
-	cm.bottom_radius = 0.025
-	cm.height = 1.9
-	vara.mesh = cm
-	vara.material_override = madera
-	vara.position = Vector3(0, 0.05, 0)
-	c.add_child(vara)
-	var gancho := MeshInstance3D.new()
-	var cg := CylinderMesh.new()
-	cg.top_radius = 0.022
-	cg.bottom_radius = 0.022
-	cg.height = 0.3
-	gancho.mesh = cg
-	gancho.material_override = madera
-	gancho.position = Vector3(-0.1, 1.0, 0)
-	gancho.rotation_degrees.z = 70.0
-	c.add_child(gancho)
-	return c
+	return CayadoMano.crear(padre, 1.9, true, Color(0.35, 0.22, 0.1))
 
 
 func _dar_cayado() -> void:
@@ -1143,24 +1118,13 @@ func _nacimiento() -> void:
 	cordon.position = Vector3(0, 0.08, 0.0)
 	await _esperar(1.0)
 	# Lo limpia: el paño está en su mano y la mano va sobre el niño
-	ui.aviso("Lo limpia con un paño tibio")
-	var sujeta := BoneAttachment3D.new()
-	sujeta.bone_name = "hand_r"
-	skel.add_child(sujeta)
-	var lienzo := MeshInstance3D.new()
-	var lm := BoxMesh.new()
-	lm.size = Vector3(0.17, 0.035, 0.14)
-	lienzo.mesh = lm
-	lienzo.material_override = _mat(Color(0.95, 0.94, 0.9))
-	sujeta.add_child(lienzo)
+	ui.aviso("Lo limpia con las manos y lo seca")
 	await get_tree().process_frame
-	lienzo.global_transform = Transform3D(Basis.IDENTITY, _hueso_pos(skel, "hand_r").lerp(_hueso_pos(skel, "middle_02_r"), 0.8))
 	var largo_nino: Vector3 = -bebe.global_basis.z
 	var sobre: Vector3 = bebe.global_position + Vector3(0, 0.1, 0)
 	var t4 := create_tween()
 	t4.tween_method(_limpiar.bind(skel, sobre, largo_nino), 0.0, 1.0, 6.0)
 	await t4.finished
-	sujeta.queue_free()
 	cordon.queue_free()
 	_brazos(skel, 1.0)
 	ui.aviso("Lo envuelve en pañales")
@@ -1171,37 +1135,23 @@ func _nacimiento() -> void:
 	else:
 		bebe_cuerpo.material_override = _mat(Color(0.93, 0.9, 0.82))
 	await _esperar(2.2)
-	# Lo lleva al pesebre, siempre en brazos, y lo acuesta
+	# Corte: pasa un rato y el niño ya reposa envuelto en el pesebre, con la partera a su lado
 	await ui.fundir(1.0, 0.5)
 	var pesebre: Vector3 = CUEVA + Vector3(1.6, 0.5, -2.2)
 	if ap != null:
 		ap.play()
-	partera.position = CUEVA + Vector3(1.6, 0, -1.5)
+	partera.position = CUEVA + Vector3(0.7, 0, -1.4)
 	partera.look_at(CUEVA + Vector3(1.6, 0, -2.2), Vector3.UP)
 	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.0)
-	await _esperar(0.3)
-	if ap != null:
-		ap.pause()
-	_brazos(skel, 1.0)
-	bebe.global_basis = Basis.IDENTITY
 	bebe.global_basis = Basis(Vector3.UP, PI / 2.0)
-	bebe.global_position = _cuna(skel)
+	bebe.global_position = pesebre
 	_camara_a(CUEVA + Vector3(3.6, 1.6, 0.6), CUEVA + Vector3(1.6, 0.9, -1.8), 0.1)
 	await ui.fundir(0.0, 0.5)
-	ui.aviso("Y lo acuesta en un pesebre")
-	await _esperar(1.6)
-	var t5 := create_tween().set_parallel(true)
-	t5.tween_method(_mover_brazos.bind(skel, false), 1.0, 0.0, 1.8).set_trans(Tween.TRANS_SINE)
-	t5.tween_property(bebe, "global_position", pesebre, 1.8).set_trans(Tween.TRANS_SINE)
-	t5.tween_property(bebe, "rotation", Vector3(0, PI / 2.0, 0), 1.8)
-	await t5.finished
-	await _esperar(0.8)
-	if ap != null:
-		ap.play()
-	Modelos.anim(partera, ["Idle_Loop", "Idle"], 0.3)
+	ui.aviso("Lo acostaron en un pesebre")
+	await _esperar(2.4)
 
 
-## La mano derecha (con el paño) va y viene sobre el niño: se doblan hombro y codo hasta que la mano llega.
+## La mano derecha va y viene sobre el niño: se doblan hombro y codo hasta que la mano llega.
 func _limpiar(f: float, skel: Skeleton3D, sobre: Vector3, largo: Vector3) -> void:
 	var punto: Vector3 = sobre + largo * (-0.04 + 0.14 * sin(f * TAU * 3.0))
 	var meta: Vector3 = skel.global_transform.affine_inverse() * punto

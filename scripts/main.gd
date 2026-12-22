@@ -83,6 +83,7 @@ const CAPITULOS := [
 	["galilea", "Capítulo 9 · Los discípulos y las bodas de Caná"],
 	["sermon", "Capítulo 10 · La sinagoga y el Sermón del Monte"],
 	["capernaum", "Capítulo 11 · Kefar Najum: sanidades y parábolas"],
+	["tormenta", "Capítulo 12 · La tormenta, Gerasa y la hija de Yair"],
 ]
 
 ## Un salmo de David en hebreo al terminar cada capítulo: [referencia, hebreo, transliteración, español]
@@ -98,6 +99,7 @@ const SALMOS := [
 	["Salmo 34:3", "גדלו ליהוה אתי ונרוממה שמו יחדו", "Gadlu l'Adonai iti, un'romemah shemo yajdav.", "Engrandeced a Yahweh conmigo, y exaltemos a una su nombre. (Salmo de David)"],
 	["Tefilá · Shemá Israel (Devarim 6:4-5)", "שמע ישראל יהוה אלהינו יהוה אחד. ואהבת את יהוה אלהיך בכל לבבך ובכל נפשך ובכל מאדך", "Shema Yisrael Adonai Eloheinu Adonai Ejad. V'ahavta et Adonai Elohekha b'khol levavkha u-v'khol nafshekha u-v'khol me'odekha.", "Escucha, Israel: Yahweh nuestro Elohim, Yahweh uno es. Y amarás a Yahweh tu Elohim con todo tu corazón, con toda tu alma y con todas tus fuerzas. (La oración que Yahushua cita como el mayor mandamiento, Marcos 12:29-30)"],
 	["Salmo 103:2-3", "ברכי נפשי את יהוה ואל תשכחי כל גמוליו. הסלח לכל עוניכי הרפא לכל תחלואיכי", "Bar'khi nafshi et Adonai, v'al tishkechi kol gmulav. HaSolej l'khol avonekhi, harofe l'khol tajalu'ayikhi.", "Bendice, alma mía, a Yahweh, y no olvides ninguno de sus beneficios. Él es quien perdona todas tus iniquidades, el que sana todas tus dolencias. (Salmo de David)"],
+	["Salmo 107:28-29", "ויצעקו אל יהוה בצר להם וממצוקותיהם יוציאם. יקם סערה לדממה ויחשו גליהם", "Vayitz'aqu el Adonai batzar lahem, u-mimtzuqotehem yotzi'em. Yaqem se'arah lid'mamah, vaye'khesu galeihem.", "Entonces clamaron a Yahweh en su angustia, y los libró de sus aflicciones. Cambió la tempestad en sosiego, y se apaciguaron sus ondas."],
 ]
 
 
@@ -123,8 +125,10 @@ func _capitulo(i: int) -> void:
 			await _galilea()
 		9:
 			await _sermon()
-		_:
+		10:
 			await _capernaum()
+		_:
+			await _tormenta()
 
 
 ## Pantalla de cierre: un salmo de David en hebreo.
@@ -233,6 +237,9 @@ func _mundo() -> void:
 		elif id == "templo":
 			await _presentacion()
 			await _nuevos(Mundo.completar("templo"))
+		elif id == "tormenta":
+			await _tormenta()
+			await _nuevos(Mundo.completar("tormenta"))
 		elif id == "capernaum":
 			await _capernaum()
 			await _nuevos(Mundo.completar("capernaum"))
@@ -400,20 +407,7 @@ var vara_yosef: Node3D
 
 
 func _dar_vara() -> void:
-	var c := Node3D.new()
-	jugador.cuerpo.add_child(c)
-	c.position = Vector3(0.42, 0.9, -0.1)
-	var vara := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.028
-	cm.bottom_radius = 0.03
-	cm.height = 1.7
-	vara.mesh = cm
-	var mt := StandardMaterial3D.new()
-	mt.albedo_color = Color(0.36, 0.23, 0.11)
-	vara.material_override = mt
-	c.add_child(vara)
-	vara_yosef = c
+	vara_yosef = CayadoMano.crear(jugador.cuerpo, 1.7, false, Color(0.36, 0.23, 0.11))
 
 
 ## GOLPE en el prólogo: Yosef golpea con su vara a un perro que tenga cerca.
@@ -753,6 +747,19 @@ func _capernaum() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Capernaum.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _tormenta() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Tormenta.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
