@@ -142,7 +142,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 	var nuevo: bool = esc != null
 	# Personaje ya vestido, generado de una imagen y con el esqueleto de Quaternius (mismas animaciones)
 	var completo := false
-	var rig_nombre: String = {"Yosef": "yosef", "Miriam": "miriam", "Nino": "nino", "Edomita": "edomita"}.get(rol, "x")
+	var rig_nombre: String = {"Yosef": "yosef", "Miriam": "miriam", "Nino": "nino", "Edomita": "edomita", "Yahushua": "yahushua"}.get(rol, "x")
 	if rol == "Aldeano" or rol == "Aldeana":
 		# Cuatro modelos distintos de aldeanos y cuatro de aldeanas, ya vestidos
 		rig_nombre = "%s%d" % [rol.to_lower(), (semilla % 4) + 1]
@@ -299,7 +299,7 @@ static func persona(rol: String, semilla: int = 0) -> Node3D:
 			piezas = ["Hair_SimpleParted.gltf"]
 			if (semilla / 4) % 2 == 0:
 				piezas.append("Hair_Beard.gltf")
-		for pieza in ([] if (rol == "Romano" or rol == "Ladron") else piezas):
+		for pieza in ([] if (rol == "Romano" or rol == "Ladron" or rol == "Yahushua") else piezas):
 			var ph: Node3D = cargar(PERSONAJES + pieza)
 			if ph != null:
 				for mh in ph.find_children("*", "MeshInstance3D", true, false):

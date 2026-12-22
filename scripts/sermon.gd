@@ -47,7 +47,7 @@ func reproducir() -> void:
 	await Dialogos.cuento(host, ui, "sm_narr_ctx", "La sinagoga y el Mesías · Contexto", "Continuar")
 	await Dialogos.cuento(host, ui, "sm_narr_1", "Natzrat · Shabat", "Entrar a la sinagoga")
 	# 1. La sinagoga de Natzrat
-	mesias = _p("Yosef", SIN + Vector3(0, 0.5, -4.2), 9, ["Idle", "Idle_Loop"], SIN + Vector3(0, 0.5, 6.0))
+	mesias = _p("Yahushua", SIN + Vector3(0, 0.5, -4.2), 9, ["Idle", "Idle_Loop"], SIN + Vector3(0, 0.5, 6.0))
 	var roles: Array = ["Aldeano", "Aldeana", "Perush", "Levi", "Aldeano", "Aldeana", "Aldeano", "Perush"]
 	for k in roles.size():
 		var lado: float = -1.0 if k % 2 == 0 else 1.0

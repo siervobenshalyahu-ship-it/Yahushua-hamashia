@@ -64,7 +64,7 @@ func reproducir() -> void:
 	await ui.fundir(1.0, 0.01)
 	await Dialogos.cuento(host, ui, "tm_narr_ctx", "El Kineret · Contexto", "Continuar")
 	# 1. La tormenta
-	mesias = _p("Yosef", LAGO + Vector3(0, 1.0, 0), 9, ["Sitting_Idle", "Idle"], LAGO + Vector3(0, 1.0, 10.0))
+	mesias = _p("Yahushua", LAGO + Vector3(0, 1.0, 0), 9, ["Sitting_Idle", "Idle"], LAGO + Vector3(0, 1.0, 10.0))
 	_en_barca(mesias, 2.0)
 	for k in 4:
 		var d: Node3D = _p("Aldeano", LAGO + Vector3(0, 1.0, 0), 190 + k, ["Idle"], LAGO + Vector3(0, 1.0, 0))

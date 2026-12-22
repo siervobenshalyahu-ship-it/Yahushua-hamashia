@@ -64,7 +64,7 @@ func reproducir() -> void:
 	camara.current = true
 	await ui.fundir(1.0, 0.6)
 	# 1. Los dos primeros que lo siguen (Juan 1:37-39)
-	mesias = _p("Yosef", GAL + Vector3(0, 0, 6.0), 9, ["Idle", "Idle_Loop"], GAL + Vector3(0, 0, 12.0))
+	mesias = _p("Yahushua", GAL + Vector3(0, 0, 6.0), 9, ["Idle", "Idle_Loop"], GAL + Vector3(0, 0, 12.0))
 	var andres: Node3D = _p("Aldeano", GAL + Vector3(-2.5, 0, 10.0), 61, ["Idle", "Idle_Loop"], GAL + Vector3(0, 0, 6.0))
 	_camara_a(GAL + Vector3(3.0, 1.7, 1.0), GAL + Vector3(-1.0, 1.0, 8.0), 0.1)
 	await ui.fundir(0.0, 0.8)

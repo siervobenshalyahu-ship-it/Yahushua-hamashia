@@ -93,7 +93,7 @@ func reproducir() -> void:
 	var camino: String = await _viaje("Hacia el desierto", RUTAS_DESIERTO, "Yosef")
 	camara.current = true
 	await ui.fundir(1.0, 0.6)
-	mesias = _p("Yosef", DES + Vector3(0, 0, 0), 9, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], DES + Vector3(0, 0, 6.0))
+	mesias = _p("Yahushua", DES + Vector3(0, 0, 0), 9, ["Sitting_Idle", "Sitting_Idle_Loop", "Idle"], DES + Vector3(0, 0, 6.0))
 	_camara_a(DES + Vector3(-2.0, 1.6, 6.5), DES + Vector3(0.0, 0.9, 0.5), 0.1)
 	await ui.fundir(0.0, 0.8)
 	ui.aviso("Capítulo 8 · Las tentaciones · " + camino)

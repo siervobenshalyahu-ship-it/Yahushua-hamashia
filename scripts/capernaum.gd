@@ -51,7 +51,7 @@ func reproducir() -> void:
 	await ui.fundir(1.0, 0.01)
 	await Dialogos.cuento(host, ui, "cp_narr_ctx", "Kefar Najum · Contexto", "Continuar")
 	await Dialogos.cuento(host, ui, "cp_narr_1", "Kefar Najum · La casa de Shimon", "Entrar")
-	mesias = _p("Yosef", KEF + Vector3(0, 0.5, 3.0), 9, ["Idle", "Idle_Loop"], KEF + Vector3(0, 0.5, -3.0))
+	mesias = _p("Yahushua", KEF + Vector3(0, 0.5, 3.0), 9, ["Idle", "Idle_Loop"], KEF + Vector3(0, 0.5, -3.0))
 	var suegra: Node3D = _p("Aldeana", KEF + Vector3(-3.0, 0.5, -3.5), 141, ["Sitting_Idle", "Idle"], KEF + Vector3(0, 0.5, 3.0))
 	var shimon_: Node3D = _p("Aldeano", KEF + Vector3(3.0, 0.5, -1.0), 142, ["Idle"], KEF + Vector3(0, 0.5, 3.0))
 	gente = [suegra, shimon_]

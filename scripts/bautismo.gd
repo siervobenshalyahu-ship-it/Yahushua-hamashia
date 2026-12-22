@@ -76,7 +76,7 @@ func reproducir() -> void:
 	camara.current = true
 	await ui.fundir(1.0, 0.6)
 	# 2. Yojanán predica a la orilla del río
-	mesias = _p("Yosef", RIO + Vector3(-6.0, 0, 6.0), 9, ["Idle", "Idle_Loop"], RIO + Vector3(0, 0, 0))
+	mesias = _p("Yahushua", RIO + Vector3(-6.0, 0, 6.0), 9, ["Idle", "Idle_Loop"], RIO + Vector3(0, 0, 0))
 	yojanan = _p("Aldeano", RIO + Vector3(1.0, -0.2, -0.5), 41, ["Idle_Talking", "Idle_Talking_Loop", "Idle"], RIO + Vector3(-3.0, 0, 6.0))
 	if yojanan != null:
 		# Manto de pelo de camello y cinto de cuero (Mateo 3:4)
