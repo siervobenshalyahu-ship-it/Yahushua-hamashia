@@ -38,6 +38,8 @@ VOCES = {
     "Miryam de Betania":   ("he-IL-HilaNeural", "+5Hz", "-6%", ""),
     "Zaqueo":              ("he-IL-AvriNeural", "+6Hz", "+4%", ""),
     "Padre":               ("he-IL-AvriNeural", "-6Hz", "-7%", ""),
+    "Yehudah":             ("he-IL-AvriNeural", "+3Hz", "-1%", ""),
+    "Yojanan":             ("he-IL-AvriNeural", "+8Hz", "-2%", ""),
     "Voz del cielo":       ("he-IL-AvriNeural", "-11Hz", "-13%", "aecho=0.8:0.9:120|240:0.5|0.3,treble=g=2"),
     "Partera":             ("he-IL-HilaNeural", "+4Hz", "-4%", ""),
     "Shlomit":             ("he-IL-HilaNeural", "+7Hz", "+4%", ""),

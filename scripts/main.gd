@@ -88,6 +88,7 @@ const CAPITULOS := [
 	["transfiguracion", "Capítulo 14 · El Pan de Vida y la Transfiguración"],
 	["lazaro", "Capítulo 15 · El ciego, el samaritano y Elazar"],
 	["entrada", "Capítulo 16 · Zakai, la entrada a Yerushalayim y el Templo"],
+	["cena", "Capítulo 17 · La unción, el Templo y la Última Cena"],
 ]
 
 ## Un salmo de David en hebreo al terminar cada capítulo: [referencia, hebreo, transliteración, español]
@@ -108,6 +109,7 @@ const SALMOS := [
 	["Salmo 36:10", "כי עמך מקור חיים באורך נראה אור", "Ki imkha mekor jayim, b'orkha nir'eh or.", "Porque contigo está el manantial de la vida; en tu luz veremos la luz."],
 	["Salmo 146:7-8", "יהוה פקח עורים, יהוה זקף כפופים, יהוה אהב צדיקים", "Adonai poke'aj ivrim, Adonai zokef kefufim, Adonai ohev tzadikim.", "Yahweh abre los ojos a los ciegos; Yahweh levanta a los caídos; Yahweh ama a los justos."],
 	["Salmo 118:25-26", "אנא יהוה הושיעה נא, אנא יהוה הצליחה נא. ברוך הבא בשם יהוה", "Ana Adonai hoshia na, ana Adonai hatzlijah na. Barukh haba b'shem Adonai.", "Te ruego, Yahweh, sálvanos ahora; te ruego, Yahweh, haznos prosperar ahora. Bendito el que viene en el nombre de Yahweh."],
+	["Salmo 116:12-13", "מה אשיב ליהוה כל תגמולוהי עלי. כוס ישועות אשא ובשם יהוה אקרא", "Mah ashiv l'Adonai kol tagmulohi alai. Kos yeshu'ot esa u-v'shem Adonai ekra.", "¿Qué pagaré a Yahweh por todos sus beneficios para conmigo? Alzaré la copa de la salvación, e invocaré el nombre de Yahweh."],
 ]
 
 
@@ -143,8 +145,10 @@ func _capitulo(i: int) -> void:
 			await _transfiguracion()
 		14:
 			await _lazaro()
-		_:
+		15:
 			await _entrada()
+		_:
+			await _cena()
 
 
 ## Pantalla de cierre: un salmo de David en hebreo.
@@ -253,6 +257,9 @@ func _mundo() -> void:
 		elif id == "templo":
 			await _presentacion()
 			await _nuevos(Mundo.completar("templo"))
+		elif id == "cena":
+			await _cena()
+			await _nuevos(Mundo.completar("cena"))
 		elif id == "entrada":
 			await _entrada()
 			await _nuevos(Mundo.completar("entrada"))
@@ -840,6 +847,19 @@ func _entrada() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Entrada.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _cena() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Cena.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
