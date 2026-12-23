@@ -26,6 +26,7 @@ const ZONAS := [
 	{"id": "entrada", "nombre": "Yerijó y el Templo · La entrada a Yerushalayim", "desde": "lazaro"},
 	{"id": "cena", "nombre": "Betania, el Templo y el aposento alto · La Última Cena", "desde": "entrada"},
 	{"id": "pasion", "nombre": "Getsemaní, el pretorio y el Gólgota · La cruz", "desde": "cena"},
+	{"id": "resurreccion", "nombre": "La tumba vacía, Emaús y el monte · La resurrección", "desde": "pasion"},
 ]
 
 const MISIONES := [
