@@ -125,7 +125,7 @@ func reproducir() -> void:
 	await ui.fundir(1.0, 0.8)
 	_limpiar()
 	_quedar(mesias, PIL + Vector3(0, 0.0, 3.0), PIL + Vector3(0, 0.0, -8.0))
-	var pil: Node3D = _p("Romano", PIL + Vector3(0, 1.2, -8.8), 460, ["Idle"], mesias.position)
+	var pil: Node3D = _p("Romano", PIL + Vector3(0, 0.6, -8.8), 460, ["Idle"], mesias.position)
 	var g1: Node3D = _p("Soldado", PIL + Vector3(-3.0, 0.0, 4.0), 461, ["Idle"], mesias.position)
 	var g2: Node3D = _p("Soldado", PIL + Vector3(3.0, 0.0, 4.0), 462, ["Idle"], mesias.position)
 	gente = [pil, g1, g2]
