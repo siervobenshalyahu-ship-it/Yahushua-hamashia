@@ -21,6 +21,7 @@ const ZONAS := [
 	{"id": "capernaum", "nombre": "Kefar Najum · Sanidades y parábolas", "desde": "sermon"},
 	{"id": "tormenta", "nombre": "El Kineret y Gerasa · La tormenta", "desde": "capernaum"},
 	{"id": "cincomil", "nombre": "Bet Tsaidá · Los panes y el agua", "desde": "tormenta"},
+	{"id": "transfiguracion", "nombre": "Cesarea y el monte · La Transfiguración", "desde": "cincomil"},
 ]
 
 const MISIONES := [

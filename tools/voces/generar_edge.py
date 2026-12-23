@@ -30,6 +30,8 @@ VOCES = {
     "Kohen":               ("he-IL-AvriNeural", "-4Hz", "-7%", "aecho=0.7:0.6:70:0.15"),
     "Endemoniado":         ("he-IL-AvriNeural", "-19Hz", "+12%", "aecho=0.8:0.7:40:0.3"),
     "El adversario":       ("he-IL-AvriNeural", "-21Hz", "-11%", "aecho=0.8:0.8:60|120:0.5|0.3,lowpass=f=5000"),
+    "Yaakov":              ("he-IL-AvriNeural", "-3Hz", "+2%", ""),
+    "Kefa":                ("he-IL-AvriNeural", "+2Hz", "+8%", ""),
     "Voz del cielo":       ("he-IL-AvriNeural", "-11Hz", "-13%", "aecho=0.8:0.9:120|240:0.5|0.3,treble=g=2"),
     "Partera":             ("he-IL-HilaNeural", "+4Hz", "-4%", ""),
     "Shlomit":             ("he-IL-HilaNeural", "+7Hz", "+4%", ""),
