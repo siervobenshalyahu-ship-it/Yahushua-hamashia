@@ -30,7 +30,7 @@ func armar() -> void:
 	# Cesarea de Filipo: muro de roca con la gruta oscura y un templo blanco
 	_caja(Vector3(70.0, 0.3, 50.0), CES + Vector3(0, -0.15, 0), _mat(Color(0.5, 0.48, 0.4)))
 	_caja(Vector3(50.0, 22.0, 4.0), CES + Vector3(0, 11.0, -14.0), _mat(Color(0.56, 0.5, 0.42)))
-	_caja(Vector3(7.0, 8.0, 0.6), CES + Vector3(0, 4.0, -11.8), _mat(Color(0.02, 0.02, 0.02)), false)
+	_caja(Vector3(7.0, 8.0, 0.6), CES + Vector3(0, 4.0, -11.8), _mat(Color(0.02, 0.02, 0.02)))
 	_caja(Vector3(14.0, 0.5, 8.0), CES + Vector3(-18.0, 0.25, -6.0), piedra)
 	for k in 4:
 		_cilindro(0.45, 5.0, CES + Vector3(-23.0 + float(k) * 3.0, 3.0, -9.0), _mat(Color(0.95, 0.93, 0.88)))
