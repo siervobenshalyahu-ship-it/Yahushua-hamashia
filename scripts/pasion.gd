@@ -62,7 +62,7 @@ func armar() -> void:
 	luz.position = GET + Vector3(0, 8.0, 4.0)
 
 
-func _limpiar() -> void:
+func _vaciar_gente() -> void:
 	for q in gente:
 		if is_instance_valid(q):
 			(q as Node3D).queue_free()
@@ -108,7 +108,7 @@ func reproducir() -> void:
 	await Dialogos.decir(host, subs, "gt_yahushua_5")
 	# 2. Ante el sumo sacerdote
 	await ui.fundir(1.0, 0.8)
-	_limpiar()
+	_vaciar_gente()
 	_quedar(mesias, CAI + Vector3(0, 0.0, 2.0), CAI + Vector3(0, 0.0, -9.0))
 	var kohen: Node3D = _p("Kohen", CAI + Vector3(0, 0.0, -7.0), 446, ["Idle"], mesias.position)
 	gente = [kohen]
@@ -123,7 +123,7 @@ func reproducir() -> void:
 	await Dialogos.decir(host, subs, "cf_kohen_2")
 	# 3. Ante Pilato
 	await ui.fundir(1.0, 0.8)
-	_limpiar()
+	_vaciar_gente()
 	_quedar(mesias, PIL + Vector3(0, 0.0, 3.0), PIL + Vector3(0, 0.0, -8.0))
 	var pil: Node3D = _p("Romano", PIL + Vector3(0, 0.6, -8.8), 460, ["Idle"], mesias.position)
 	var g1: Node3D = _p("Soldado", PIL + Vector3(-3.0, 0.0, 4.0), 461, ["Idle"], mesias.position)
@@ -140,7 +140,7 @@ func reproducir() -> void:
 	await Dialogos.cuento(host, ui, "pl_narr_2", "Isaías 53 · El Siervo", "Continuar")
 	# 4. Gólgota
 	await ui.fundir(1.0, 0.8)
-	_limpiar()
+	_vaciar_gente()
 	_quedar(mesias, GOL + Vector3(0, 0.0, -7.8), GOL + Vector3(0, 0.0, 10.0))
 	var mir: Node3D = _p("Aldeana", GOL + Vector3(-2.5, 0.0, -3.0), 470, ["Idle"], mesias.position)
 	var yoj: Node3D = _p("Aldeano", GOL + Vector3(-1.2, 0.0, -2.6), 471, ["Idle"], mesias.position)
@@ -158,7 +158,7 @@ func reproducir() -> void:
 	_sumar_fe(25.0)
 	# 5. Sepultura
 	await ui.fundir(1.0, 1.0)
-	_limpiar()
+	_vaciar_gente()
 	mesias.visible = false
 	var yos: Node3D = _p("Aldeano", GOL + Vector3(-1.5, 0.0, 28.0), 480, ["Idle"], GOL + Vector3(0, 0, 33.0))
 	var nic: Node3D = _p("Aldeano", GOL + Vector3(1.5, 0.0, 28.0), 481, ["Idle"], GOL + Vector3(0, 0, 33.0))
