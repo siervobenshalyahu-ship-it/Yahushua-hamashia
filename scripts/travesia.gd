@@ -859,7 +859,11 @@ func _recorrer(ruta: Dictionary, rol: String) -> bool:
 			_alabar("¡Peligro superado! Poder de fe +6%")
 		for i in eventos.size():
 			var evx: float = float((eventos[i] as Dictionary)["x"])
-			if str((eventos[i] as Dictionary)["tipo"]) != "palomas" and not bool(hechos[i]) and not avisados.has(i) and rx2 >= evx - 25.0:
+			var tipo_ev: String = str((eventos[i] as Dictionary)["tipo"])
+			if tipo_ev == "ladrones" or tipo_ev == "soldados":
+				hechos[i] = true
+				continue
+			if tipo_ev != "palomas" and not bool(hechos[i]) and not avisados.has(i) and rx2 >= evx - 25.0:
 				avisados.append(i)
 				_aviso_paloma()
 			if not bool(hechos[i]) and rx2 >= float((eventos[i] as Dictionary)["x"]):
