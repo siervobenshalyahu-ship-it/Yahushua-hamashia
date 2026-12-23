@@ -89,6 +89,7 @@ const CAPITULOS := [
 	["lazaro", "Capítulo 15 · El ciego, el samaritano y Elazar"],
 	["entrada", "Capítulo 16 · Zakai, la entrada a Yerushalayim y el Templo"],
 	["cena", "Capítulo 17 · La unción, el Templo y la Última Cena"],
+	["pasion", "Capítulo 18 · Getsemaní, el juicio y la cruz"],
 ]
 
 ## Un salmo de David en hebreo al terminar cada capítulo: [referencia, hebreo, transliteración, español]
@@ -110,6 +111,7 @@ const SALMOS := [
 	["Salmo 146:7-8", "יהוה פקח עורים, יהוה זקף כפופים, יהוה אהב צדיקים", "Adonai poke'aj ivrim, Adonai zokef kefufim, Adonai ohev tzadikim.", "Yahweh abre los ojos a los ciegos; Yahweh levanta a los caídos; Yahweh ama a los justos."],
 	["Salmo 118:25-26", "אנא יהוה הושיעה נא, אנא יהוה הצליחה נא. ברוך הבא בשם יהוה", "Ana Adonai hoshia na, ana Adonai hatzlijah na. Barukh haba b'shem Adonai.", "Te ruego, Yahweh, sálvanos ahora; te ruego, Yahweh, haznos prosperar ahora. Bendito el que viene en el nombre de Yahweh."],
 	["Salmo 116:12-13", "מה אשיב ליהוה כל תגמולוהי עלי. כוס ישועות אשא ובשם יהוה אקרא", "Mah ashiv l'Adonai kol tagmulohi alai. Kos yeshu'ot esa u-v'shem Adonai ekra.", "¿Qué pagaré a Yahweh por todos sus beneficios para conmigo? Alzaré la copa de la salvación, e invocaré el nombre de Yahweh."],
+	["Salmo 31:6", "בידך אפקיד רוחי פדית אותי יהוה אל אמת", "B'yadkha afkid ruji padita oti Adonai El emet.", "En tu mano encomiendo mi espíritu; tú me has redimido, oh Yahweh, Elohim de verdad."],
 ]
 
 
@@ -147,8 +149,10 @@ func _capitulo(i: int) -> void:
 			await _lazaro()
 		15:
 			await _entrada()
-		_:
+		16:
 			await _cena()
+		_:
+			await _pasion()
 
 
 ## Pantalla de cierre: un salmo de David en hebreo.
@@ -260,6 +264,9 @@ func _mundo() -> void:
 		elif id == "cena":
 			await _cena()
 			await _nuevos(Mundo.completar("cena"))
+		elif id == "pasion":
+			await _pasion()
+			await _nuevos(Mundo.completar("pasion"))
 		elif id == "entrada":
 			await _entrada()
 			await _nuevos(Mundo.completar("entrada"))
@@ -847,6 +854,19 @@ func _entrada() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Entrada.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _pasion() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Pasion.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
