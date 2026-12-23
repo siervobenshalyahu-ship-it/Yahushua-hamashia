@@ -45,6 +45,7 @@ VOCES = {
     "Miryam de Magdala":   ("he-IL-HilaNeural", "+3Hz", "-4%", ""),
     "Cleofas":             ("he-IL-AvriNeural", "-3Hz", "+0%", ""),
     "Toma":                ("he-IL-AvriNeural", "+5Hz", "+0%", ""),
+    "Peregrino":           ("he-IL-AvriNeural", "+1Hz", "+3%", ""),
     "Voz del cielo":       ("he-IL-AvriNeural", "-11Hz", "-13%", "aecho=0.8:0.9:120|240:0.5|0.3,treble=g=2"),
     "Partera":             ("he-IL-HilaNeural", "+4Hz", "-4%", ""),
     "Shlomit":             ("he-IL-HilaNeural", "+7Hz", "+4%", ""),

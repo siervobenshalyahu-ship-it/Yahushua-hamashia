@@ -91,6 +91,7 @@ const CAPITULOS := [
 	["cena", "Capítulo 17 · La unción, el Templo y la Última Cena"],
 	["pasion", "Capítulo 18 · Getsemaní, el juicio y la cruz"],
 	["resurreccion", "Capítulo 19 · La resurrección y la ascensión"],
+	["shavuot", "Capítulo 20 · Shavuot: el Ruaj HaKodesh"],
 ]
 
 ## Un salmo de David en hebreo al terminar cada capítulo: [referencia, hebreo, transliteración, español]
@@ -114,6 +115,7 @@ const SALMOS := [
 	["Salmo 116:12-13", "מה אשיב ליהוה כל תגמולוהי עלי. כוס ישועות אשא ובשם יהוה אקרא", "Mah ashiv l'Adonai kol tagmulohi alai. Kos yeshu'ot esa u-v'shem Adonai ekra.", "¿Qué pagaré a Yahweh por todos sus beneficios para conmigo? Alzaré la copa de la salvación, e invocaré el nombre de Yahweh."],
 	["Salmo 31:6", "בידך אפקיד רוחי פדית אותי יהוה אל אמת", "B'yadkha afkid ruji padita oti Adonai El emet.", "En tu mano encomiendo mi espíritu; tú me has redimido, oh Yahweh, Elohim de verdad."],
 	["Salmo 118:17", "לא אמות כי אחיה ואספר מעשי יה", "Lo amut ki ejye va'asaper ma'asei Yah.", "No moriré, sino que viviré, y contaré las obras de Yah."],
+	["Salmo 51:12-13", "לב טהור ברא לי אלהים ורוח נכון חדש בקרבי. אל תשליכני מלפניך ורוח קדשך אל תקח ממני", "Lev tahor bra li Elohim, v'ruaj nakhon jadesh b'qirbi. Al tashlikheni milfanekha, v'ruaj qodsh'kha al tikaj mimeni.", "Crea en mí, Elohim, un corazón limpio, y renueva un espíritu recto dentro de mí. No me eches de delante de ti, y no quites de mí tu Ruaj HaKodesh."],
 ]
 
 
@@ -155,8 +157,10 @@ func _capitulo(i: int) -> void:
 			await _cena()
 		17:
 			await _pasion()
-		_:
+		18:
 			await _resurreccion()
+		_:
+			await _shavuot()
 
 
 ## Pantalla de cierre: un salmo de David en hebreo.
@@ -274,6 +278,9 @@ func _mundo() -> void:
 		elif id == "resurreccion":
 			await _resurreccion()
 			await _nuevos(Mundo.completar("resurreccion"))
+		elif id == "shavuot":
+			await _shavuot()
+			await _nuevos(Mundo.completar("shavuot"))
 		elif id == "entrada":
 			await _entrada()
 			await _nuevos(Mundo.completar("entrada"))
@@ -861,6 +868,19 @@ func _entrada() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Entrada.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _shavuot() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Shavuot.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self
