@@ -36,6 +36,8 @@ VOCES = {
     "Samaritano":          ("he-IL-AvriNeural", "-2Hz", "-2%", ""),
     "Marta":               ("he-IL-HilaNeural", "+2Hz", "+2%", ""),
     "Miryam de Betania":   ("he-IL-HilaNeural", "+5Hz", "-6%", ""),
+    "Zaqueo":              ("he-IL-AvriNeural", "+6Hz", "+4%", ""),
+    "Padre":               ("he-IL-AvriNeural", "-6Hz", "-7%", ""),
     "Voz del cielo":       ("he-IL-AvriNeural", "-11Hz", "-13%", "aecho=0.8:0.9:120|240:0.5|0.3,treble=g=2"),
     "Partera":             ("he-IL-HilaNeural", "+4Hz", "-4%", ""),
     "Shlomit":             ("he-IL-HilaNeural", "+7Hz", "+4%", ""),
