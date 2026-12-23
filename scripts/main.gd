@@ -86,6 +86,7 @@ const CAPITULOS := [
 	["tormenta", "Capítulo 12 · La tormenta, Gerasa y la hija de Yair"],
 	["cincomil", "Capítulo 13 · Los cinco mil y Yahushua sobre el agua"],
 	["transfiguracion", "Capítulo 14 · El Pan de Vida y la Transfiguración"],
+	["lazaro", "Capítulo 15 · El ciego, el samaritano y Elazar"],
 ]
 
 ## Un salmo de David en hebreo al terminar cada capítulo: [referencia, hebreo, transliteración, español]
@@ -104,6 +105,7 @@ const SALMOS := [
 	["Salmo 107:28-29", "ויצעקו אל יהוה בצר להם וממצוקותיהם יוציאם. יקם סערה לדממה ויחשו גליהם", "Vayitz'aqu el Adonai batzar lahem, u-mimtzuqotehem yotzi'em. Yaqem se'arah lid'mamah, vaye'khesu galeihem.", "Entonces clamaron a Yahweh en su angustia, y los libró de sus aflicciones. Cambió la tempestad en sosiego, y se apaciguaron sus ondas."],
 	["Salmo 136:25-26", "נתן לחם לכל בשר כי לעולם חסדו. הודו לאל השמים כי לעולם חסדו", "Notein lejem l'khol basar, ki l'olam jasdo. Hodu l'El ha-shamayim, ki l'olam jasdo.", "Él da alimento a todo ser viviente, porque para siempre es su misericordia. Alabad al Elohim de los cielos, porque para siempre es su misericordia."],
 	["Salmo 36:10", "כי עמך מקור חיים באורך נראה אור", "Ki imkha mekor jayim, b'orkha nir'eh or.", "Porque contigo está el manantial de la vida; en tu luz veremos la luz."],
+	["Salmo 146:7-8", "יהוה פקח עורים, יהוה זקף כפופים, יהוה אהב צדיקים", "Adonai poke'aj ivrim, Adonai zokef kefufim, Adonai ohev tzadikim.", "Yahweh abre los ojos a los ciegos; Yahweh levanta a los caídos; Yahweh ama a los justos."],
 ]
 
 
@@ -135,8 +137,10 @@ func _capitulo(i: int) -> void:
 			await _tormenta()
 		12:
 			await _cincomil()
-		_:
+		13:
 			await _transfiguracion()
+		_:
+			await _lazaro()
 
 
 ## Pantalla de cierre: un salmo de David en hebreo.
@@ -245,6 +249,9 @@ func _mundo() -> void:
 		elif id == "templo":
 			await _presentacion()
 			await _nuevos(Mundo.completar("templo"))
+		elif id == "lazaro":
+			await _lazaro()
+			await _nuevos(Mundo.completar("lazaro"))
 		elif id == "transfiguracion":
 			await _transfiguracion()
 			await _nuevos(Mundo.completar("transfiguracion"))
@@ -800,6 +807,19 @@ func _transfiguracion() -> void:
 	mapa.jugador = null
 	mapa.mundo = null
 	var escena := Transfiguracion.new()
+	escena.ui = ui
+	escena.subs = subs
+	escena.host = self
+	add_child(escena)
+	await escena.reproducir()
+	escena.queue_free()
+	await ui.fundir(0.0, 0.3)
+
+
+func _lazaro() -> void:
+	mapa.jugador = null
+	mapa.mundo = null
+	var escena := Lazaro.new()
 	escena.ui = ui
 	escena.subs = subs
 	escena.host = self

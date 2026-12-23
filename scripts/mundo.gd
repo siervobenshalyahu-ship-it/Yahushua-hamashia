@@ -22,6 +22,7 @@ const ZONAS := [
 	{"id": "tormenta", "nombre": "El Kineret y Gerasa · La tormenta", "desde": "capernaum"},
 	{"id": "cincomil", "nombre": "Bet Tsaidá · Los panes y el agua", "desde": "tormenta"},
 	{"id": "transfiguracion", "nombre": "Cesarea y el monte · La Transfiguración", "desde": "cincomil"},
+	{"id": "lazaro", "nombre": "Shiloaj, Yerijó y Betania · Los milagros", "desde": "transfiguracion"},
 ]
 
 const MISIONES := [
